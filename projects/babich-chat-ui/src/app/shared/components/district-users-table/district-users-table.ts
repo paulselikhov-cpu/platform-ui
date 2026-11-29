@@ -12,8 +12,8 @@ import {
 import { ChatUserService } from '../../../services/backend-services/http/chat-user.service';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageService } from '../../../services/message.service';
-import { DefaultButtonComponent } from '../buttons/default-button/default-button';
-import { DefaultTable,DTCellChange } from '../default-table/default-table.component';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
+import { DefaultTable,DTCellChange } from '../../default-components/default-table/default-table.component';
 import { Editable, EditableKey, userTableColumns } from './district-users-table.const';
 
 /**

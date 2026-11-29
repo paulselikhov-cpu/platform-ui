@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DistrictNewsFeed } from '../../../../shared/components/district-news-feed/district-news-feed';
 import { NotificationSettingsMenu } from '../../../../shared/menu/my-notifications-menu/my-notifications-menu';
 import { DistrictInfoMenu } from '../../../../shared/menu/district-info-menu/district-info-menu';
-import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/components/default-tabs-set/default-tabs-set';
+import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
 
 const DISTRICT_INFO_ROUTES = new Set([
   '/chat/district/info',

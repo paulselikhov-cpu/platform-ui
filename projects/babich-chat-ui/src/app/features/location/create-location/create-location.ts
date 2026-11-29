@@ -2,11 +2,11 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { ILocation, ILocationTemplate } from '../../../models/location/location.interface';
 import { LocationService } from '../../../services/backend-services/http/location.service';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
-import { DefaultButtonComponent } from '../../../shared/components/buttons/default-button/default-button';
-import { DefaultTabsSet, DefaultTabOption } from '../../../shared/components/default-tabs-set/default-tabs-set';
-import { DefaultCard } from '../../../shared/components/default-card/default-card';
-import { DefaultSteps } from '../../../shared/components/default-steps/default-steps';
-import { DefaultList } from '../../../shared/components/default-list/default-list';
+import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
+import { DefaultTabsSet, DefaultTabOption } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
+import { DefaultCard } from '../../../shared/default-components/default-card/default-card';
+import { DefaultSteps } from '../../../shared/default-components/default-steps/default-steps';
+import { DefaultList } from '../../../shared/default-components/default-list/default-list';
 
 /**
  * Мастер создания локации — два шага:

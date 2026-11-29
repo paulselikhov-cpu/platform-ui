@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import type { DefaultBase, DefaultSize } from '../../default-base';
+import type { DefaultBase, DefaultSize } from '../default-base';
 
 export type ButtonType = 'primary' | 'secondary' | 'success' | 'danger' | 'warning';
 export type ButtonSize = DefaultSize;

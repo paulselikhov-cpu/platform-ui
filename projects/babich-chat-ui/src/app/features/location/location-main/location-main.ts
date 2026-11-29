@@ -4,9 +4,9 @@ import { ILocation } from '../../../models/location/location.interface';
 import { LocationFeature, LocationFeatureScreen } from '../../location-feature/location-feature.interface';
 import { LocationHeader } from '../../../shared/components/location-header/location-header';
 import { resolveLocationIcon } from '../location-icons';
-import { DefaultButtonComponent } from '../../../shared/components/buttons/default-button/default-button';
-import { DefaultList } from '../../../shared/components/default-list/default-list';
-import type { DefaultSize } from '../../../shared/components/default-base';
+import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
+import { DefaultList } from '../../../shared/default-components/default-list/default-list';
+import type { DefaultSize } from '../../../shared/default-components/default-base';
 
 /**
  * Главное меню локации (роут `location/:locationId/main`): грид-сетка разделов

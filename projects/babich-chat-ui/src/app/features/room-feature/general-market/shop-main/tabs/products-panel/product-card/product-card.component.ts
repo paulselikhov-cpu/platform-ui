@@ -3,8 +3,8 @@ import { CurrencyPipe } from '@angular/common';
 import { ShopCartService } from '../../../services/shop-cart.service';
 import { MockGood } from '../../../mock-goods';
 import { ShopProductsService } from '../../../services/shop-products.service';
-import { DefaultButtonComponent } from '../../../../../../../shared/components/buttons/default-button/default-button';
-import { DefaultCard } from '../../../../../../../shared/components/default-card/default-card';
+import { DefaultButtonComponent } from '../../../../../../../shared/default-components/default-button/default-button';
+import { DefaultCard } from '../../../../../../../shared/default-components/default-card/default-card';
 
 @Component({
   selector: 'app-shop-product-card',

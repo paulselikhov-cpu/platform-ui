@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import { DefaultButtonComponent } from '../default-button/default-button';
-import type { DefaultSize } from '../../default-base';
+import { DefaultButtonComponent } from '../../../default-components/default-button/default-button';
+import type { DefaultSize } from '../../../default-components/default-base';
 
 @Component({
   selector: 'app-back-button',

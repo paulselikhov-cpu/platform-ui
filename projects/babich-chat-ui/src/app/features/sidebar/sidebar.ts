@@ -14,9 +14,9 @@ import { IChatUser } from '../../models/chatUser/chatUser.interface';
 import { District } from '../../models/district/district.interface';
 import { LOCATION_TYPE_LABELS, LocationType, SystemLocationCode } from '../../models/location/location-type.enum';
 import { CurrentChatUserService } from '../../services/current-chat-user.service';
-import { DefaultInput } from '../../shared/components/default-input/default-input.component';
-import { DefaultTabsSet, DefaultTabOption } from '../../shared/components/default-tabs-set/default-tabs-set';
-import type { DefaultSize } from '../../shared/components/default-base';
+import { DefaultInput } from '../../shared/default-components/default-input/default-input.component';
+import { DefaultTabsSet, DefaultTabOption } from '../../shared/default-components/default-tabs-set/default-tabs-set';
+import type { DefaultSize } from '../../shared/default-components/default-base';
 
 @Component({
   selector: 'app-sidebar',

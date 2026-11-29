@@ -8,9 +8,9 @@ import { ILocationSystemRole, SystemRoleType } from '../../../models/system-role
 import { SystemLocationCode } from '../../../models/location/location-type.enum';
 import { ChatRole } from '../../../models/chatUser/chatUser.interface';
 import { DistrictSettingsMenu } from '../district-settings-menu/district-settings-menu';
-import { DefaultButtonComponent } from '../../components/buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { BackButton } from '../../components/buttons/back-button/back-button';
-import { DefaultList } from '../../components/default-list/default-list';
+import { DefaultList } from '../../default-components/default-list/default-list';
 
 @Component({
   selector: 'app-district-info-menu',

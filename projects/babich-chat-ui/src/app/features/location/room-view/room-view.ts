@@ -11,8 +11,8 @@ import { LocationHeader } from '../../../shared/components/location-header/locat
 import { resolveRoomActions } from './room-actions.factory';
 import { RoomFeatureStore } from '../../room-feature/room-feature.store';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
-import { DefaultTabsSet } from '../../../shared/components/default-tabs-set/default-tabs-set';
-import type { DefaultTabsSetSize } from '../../../shared/components/default-tabs-set/default-tabs-set';
+import { DefaultTabsSet } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
+import type { DefaultTabsSetSize } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
 
 /**
  * Чат комнаты: шапка комнаты (имя, «печатает…», меню «⚡ Действия», статус

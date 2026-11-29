@@ -2,7 +2,7 @@ import { Component, computed, inject, output } from '@angular/core';
 import { UnreadBadge } from '../unread-badge/unread-badge';
 import { buildNavItems } from '../../nav/nav-items.factory';
 import { NavItem, NavGroup, pickCommand, visibleNavItems } from '../../nav/nav-item.interface';
-import { DefaultButtonComponent } from '../buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 
 /**
  * Левая вертикальная колонка десктопной раскладки: пункты навигации

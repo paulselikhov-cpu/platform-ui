@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { DefaultList } from '../default-list/default-list';
-import { DefaultCard } from '../default-card/default-card';
+import { DefaultList } from '../../default-components/default-list/default-list';
+import { DefaultCard } from '../../default-components/default-card/default-card';
 
 /** Одна запись ленты новостей района. */
 export interface IDistrictNewsItem {

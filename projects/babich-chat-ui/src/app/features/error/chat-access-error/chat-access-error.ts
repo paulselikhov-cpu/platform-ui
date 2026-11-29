@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { DefaultButtonComponent } from '../../../shared/components/buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 
 type ErrorReason = 'forbidden' | 'not-found';
 

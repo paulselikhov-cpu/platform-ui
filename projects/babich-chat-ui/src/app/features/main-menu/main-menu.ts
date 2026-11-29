@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/backend-services/base/auth.service';
-import { DefaultButtonComponent } from '../../shared/components/buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../shared/default-components/default-button/default-button';
 
 /**
  * Главное меню — приветственная заставка после регистрации/логина.

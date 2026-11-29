@@ -6,7 +6,7 @@ import { ChatUserService } from '../../services/backend-services/http/chat-user.
 import { CurrentChatUserService } from '../../services/current-chat-user.service';
 import { AuthService } from '../../services/backend-services/base/auth.service';
 import { IChatUser } from '../../models/chatUser/chatUser.interface';
-import { DefaultButtonComponent } from '../../shared/components/buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../shared/default-components/default-button/default-button';
 import { BackButton } from '../../shared/components/buttons/back-button/back-button';
 
 /**

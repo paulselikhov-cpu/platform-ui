@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import type { DefaultBase } from '../default-base';
+import type { DefaultBase } from '../../default-components/default-base';
 
 export type UnreadBadgeSize = 'sm' | 'md';
 

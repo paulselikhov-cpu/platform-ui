@@ -6,15 +6,15 @@ import { CurrentChatUserService } from '../../../services/current-chat-user.serv
 import { DistrictSettings } from '../../../models/district/district-settings.interface';
 import { DistrictUsersTable } from '../../components/district-users-table/district-users-table';
 import { ChatRole } from '../../../models/chatUser/chatUser.interface';
-import { DefaultButtonComponent } from '../../components/buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { BackButton } from '../../components/buttons/back-button/back-button';
 import {
   DefaultTable,
   DTCellChange,
   DTColumn,
-} from '../../components/default-table/default-table.component';
-import { DefaultList } from '../../components/default-list/default-list';
-import { DefaultSteps } from '../../components/default-steps/default-steps';
+} from '../../default-components/default-table/default-table.component';
+import { DefaultList } from '../../default-components/default-list/default-list';
+import { DefaultSteps } from '../../default-components/default-steps/default-steps';
 
 type Page = 'menu' | 'election' | 'recall' | 'roles';
 

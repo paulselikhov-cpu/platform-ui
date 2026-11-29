@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { ThemeService, Theme } from '../../../services/theme.service';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { BackButton } from '../../components/buttons/back-button/back-button';
-import { DefaultButtonComponent } from '../../components/buttons/default-button/default-button';
-import { DefaultCard } from '../../components/default-card/default-card';
-import { DefaultList } from '../../components/default-list/default-list';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
+import { DefaultCard } from '../../default-components/default-card/default-card';
+import { DefaultList } from '../../default-components/default-list/default-list';
 
 export type SettingsMenuPage = 'menu' | 'theme' | 'language';
 export type SettingsSubpage = Exclude<SettingsMenuPage, 'menu'>;

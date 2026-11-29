@@ -2,7 +2,7 @@ import { Component, HostListener, computed, input, output, signal } from '@angul
 import { Observable } from 'rxjs';
 import { ConfirmModal } from '../modals/confirm-modal/confirm-modal';
 import { RoomMenuItem } from './room-menu-item.interface';
-import type { DefaultSize } from '../default-base';
+import type { DefaultSize } from '../../default-components/default-base';
 
 /**
  * Контекстное меню — пункты, переданные владельцем (`RoomMenuItem[]`),

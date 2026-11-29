@@ -3,8 +3,8 @@ import { ShopCartService } from '../../services/shop-cart.service';
 import { FoodType, MockGood, FOOD_TYPE_LABELS } from '../../mock-goods';
 import { ShopProductCardComponent } from './product-card/product-card.component';
 import { ShopProductsService } from '../../services/shop-products.service';
-import { DefaultTabsSet, DefaultTabOption } from '../../../../../../shared/components/default-tabs-set/default-tabs-set';
-import { DefaultSelect, DefaultSelectOption } from '../../../../../../shared/components/default-select/default-select';
+import { DefaultTabsSet, DefaultTabOption } from '../../../../../../shared/default-components/default-tabs-set/default-tabs-set';
+import { DefaultSelect, DefaultSelectOption } from '../../../../../../shared/default-components/default-select/default-select';
 
 @Component({
   selector: 'app-shop-products-panel',

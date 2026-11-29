@@ -2,10 +2,10 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { WorkService } from '../../../services/backend-services/http/work.service';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { IWorkResult } from '../../../models/economy/work-result.interface';
-import { DefaultButtonComponent } from '../../../shared/components/buttons/default-button/default-button';
-import { DefaultCard } from '../../../shared/components/default-card/default-card';
-import { DefaultList } from '../../../shared/components/default-list/default-list';
-import { DefaultStatCard } from '../../../shared/components/default-stat-card/default-stat-card';
+import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
+import { DefaultCard } from '../../../shared/default-components/default-card/default-card';
+import { DefaultList } from '../../../shared/default-components/default-list/default-list';
+import { DefaultStatCard } from '../../../shared/default-components/default-stat-card/default-stat-card';
 
 /**
  * Панель работы — тап-фарм. В MVP доступна только профессия дворника.

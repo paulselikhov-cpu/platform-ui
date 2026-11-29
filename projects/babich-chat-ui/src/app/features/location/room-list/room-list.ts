@@ -3,7 +3,7 @@ import { IRoom } from '../../../models/location/location.interface';
 import { UnreadTrackingSidebarService } from '../../sidebar/service/unread-tracking-sidebar.service';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { UnreadBadge } from '../../../shared/components/unread-badge/unread-badge';
-import type { DefaultSize } from '../../../shared/components/default-base';
+import type { DefaultSize } from '../../../shared/default-components/default-base';
 
 @Component({
   selector: 'app-room-list',

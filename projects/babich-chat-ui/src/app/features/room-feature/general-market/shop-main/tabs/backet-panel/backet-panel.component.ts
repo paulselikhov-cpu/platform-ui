@@ -3,7 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { ShopCartService, CartItem } from '../../services/shop-cart.service';
 import { MOCK_GOODS } from '../../mock-goods';
 import { ConfirmModal } from '../../../../../../shared/components/modals/confirm-modal/confirm-modal';
-import { DefaultButtonComponent } from '../../../../../../shared/components/buttons/default-button/default-button';
+import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
 
 @Component({
   selector: 'app-backet-panel',

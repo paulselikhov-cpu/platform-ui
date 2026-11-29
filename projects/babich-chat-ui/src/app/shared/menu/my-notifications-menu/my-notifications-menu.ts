@@ -6,9 +6,9 @@ import { NotificationUnreadService } from '../../../services/notification-unread
 import { INotification } from '../../../models/notification/notification.interface';
 import { ApplicationStatus } from '../../../models/economy/application.interface';
 import { StatusBadge } from '../../components/status-badge/status-badge';
-import { DefaultList } from '../../components/default-list/default-list';
-import { DefaultListItem } from '../../components/default-list-item/default-list-item';
-import { DefaultButtonComponent } from '../../components/buttons/default-button/default-button';
+import { DefaultList } from '../../default-components/default-list/default-list';
+import { DefaultListItem } from '../../default-components/default-list-item/default-list-item';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 
 @Component({
   selector: 'app-my-notifications-menu',

@@ -6,7 +6,7 @@ import {
 import {
   DTItemOption,
   DTColumn,
-} from '../default-table/default-table.component';
+} from '../../default-components/default-table/default-table.component';
 
 const toOptions = (order: string[], labels: Record<string, string>): DTItemOption[] => order.map((v) => ({ value: v, label: labels[v] ?? v }));
 

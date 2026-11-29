@@ -23,7 +23,7 @@ import { IPresenceEvent } from '../../../../models/presence/presence.interface';
 import { IRoom } from '../../../../models/location/location.interface';
 import { LocationPresenceState } from '../services/online-tracking.service';
 import { LocationUsersService } from '../../../../services/backend-services/http/location-users.service';
-import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/components/default-tabs-set/default-tabs-set';
+import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
 
 @Component({
   selector: 'app-location-users-menu',
