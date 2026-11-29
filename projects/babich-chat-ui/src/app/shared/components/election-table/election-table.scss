@@ -35,6 +35,17 @@
     }
   }
 
+  @media (max-width: 900px) {
+    .election-table__status {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .election-table__timer {
+      margin-left: 0;
+    }
+  }
+
   &__self {
     color: var(--color-warning);
   }

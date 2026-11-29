@@ -148,9 +148,9 @@
 
   // Опасное действие: меняем только цвета.
   &--danger {
-    --_color: var(--btn-danger-color);
-    --_bg-hover: var(--btn-danger-bg-hover);
-    --_color-hover: var(--btn-danger-color-hover);
+    --_color: var(--color-danger);
+    --_bg-hover: var(--color-danger-muted);
+    --_color-hover: var(--color-danger);
   }
 }
 
