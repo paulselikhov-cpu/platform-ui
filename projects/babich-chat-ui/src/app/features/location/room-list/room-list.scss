@@ -31,10 +31,6 @@
   cursor: pointer;
   transition: background var(--transition-fast);
 
-  &:hover {
-    background: var(--color-bg-hover);
-  }
-
   &.active {
     background: var(--color-accent-muted);
 
@@ -75,10 +71,6 @@
   border-radius: var(--radius-sm);
   margin: 1px var(--spacing-xs);
 
-  &:hover {
-    background: var(--color-bg-hover);
-  }
-
   &.active {
     background: var(--color-accent-muted);
 
@@ -88,6 +80,23 @@
 
     .room-icon {
       color: var(--color-accent);
+    }
+  }
+
+  .room-home-item,
+  .room-item {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .room-home-item:hover,
+    .room-item:hover {
+      background: var(--color-bg-hover);
+    }
+
+    .room-home-item.active:hover,
+    .room-item.active:hover {
+      background: var(--color-accent-muted);
     }
   }
 }

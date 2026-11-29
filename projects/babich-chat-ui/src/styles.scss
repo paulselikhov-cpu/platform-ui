@@ -16,8 +16,11 @@ body {
   overflow: hidden; // чат не скроллит страницу целиком
 }
 
-.mobile[data-ios-safari] :is(input:not([type='file']), textarea, [contenteditable='true']) {
-  font-size: 16px;
+/* На айфонах если меньше 16px - автофокус */
+@media (hover: none) and (pointer: coarse) {
+  :is(input:not([type='file']), textarea, [contenteditable='true']) {
+    font-size: 16px;
+  }
 }
 
 // Скроллбар в духе тёмной темы
