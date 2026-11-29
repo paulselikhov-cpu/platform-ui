@@ -165,6 +165,7 @@
     border: 1px solid var(--color-border);
     padding: var(--spacing-xs) var(--spacing-sm);
     transition: border-color var(--transition-fast);
+    touch-action: manipulation;
 
     &:focus-within {
       border-color: var(--color-accent);
@@ -185,6 +186,8 @@
     justify-content: center;
     transition: all var(--transition-fast);
     color: var(--color-text-muted);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 
     &:hover {
       background: var(--color-bg-hover);
@@ -226,19 +229,13 @@
     overflow-y: auto;
     font-family: inherit;
     padding: 4px 0;
-    white-space: pre-wrap;      // сохраняет переносы/пробелы как есть
-    word-break: break-word;     // чтобы длинные ссылки/слова не рвали layout
+    resize: none;
+    height: 24px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
     cursor: text;
-
-    &--empty::before {
-      content: attr(data-placeholder);
-      display: block;
-      color: var(--color-text-muted);   // используйте общий токен, а не отдельный --text-secondary
-      pointer-events: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    -webkit-overflow-scrolling: touch;
 
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) transparent;

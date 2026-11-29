@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 import { EmojiPanel } from './panels/emoji-panel/emoji-panel';
 import { IAttachment, InputPanelType } from '../../../models/messages/message-input/message-input-panel.interface';
-import { IcqEmoji, emojiUrl } from './emoji-data';
+import { IcqEmoji } from './emoji-data';
 import { VoiceRecorderService } from './services/voice-recorder.service';
 import { ChatWebSocketService } from '../../../services/backend-services/webSocket/chat-websocket.service';
 import { IChatMessage } from '../../../models/messages/message.interface';
@@ -50,15 +50,11 @@ export class MessageInput {
   private touchStartX = 0;
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  @ViewChild('textInput') textInput!: ElementRef<HTMLDivElement>;
+  @ViewChild('textInput') textInput!: ElementRef<HTMLTextAreaElement>;
 
   // typing throttle
   private lastTypingSent = 0;
   private readonly TYPING_THROTTLE_MS = 2000;
-
-  // последний известный Range внутри contenteditable (нужен, т.к. клик по
-  // кнопке эмодзи-панели снимает фокус/selection с поля ввода)
-  private lastRange: Range | null = null;
 
   get hasText(): boolean {
     return this.message().trim().length > 0;
@@ -79,9 +75,8 @@ export class MessageInput {
 
   // ─── текст ────────────────────────────────────────────────────────────────
 
-  onContentInput() {
-    this.syncMessageFromDom();
-    this.saveSelection();
+  onContentInput(event: Event) {
+    this.message.set((event.target as HTMLTextAreaElement).value);
     this.autoResize();
 
     const now = Date.now();
@@ -108,7 +103,8 @@ export class MessageInput {
   }
 
   onSend() {
-    const text = this.message().trim();
+    const el = this.textInput?.nativeElement;
+    const text = (el?.value ?? this.message()).trim();
     if (!text && this.attachments().length === 0) return;
 
     if (text) this.send.emit(text);
@@ -120,9 +116,8 @@ export class MessageInput {
     this.resetTextarea();
   }
 
-  onSendTouchStart(): void {
-    if (!this.elRef.nativeElement.closest('.mobile[data-ios-safari]')) return;
-
+  onSubmit(event: SubmitEvent): void {
+    event.preventDefault();
     this.onSend();
   }
 
@@ -143,102 +138,21 @@ export class MessageInput {
     if (!el) return;
 
     el.focus();
-
-    const sel = window.getSelection();
-    let range: Range;
-
-    if (this.lastRange && el.contains(this.lastRange.commonAncestorContainer)) {
-      range = this.lastRange;
-    } else {
-      range = document.createRange();
-      range.selectNodeContents(el);
-      range.collapse(false); // в конец
-    }
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-
-    const img = document.createElement('img');
-    img.src = emojiUrl(emoji.file);
-    img.alt = emoji.code;
-    img.title = emoji.title;
-    img.className = 'message-input__emoji-inline';
-    img.setAttribute('data-code', emoji.code);
-    img.setAttribute('contenteditable', 'false');
-
-    range.deleteContents();
-    range.insertNode(img);
-
-    // курсор сразу после вставленной картинки
-    range.setStartAfter(img);
-    range.setEndAfter(img);
-    range.collapse(true);
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-
-    this.lastRange = range.cloneRange();
-
-    this.syncMessageFromDom();
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? start;
+    el.setRangeText(emoji.code, start, end, 'end');
+    this.message.set(el.value);
     this.autoResize();
   }
 
   private insertLineBreak() {
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) return;
-    const range = sel.getRangeAt(0);
-
-    const br = document.createElement('br');
-    range.deleteContents();
-    range.insertNode(br);
-    range.setStartAfter(br);
-    range.setEndAfter(br);
-    range.collapse(true);
-    sel.removeAllRanges();
-    sel.addRange(range);
-
-    this.lastRange = range.cloneRange();
-    this.syncMessageFromDom();
+    const el = this.textInput?.nativeElement;
+    if (!el) return;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? start;
+    el.setRangeText('\n', start, end, 'end');
+    this.message.set(el.value);
     this.autoResize();
-  }
-
-  // сохраняем позицию курсора, пока фокус ещё внутри поля ввода
-  saveSelection() {
-    const sel = window.getSelection();
-    const el = this.textInput?.nativeElement;
-    if (sel && el && sel.rangeCount > 0) {
-      const range = sel.getRangeAt(0);
-      if (el.contains(range.commonAncestorContainer)) {
-        this.lastRange = range.cloneRange();
-      }
-    }
-  }
-
-  // ─── сериализация contenteditable → строка с кодами эмодзи ────────────────
-
-  private syncMessageFromDom() {
-    const el = this.textInput?.nativeElement;
-    this.message.set(el ? this.serialize(el) : '');
-  }
-
-  private serialize(node: Node): string {
-    let result = '';
-    node.childNodes.forEach(child => {
-      if (child.nodeType === Node.TEXT_NODE) {
-        result += child.textContent ?? '';
-      } else if (child.nodeType === Node.ELEMENT_NODE) {
-        const elChild = child as HTMLElement;
-        if (elChild.tagName === 'IMG') {
-          result += elChild.getAttribute('data-code') ?? '';
-        } else if (elChild.tagName === 'BR') {
-          result += '\n';
-        } else if (elChild.tagName === 'DIV' || elChild.tagName === 'P') {
-          // браузер иногда оборачивает новую строку в div
-          result += (result && !result.endsWith('\n') ? '\n' : '') + this.serialize(elChild);
-        } else {
-          result += this.serialize(elChild);
-        }
-      }
-    });
-    return result;
   }
 
   // ─── файлы ────────────────────────────────────────────────────────────────
@@ -339,17 +253,26 @@ export class MessageInput {
   private autoResize() {
     const el = this.textInput?.nativeElement;
     if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 120) + 'px'; // макс 5 строк
+
+    const style = window.getComputedStyle(el);
+    const lineHeight = Number.parseFloat(style.lineHeight) || 24;
+    const paddingTop = Number.parseFloat(style.paddingTop) || 0;
+    const paddingBottom = Number.parseFloat(style.paddingBottom) || 0;
+    const baseHeight = this.elRef.nativeElement.closest('.mobile')
+      ? 44
+      : Math.ceil(lineHeight + paddingTop + paddingBottom);
+
+    el.style.height = '0px';
+    const desiredHeight = Math.ceil(el.scrollHeight);
+    el.style.height = Math.max(baseHeight, Math.min(desiredHeight, 120)) + 'px';
   }
 
   private resetTextarea() {
     const el = this.textInput?.nativeElement;
     if (el) {
-      el.innerHTML = '';
-      el.style.height = 'auto';
+      el.value = '';
+      el.style.height = this.elRef.nativeElement.closest('.mobile') ? '44px' : '24px';
     }
-    this.lastRange = null;
   }
 
   @HostListener('document:click', ['$event'])

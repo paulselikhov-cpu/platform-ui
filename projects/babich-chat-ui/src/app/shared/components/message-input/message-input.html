@@ -75,36 +75,37 @@
         </div>
     }
     <!-- основная строка ввода -->
-    <div class="message-input__bar">
+    <form class="message-input__bar" (submit)="onSubmit($event)">
         <!-- кнопка emoji -->
-        <button class="message-input__btn" [class.message-input__btn--active]="activePanel() === 'emoji'" title="Emoji"
+        <button type="button" class="message-input__btn" [class.message-input__btn--active]="activePanel() === 'emoji'" title="Emoji"
             (click)="togglePanel('emoji')">
             😀
         </button>
         <!-- кнопка файла -->
-        <button class="message-input__btn" title="Прикрепить файл" (click)="openFilePicker()">
+        <button type="button" class="message-input__btn" title="Прикрепить файл" (click)="openFilePicker()">
             📎
         </button>
         <input #fileInput type="file" multiple hidden (change)="onFilesSelected($event)" />
         <!-- поле ввода текста -->
-        <!-- поле ввода текста -->
-        <div #textInput class="message-input__textarea" [attr.contenteditable]="!disabled()"
-            [class.message-input__textarea--empty]="!message()" [attr.data-placeholder]="'Сообщение в #' + roomName()"
-            (input)="onContentInput()" (keydown)="onKeydown($event)" (keyup)="saveSelection()" (mouseup)="saveSelection()"
-            (blur)="saveSelection()">
-        </div>
+        <textarea #textInput class="message-input__textarea"
+            rows="1"
+            [disabled]="disabled()"
+            [value]="message()"
+            [attr.placeholder]="'Сообщение в #' + roomName()"
+            (input)="onContentInput($event)"
+            (keydown)="onKeydown($event)">
+        </textarea>
         <!-- кнопка отправки или голоса -->
         @if (showSendBtn) {
-            <button class="message-input__btn message-input__btn--send" title="Отправить"
-                (touchstart)="onSendTouchStart()" (click)="onSend()">
+            <button type="submit" class="message-input__btn message-input__btn--send" title="Отправить">
                 ➤
             </button>
         } @else {
-            <button class="message-input__btn message-input__btn--voice" title="Зажмите для записи"
+            <button type="button" class="message-input__btn message-input__btn--voice" title="Зажмите для записи"
                 (mousedown)="onVoiceMouseDown($event)" (mouseup)="onVoiceMouseUp()" (mouseleave)="onVoiceMouseUp()"
                 (touchstart)="onVoiceTouchStart($event)" (touchmove)="onVoiceTouchMove($event)" (touchend)="onVoiceTouchEnd()">
                 🎤
             </button>
         }
-    </div>
+    </form>
 </div>
