@@ -14,11 +14,11 @@
     }
 
     @if (step() === 1) {
-        <div class="create-content">
+        <app-default-list class="create-content">
             @if (templatesLoading()) {
                 <div class="create-loading">Загрузка шаблонов...</div>
             } @else {
-                <div class="templates-grid">
+                <app-default-list [layout]="useMobileHeader() ? 'column' : 'grid'">
                     @for (template of templates(); track template.id) {
                         <default-card
                             class="template-card"
@@ -31,7 +31,7 @@
                             (click)="selectTemplate(template)"
                         />
                     }
-                </div>
+                </app-default-list>
 
                 @if (selectedTemplate()) {
                     <div class="template-rooms-panel">
@@ -44,7 +44,7 @@
                     </div>
                 }
             }
-        </div>
+        </app-default-list>
 
         <div class="create-footer">
             <default-button label="Продолжить" type="primary" [disabled]="!selectedTemplate()" (click)="goToStep2()"></default-button>
@@ -52,7 +52,7 @@
     }
 
     @if (step() === 2) {
-        <div class="create-content">
+        <app-default-list class="create-content">
             <div class="form-fields">
                 <div class="form-field">
                     <label class="form-label">Название локации</label>
@@ -98,7 +98,7 @@
                 </div>
 
             </div>
-        </div>
+        </app-default-list>
 
         <div class="create-footer">
             <default-button type="success" [disabled]="loading() || !name().trim() || code().trim().length < 3" label="{{ loading() ? 'Создаём...' : 'Создать локацию' }}" (click)="create()"></default-button>

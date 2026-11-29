@@ -3,8 +3,10 @@ import { MessageUnreadTrackerService } from './message-unread-tracker.service';
 import { IChatMessageResponse } from '../../../../models/messages/message.interface';
 import { MessageService } from '../../../../services/backend-services/http/message.service';
 import { sortMessagesChronologically } from '../utils/message-grouping.util';
+import { timeout } from 'rxjs';
 
 const PAGE_SIZE = 50;
+const HISTORY_REQUEST_TIMEOUT_MS = 30_000;
 
 @Injectable()
 export class ChatRoomHistoryService {
@@ -37,27 +39,30 @@ export class ChatRoomHistoryService {
     this.firstUnreadMessageId.set(null);
     this.hasMore.set(true);
 
-    this.messageService.getMessageHistory(roomId, characterId, 0, PAGE_SIZE).subscribe({
-      next: (response) => {
-        if (requestId !== this.requestId) return;
+    this.messageService
+      .getMessageHistory(roomId, characterId, 0, PAGE_SIZE)
+      .pipe(timeout({ first: HISTORY_REQUEST_TIMEOUT_MS }))
+      .subscribe({
+        next: (response) => {
+          if (requestId !== this.requestId) return;
 
-        const ordered = sortMessagesChronologically(response.messages);
+          const ordered = sortMessagesChronologically(response.messages);
 
-        this.history.set(ordered);
-        this.firstUnreadMessageId.set(response.firstUnreadMessageId);
-        this.hasMore.set(response.messages.length === PAGE_SIZE);
-        this.loading.set(false);
-
-        this.unreadTracker.setSnapshot(response.unreadCount);
-        onLoaded?.(response.firstUnreadMessageId != null);
-      },
-      error: () => {
-        if (requestId === this.requestId) {
-          this.error.set(true);
+          this.history.set(ordered);
+          this.firstUnreadMessageId.set(response.firstUnreadMessageId);
+          this.hasMore.set(response.messages.length === PAGE_SIZE);
           this.loading.set(false);
-        }
-      },
-    });
+
+          this.unreadTracker.setSnapshot(response.unreadCount);
+          onLoaded?.(response.firstUnreadMessageId != null);
+        },
+        error: () => {
+          if (requestId === this.requestId) {
+            this.error.set(true);
+            this.loading.set(false);
+          }
+        },
+      });
   }
 
   /** Подгружает следующую (более старую) страницу и добавляет её в начало ленты. */

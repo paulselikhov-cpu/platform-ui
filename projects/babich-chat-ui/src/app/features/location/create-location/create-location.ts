@@ -6,6 +6,7 @@ import { DefaultButtonComponent } from '../../../shared/components/buttons/defau
 import { DefaultTabsSet, DefaultTabOption } from '../../../shared/components/default-tabs-set/default-tabs-set';
 import { DefaultCard } from '../../../shared/components/default-card/default-card';
 import { DefaultSteps } from '../../../shared/components/default-steps/default-steps';
+import { DefaultList } from '../../../shared/components/default-list/default-list';
 
 /**
  * Мастер создания локации — два шага:
@@ -14,7 +15,7 @@ import { DefaultSteps } from '../../../shared/components/default-steps/default-s
  */
 @Component({
   selector: 'app-create-location',
-  imports: [DefaultButtonComponent, DefaultTabsSet, DefaultCard, DefaultSteps],
+  imports: [DefaultButtonComponent, DefaultTabsSet, DefaultCard, DefaultSteps, DefaultList],
   templateUrl: './create-location.html',
   styleUrl: './create-location.scss'
 })
