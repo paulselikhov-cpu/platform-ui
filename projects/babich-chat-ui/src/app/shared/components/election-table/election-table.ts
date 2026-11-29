@@ -2,6 +2,8 @@ import { Component, computed, effect, inject, input, model, output, signal } fro
 import { IElectionOverview, IElectionCandidate, PollStatus } from '../../../models/poll/election.interface';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { ElectionService } from '../../../services/backend-services/http/election.service';
+import { DefaultTable, DTCellChange, DTColumn } from '../../default-components/default-table/default-table.component';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 
 /**
  * Мини-таблица выборов губернатора на Площади Ленина (сценарий №2).
@@ -14,6 +16,7 @@ import { ElectionService } from '../../../services/backend-services/http/electio
   standalone: true,
   templateUrl: './election-table.html',
   styleUrl: './election-table.scss',
+  imports: [DefaultTable, DefaultButtonComponent],
 })
 export class ElectionTable {
   private readonly currentUserService = inject(CurrentChatUserService);
@@ -59,6 +62,50 @@ export class ElectionTable {
   readonly myCandidate = computed(() => this.electionOverview()?.myCandidate ?? false);
 
   readonly candidates = computed<IElectionCandidate[]>(() => this.electionOverview()?.candidates ?? []);
+  readonly tableColumns = computed<DTColumn[]>(() => this.isClosed()
+    ? [
+        { key: 'slotNumber', label: 'Слот', width: '70px' },
+        { key: 'name', label: 'Кандидат', width: '220px' },
+        { key: 'votes', label: 'Голоса', width: '90px' },
+        { key: 'percent', label: 'Результат', width: '110px' },
+      ]
+    : [
+        { key: 'slotNumber', label: 'Слот', width: '70px' },
+        { key: 'name', label: 'Кандидат', width: '220px' },
+        { key: 'votes', label: 'Голоса', width: '110px' },
+        {
+          key: 'action',
+          label: 'Действие',
+          type: 'action',
+          width: '180px',
+          actionLabel: (item) => item['actionLabel'] ?? null,
+          actionDisabled: () => this.electionBusy(),
+          actionValue: (item) => item['candidateId'] as number,
+          actionType: 'secondary',
+        },
+      ]);
+
+  readonly tableItems = computed(() => this.candidates().map((candidate) => {
+    let actionLabel: string | null = null;
+    let actionStatus = '';
+
+    if (this.canVoteFor(candidate)) actionLabel = 'Проголосовать';
+    else if (candidate.characterId === this.characterId()) actionStatus = 'вы';
+    else if (this.myVoted()) actionStatus = '✓';
+    else if (candidate.characterId == null) actionStatus = 'свободно';
+
+    return {
+      candidateId: candidate.candidateId,
+      slotNumber: candidate.slotNumber,
+      name: candidate.name ?? 'свободный слот',
+      votes: this.isClosed()
+        ? candidate.votes
+        : `${candidate.votes} (${this.percent(candidate)}%)`,
+      percent: `${this.percent(candidate)}%`,
+      action: actionStatus,
+      actionLabel,
+    };
+  }));
   readonly characterId = computed( () => this.currentUserService.currentChatUser()?.id);
 
   readonly remainingLabel = computed(() => {
@@ -91,6 +138,11 @@ export class ElectionTable {
 
   get slotLabel(): string {
     return this.electionOverview()?.status === PollStatus.CLOSED ? 'Итоги' : 'Кандидаты';
+  }
+
+  onTableAction(change: DTCellChange): void {
+    if (change.key !== 'action') return;
+    this.voteForCandidate(Number(change.value));
   }
 
   voteForCandidate(candidateId: number): void {

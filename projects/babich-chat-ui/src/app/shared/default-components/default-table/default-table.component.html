@@ -21,6 +21,21 @@
         (valueChange)="onInput(item, col, $event)"
       />
     }
+    @case ("action") {
+      @if (actionVisible(item, col)) {
+        @if (actionLabelOf(item, col); as actionLabel) {
+          <default-button
+            [label]="actionLabel"
+            [disabled]="actionDisabled(item, col)"
+            [type]="col.actionType ?? 'secondary'"
+            [fullWidth]="false"
+            (buttonClick)="onAction(item, col)"
+          />
+        } @else {
+          <span class="form-block__text">{{ item[col.key] }}</span>
+        }
+      }
+    }
     @default {
       <span class="form-block__text">{{ item[col.key] }}</span>
     }

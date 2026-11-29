@@ -5,6 +5,7 @@ import { map, Observable } from 'rxjs';
 import { DefaultInput } from '../default-input/default-input.component';
 import { DefaultSelect } from '../default-select/default-select';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { ButtonType, DefaultButtonComponent } from '../default-button/default-button';
 
 export interface DTItemOption {
   value: string | number;
@@ -14,8 +15,13 @@ export interface DTItemOption {
 export interface DTColumn {
   key: string;
   label: string;
-  /** text — просто значение, input — поле ввода, select — список. По умолчанию text. */
-  type?: 'text' | 'input' | 'select';
+  /** text — просто значение, input — поле ввода, select — список, action — кнопка или статус. По умолчанию text. */
+  type?: 'text' | 'input' | 'select' | 'action';
+  actionLabel?: string | ((item: DTItem) => string | null);
+  actionDisabled?: (item: DTItem) => boolean;
+  actionVisible?: (item: DTItem) => boolean;
+  actionType?: ButtonType;
+  actionValue?: string | number | ((item: DTItem) => string | number);
   inputType?: 'text' | 'number';
   min?: number;
   max?: number;
@@ -46,7 +52,7 @@ selector: 'app-default-table',
   standalone: true,
   templateUrl: './default-table.component.html',
   styleUrl: './default-table.component.scss',
-  imports: [DefaultInput, DefaultSelect, NgTemplateOutlet],
+  imports: [DefaultInput, DefaultSelect, DefaultButtonComponent, NgTemplateOutlet],
 })
 export class  DefaultTable {
   readonly heading = input('');
@@ -159,5 +165,27 @@ private loadOptions(col: DTColumn): void {
 
   onInput(item: DTItem, col: DTColumn, value: string | number): void {
     this.cellChange.emit({ item, key: col.key, value });
+  }
+
+  actionLabelOf(item: DTItem, col: DTColumn): string | null {
+    return typeof col.actionLabel === 'function'
+      ? col.actionLabel(item)
+      : (col.actionLabel ?? null);
+  }
+
+  actionDisabled(item: DTItem, col: DTColumn): boolean {
+    return this.disabled() || (col.actionDisabled?.(item) ?? false);
+  }
+
+  actionVisible(item: DTItem, col: DTColumn): boolean {
+    return col.actionVisible?.(item) ?? true;
+  }
+
+  onAction(item: DTItem, col: DTColumn): void {
+    if (this.actionDisabled(item, col)) return;
+    const value = typeof col.actionValue === 'function'
+      ? col.actionValue(item)
+      : (col.actionValue ?? item[col.key]);
+    if (value != null) this.cellChange.emit({ item, key: col.key, value });
   }
 }
