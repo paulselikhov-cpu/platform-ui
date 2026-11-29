@@ -62,9 +62,9 @@ export class ChatArea implements OnDestroy {
       && selectedMessages.every(message => message.character.userId === currentUserId);
   }
 
-  copySelection(): void {
+  copySelection(showSuccessToast = true): void {
     const ids = this.selectionService.selectedIdsList();
-    if (ids.length > 0) this.messagesService.copySelected(ids);
+    if (ids.length > 0) this.messagesService.copySelected(ids, showSuccessToast);
   }
 
   deleteSelection(): void {

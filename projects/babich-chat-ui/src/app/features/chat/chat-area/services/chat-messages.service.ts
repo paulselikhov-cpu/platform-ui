@@ -7,6 +7,7 @@ import { IChatMessage, IChatMessageResponse, ISystemMessage } from '../../../../
 import { isChatMessage, isSystemMessage } from '../../../../type-guards/chat-message.guard';
 import { markMessagesDeleted } from '../utils/message-mutations.util';
 import { MessageService } from '../../../../services/backend-services/http/message.service';
+import { MessageService as ToastService } from '../../../../services/message.service';
 
 /**
  * Объединяет историю (БД) и реалтайм-ленту (WS) в единые списки для шаблона
@@ -20,6 +21,7 @@ export class ChatMessagesService {
   private readonly selectionService = inject(MessageSelectionService);
   private readonly websocket = inject(ChatWebSocketService);
   private readonly historyService = inject(ChatRoomHistoryService);
+  private readonly toast = inject(ToastService);
 
   readonly replyTo = signal<IChatMessage | null>(null);
 
@@ -86,15 +88,54 @@ export class ChatMessagesService {
     });
   }
 
-  copySelected(ids: number[]): void {
+  async copySelected(ids: number[], showSuccessToast = true): Promise<void> {
     const text = this.allMessages()
       .filter(isChatMessage)
       .filter(m => ids.includes(m.id) && !m.isDeleted)
       .map(m => `${m.character.characterName}: ${m.content}`)
       .join('\n');
 
-    navigator.clipboard.writeText(text);
+    if (!text) {
+      this.toast.warning('Нет сообщений для копирования');
+      return;
+    }
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      copied = this.copyWithExecCommand(text);
+    }
+
+    if (!copied) {
+      this.toast.error('Не удалось скопировать сообщения');
+      return;
+    }
+
     this.selectionService.clearSelection();
+    if (showSuccessToast) this.toast.success('Скопировано');
+  }
+
+  private copyWithExecCommand(text: string): boolean {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '0';
+    textarea.style.top = '0';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+
+    try {
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      textarea.remove();
+    }
   }
 
   refreshHistory(): void {

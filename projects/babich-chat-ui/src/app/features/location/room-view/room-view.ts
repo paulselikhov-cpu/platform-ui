@@ -107,8 +107,8 @@ export class RoomView {
     return this.chatArea()?.canDeleteSelected() ?? false;
   }
 
-  copySelectedMessages(): void {
-    this.chatArea()?.copySelection();
+  copySelectedMessages(showSuccessToast = true): void {
+    this.chatArea()?.copySelection(showSuccessToast);
   }
 
   deleteSelectedMessages(): void {

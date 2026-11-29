@@ -192,7 +192,7 @@ export class ChatMobile {
   }
 
   copySelectedMessages(): void {
-    this.roomView()?.copySelectedMessages();
+    this.roomView()?.copySelectedMessages(false);
   }
 
   deleteSelectedMessages(): void {
