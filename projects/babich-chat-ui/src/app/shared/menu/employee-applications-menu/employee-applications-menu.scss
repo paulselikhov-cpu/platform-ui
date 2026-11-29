@@ -1,10 +1,22 @@
 @use '../../../tokens/mixins' as *;
 
-.civil-app__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
-  padding-bottom: var(--spacing-sm);
+.civil-app__filter-tabs {
+  margin-bottom: var(--spacing-sm);
+}
+
+.civil-app__filter-select {
+  display: none;
+  margin-bottom: var(--spacing-sm);
+}
+
+@media (max-width: 900px) {
+  .civil-app__filter-tabs {
+    display: none;
+  }
+
+  .civil-app__filter-select {
+    display: block;
+  }
 }
 
 .civil-app__item {

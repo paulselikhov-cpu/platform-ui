@@ -5,9 +5,16 @@ import { MessageService } from '../../../services/message.service';
 import { IApplication, ApplicationType, ApplicationStatus, APPLICATION_TYPE_LABELS } from '../../../models/economy/application.interface';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { DefaultList } from '../../default-components/default-list/default-list';
+import { DefaultTabsSet, DefaultTabOption } from '../../default-components/default-tabs-set/default-tabs-set';
+import { DefaultSelect, DefaultSelectOption } from '../../default-components/default-select/default-select';
 
 
-const FILTER_ALL: ApplicationType | 'ALL' = 'ALL';
+const FILTER_ALL = 'ALL';
+const APPLICATION_TYPE_IDS: ReadonlySet<string> = new Set(Object.values(ApplicationType));
+
+function isApplicationType(value: string): value is ApplicationType {
+  return APPLICATION_TYPE_IDS.has(value);
+}
 
 /**
  * Меню сотрудника мэрии «Гражданские заявки».
@@ -18,7 +25,7 @@ const FILTER_ALL: ApplicationType | 'ALL' = 'ALL';
  */
 @Component({
   selector: 'app-employee-applications-menu',
-  imports: [CommonModule, DefaultButtonComponent, DefaultList],
+  imports: [CommonModule, DefaultButtonComponent, DefaultList, DefaultTabsSet, DefaultSelect],
   templateUrl: './employee-applications-menu.html',
   styleUrl: './employee-applications-menu.scss',
   standalone: true,
@@ -30,14 +37,15 @@ export class EmployeeApplicationsMenu {
   readonly applications = signal<IApplication[]>([]);
   readonly loading = signal(false);
   readonly selectedType = signal<ApplicationType | 'ALL'>(FILTER_ALL);
-
-  /** Варианты фильтров: «Все» + те типы заявок, что есть в списке. */
-  readonly filterOptions = computed(() => {
-    const present = new Set(this.applications().map((a) => a.type));
-    return Object.entries(APPLICATION_TYPE_LABELS)
-      .filter(([type]) => present.has(type as ApplicationType))
-      .map(([value, label]) => ({ value: value as ApplicationType, label }));
-  });
+  readonly pendingStatus = ApplicationStatus.PENDING;
+  readonly filterTabs: DefaultTabOption[] = [
+    { id: FILTER_ALL, label: 'Все' },
+    ...Object.entries(APPLICATION_TYPE_LABELS).map(([id, label]) => ({ id, label })),
+  ];
+  readonly filterOptions: DefaultSelectOption[] = this.filterTabs.map(({ id, label }) => ({
+    value: id,
+    label,
+  }));
 
   /** Отфильтрованные заявки. */
   readonly filtered = computed(() => {
@@ -64,8 +72,10 @@ export class EmployeeApplicationsMenu {
     });
   }
 
-  setFilter(type: ApplicationType | 'ALL'): void {
-    this.selectedType.set(type);
+  setFilter(value: string): void {
+    if (value === FILTER_ALL || isApplicationType(value)) {
+      this.selectedType.set(value);
+    }
   }
 
   typeLabel(type: ApplicationType): string {

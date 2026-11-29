@@ -1,21 +1,21 @@
-<!-- фильтры по типу заявки -->
-<div class="civil-app__filters">
-  <default-button
-    size="xs"
-    label="Все"
-    [fullWidth]="false"
-    [isActive]="selectedType() === 'ALL'"
-    (buttonClick)="setFilter('ALL')"
+<div class="civil-app__filter-tabs">
+  <default-tabs-set
+    [tabs]="filterTabs"
+    [activeTab]="selectedType()"
+    [isGap]="true"
+    size="s"
+    ariaLabel="Фильтр по типу заявки"
+    (activeTabChange)="setFilter($event)"
   />
-  @for (opt of filterOptions(); track opt.value) {
-    <default-button
-      size="xs"
-      [label]="opt.label"
-      [fullWidth]="false"
-      [isActive]="selectedType() === opt.value"
-      (buttonClick)="setFilter(opt.value)"
-    />
-  }
+</div>
+<div class="civil-app__filter-select">
+  <default-select
+    [options]="filterOptions"
+    [value]="selectedType()"
+    size="s"
+    ariaLabel="Фильтр по типу заявки"
+    (valueChange)="setFilter('' + $event)"
+  />
 </div>
 
 @if (loading()) {
@@ -37,22 +37,24 @@
             {{ statusLabel(app.status) }}
           </span>
         </div>
-        <div class="civil-app__actions">
-          <default-button
-            size="xs"
-            label="Одобрить"
-            type="success"
-            [fullWidth]="false"
-            (buttonClick)="approve(app)"
-          />
-          <default-button
-            size="xs"
-            label="Отклонить"
-            type="danger"
-            [fullWidth]="false"
-            (buttonClick)="reject(app)"
-          />
-        </div>
+        @if (app.status === pendingStatus) {
+          <div class="civil-app__actions">
+            <default-button
+              size="xs"
+              label="Одобрить"
+              type="success"
+              [fullWidth]="false"
+              (buttonClick)="approve(app)"
+            />
+            <default-button
+              size="xs"
+              label="Отклонить"
+              type="danger"
+              [fullWidth]="false"
+              (buttonClick)="reject(app)"
+            />
+          </div>
+        }
       </article>
     }
   </app-default-list>
