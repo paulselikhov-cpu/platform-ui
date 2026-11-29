@@ -122,7 +122,12 @@ export class LocationUsersMenu implements OnDestroy {
     // если у уже загруженных пользователей roomName ещё не резолвился
     return groups.filter((g) => g.roomName.toLowerCase().includes(query));
   });
-  readonly offlineUsers = computed<ILocationUser[]>(() => this.loadedUsers().filter((u) => !u.online));
+  readonly offlineUsers = computed<ILocationUser[]>(() => {
+    const currentCharacterId = this.currentCharacterId();
+    return this.loadedUsers().filter(
+      (user) => !user.online && user.characterId !== currentCharacterId,
+    );
+  });
   readonly visibleOfflineUsers = computed<ILocationUser[]>(() => this.searchMode() === 'room' ? [] : this.offlineUsers());
   readonly isEmpty = computed(
     () => !this.loading() && this.filteredRoomGroups().length === 0 && this.visibleOfflineUsers().length === 0

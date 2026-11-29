@@ -35,7 +35,7 @@
                 />
             </div>
 
-            <default-button [label]="loading() ? 'Вход...' : 'Войти'" (click)="onSubmit()" [disabled]="loading()"></default-button>
+            <default-button class="entry-button" type="secondary" [label]="loading() ? 'Вход...' : 'Войти'" (click)="onSubmit()" [disabled]="loading()"></default-button>
 
         </form>
 

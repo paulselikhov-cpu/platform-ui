@@ -45,7 +45,7 @@
 }
 
 .district-card {
-  background: var(--color-bg-tertiary);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-secondary));
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
@@ -109,7 +109,7 @@
   /* Выбранный район */
   &--selected {
     border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-tertiary));
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-secondary));
     box-shadow: 0 0 0 1px var(--color-accent);
   }
 
@@ -162,6 +162,13 @@
   align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-sm) 0;
+
+  default-button.entry-button {
+    --btn-secondary-bg: var(--color-bg-secondary);
+    --btn-secondary-bg-hover: var(--color-bg-hover);
+    --btn-secondary-color: var(--color-text-primary);
+    --btn-secondary-color-hover: var(--color-text-primary);
+  }
 
   &-avatar {
     flex-shrink: 0;

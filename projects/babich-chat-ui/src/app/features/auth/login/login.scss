@@ -45,6 +45,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+
+  default-button.entry-button {
+    --btn-secondary-bg: var(--color-bg-secondary);
+    --btn-secondary-bg-hover: var(--color-bg-hover);
+    --btn-secondary-color: var(--color-text-primary);
+    --btn-secondary-color-hover: var(--color-text-primary);
+  }
 }
 
 .auth-error {
