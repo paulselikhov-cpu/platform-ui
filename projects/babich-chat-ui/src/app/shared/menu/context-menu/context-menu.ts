@@ -17,15 +17,15 @@ import type { DefaultSize } from '../../default-components/default-base';
  * вне и по Escape, и подтверждение действия.
  */
 @Component({
-  selector: 'app-actions-menu',
+  selector: 'app-context-menu',
   imports: [ConfirmModal],
-  templateUrl: './actions-menu.html',
-  styleUrl: './actions-menu.scss',
+  templateUrl: './context-menu.html',
+  styleUrl: './context-menu.scss',
   host: {
     '[attr.data-size]': 'size()',
   },
 })
-export class ActionsMenu {
+export class ContextMenu {
   readonly size = input<DefaultSize>('m');
 
   /** Все пункты меню (с учётом visible()). */

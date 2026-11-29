@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 /**
  * Один пункт выпадающего меню «⚡ Действия».
  * Создаётся реализацией фичи локации (LocationFeature) — рендерится общим
- * ActionsMenu, который ничего не знает о конкретике локации.
+ * ContextMenu, который ничего не знает о конкретике локации.
  */
 export interface RoomMenuItem {
   /** Уникальный в рамках меню идентификатор (для track и LocationFeature.onMenuSelected). */
@@ -22,7 +22,7 @@ export interface RoomMenuItem {
   /** Пункт неактивен (заглушка) — клики игнорируются. */
   disabled?: boolean;
   /**
-   * Действие. Может вернуть Observable/Promise — тогда ActionsMenu держит
+   * Действие. Может вернуть Observable/Promise — тогда ContextMenu держит
    * загрузку в ConfirmModal до завершения. Логика ok/error — в самой фиче.
    */
   run(): void | Observable<unknown>;

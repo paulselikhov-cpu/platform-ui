@@ -111,8 +111,7 @@
   }
 }
 
-.mobile__selection-close,
-.mobile__selection-action {
+.mobile__selection-close {
   display: grid;
   place-items: center;
   width: 40px;
@@ -138,14 +137,6 @@
     background: var(--btn-ghost-bg);
   }
 
-  &:disabled {
-    opacity: var(--btn-disabled-opacity);
-    cursor: not-allowed;
-  }
-}
-
-.mobile__selection-action--danger {
-  color: var(--color-danger);
 }
 
 .mobile__header-center {

@@ -2,7 +2,7 @@ import { computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY, Observable, tap } from 'rxjs';
 import { BaseLocationFeature, LocationFeatureContext, LocationFeatureScreen } from '../location-feature.interface';
-import { RoomMenuItem } from '../../../shared/menu/actions-menu/room-menu-item.interface';
+import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { LocationUsersService } from '../../../services/backend-services/http/location-users.service';
 import { MessageService } from '../../../services/message.service';
@@ -162,7 +162,7 @@ export class CityHallFeature extends BaseLocationFeature {
 
   /**
    * Проверить должность текущего персонажа на бэке (свежие данные) и
-   * открыть «режим сотрудника мэрии». Возвращает Observable — ActionsMenu
+   * открыть «режим сотрудника мэрии». Возвращает Observable — ContextMenu
    * держит загрузку в ConfirmModal до завершения.
    */
   loginAsEmployee(): Observable<unknown> {

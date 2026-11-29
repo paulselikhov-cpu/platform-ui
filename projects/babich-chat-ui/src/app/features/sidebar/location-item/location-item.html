@@ -24,7 +24,7 @@
         <span class="online-count">{{ onlineCountTotal() }}</span>
     }
 
-    <app-actions-menu 
+    <app-context-menu
         [menuItems]="menuItems()" 
         [showTrigger]="false" 
         (click)="$event.stopPropagation()"

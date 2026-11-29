@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, output, untracked, viewChild } from '@angular/core';
 import { MessageContextMenuService } from '../../services/message-context-menu.service';
 import { MessageSelectionService } from '../../services/message-selection.service';
-import { ActionsMenu } from '../../../../../shared/menu/actions-menu/actions-menu';
-import { RoomMenuItem } from '../../../../../shared/menu/actions-menu/room-menu-item.interface';
+import { ContextMenu } from '../../../../../shared/menu/context-menu/context-menu';
+import { RoomMenuItem } from '../../../../../shared/menu/context-menu/room-menu-item.interface';
 
 export interface ContextMenuAction {
   type: 'reply' | 'select' | 'copy' | 'delete';
@@ -13,7 +13,7 @@ export interface ContextMenuAction {
 /** Контекстное меню сообщения: пункты + открытие в точке клика/касания. */
 @Component({
   selector: 'app-message-context-menu',
-  imports: [ActionsMenu],
+  imports: [ContextMenu],
   templateUrl: './message-context-menu.html',
 })
 export class MessageContextMenu {
@@ -22,7 +22,7 @@ export class MessageContextMenu {
 
   readonly action = output<ContextMenuAction>();
 
-  private readonly menu = viewChild(ActionsMenu);
+  private readonly menu = viewChild(ContextMenu);
 
   /**
    * Пункты строятся из состояния сервиса. id и текст сообщения
@@ -71,7 +71,7 @@ export class MessageContextMenu {
 
   constructor() {
     // Открываем меню в точке из сервиса. Эффект сработает и когда вложенный
-    // ActionsMenu появится в DOM, и когда пользователь вызовет меню на другом
+    // ContextMenu появится в DOM, и когда пользователь вызовет меню на другом
     // сообщении, не закрыв предыдущее.
     effect(() => {
       const menu = this.menu();

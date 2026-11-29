@@ -1,0 +1,25 @@
+<div class="svg-buttons">
+  @if (showReply()) {
+    <button class="svg-buttons__action" type="button" aria-label="Ответить" title="Ответить"
+      (click)="reply.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 10 4 14l5 4v-3c5 0 8 2 11 5-1-6-4-10-11-10v-3Z" />
+      </svg>
+    </button>
+  }
+  <button class="svg-buttons__action" type="button" aria-label="Копировать" title="Копировать"
+    [disabled]="disabled()" (click)="copy.emit()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8" y="8" width="12" height="13" rx="1" />
+      <path d="M16 5V4H4v13h2" />
+    </svg>
+  </button>
+  @if (showDelete()) {
+    <button class="svg-buttons__action svg-buttons__action--danger" type="button" aria-label="Удалить"
+      title="Удалить" (click)="deleteAction.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+      </svg>
+    </button>
+  }
+</div>

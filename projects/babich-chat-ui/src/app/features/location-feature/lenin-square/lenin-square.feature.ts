@@ -1,7 +1,7 @@
 import { computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { BaseLocationFeature, LocationFeatureContext, LocationFeatureScreen } from '../location-feature.interface';
-import { RoomMenuItem } from '../../../shared/menu/actions-menu/room-menu-item.interface';
+import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 import { ElectionService } from '../../../services/backend-services/http/election.service';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageService } from '../../../services/message.service';

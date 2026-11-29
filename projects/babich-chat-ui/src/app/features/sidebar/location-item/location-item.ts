@@ -2,13 +2,13 @@ import { Component, input, output, computed, inject, viewChild } from '@angular/
 import { ILocation } from '../../../models/location/location.interface';
 import { OnlineTrackingSidebarService } from '../service/online-tracking-sidebar.service';
 import { UnreadTrackingSidebarService } from '../service/unread-tracking-sidebar.service';
-import { ActionsMenu } from '../../../shared/menu/actions-menu/actions-menu';
-import { RoomMenuItem } from '../../../shared/menu/actions-menu/room-menu-item.interface';
+import { ContextMenu } from '../../../shared/menu/context-menu/context-menu';
+import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
 
 @Component({
   selector: 'app-location-item',
-  imports: [ActionsMenu],
+  imports: [ContextMenu],
   templateUrl: './location-item.html',
   styleUrl: './location-item.scss',
   host: {
@@ -35,7 +35,7 @@ export class LocationItem {
   );
 
   // Контекстное меню
-  private readonly menu = viewChild.required(ActionsMenu);
+  private readonly menu = viewChild.required(ContextMenu);
   private pressTimer: ReturnType<typeof setTimeout> | null = null;
 
   get isOwner(): boolean {

@@ -9,7 +9,7 @@ import { LocationService } from '../../services/backend-services/http/location.s
 import { CurrentChatUserService } from '../../services/current-chat-user.service';
 import { IChatUser } from '../../models/chatUser/chatUser.interface';
 import { ILocation, IRoom } from '../../models/location/location.interface';
-import { RoomMenuItem } from '../../shared/menu/actions-menu/room-menu-item.interface';
+import { RoomMenuItem } from '../../shared/menu/context-menu/room-menu-item.interface';
 import { ChatTabRouteStore } from './chat-tab-route.store';
 import type { SettingsMenuPage } from '../../shared/menu/settings-menu/settings-menu';
 

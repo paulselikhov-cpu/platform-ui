@@ -5,8 +5,8 @@ import { ChatShellState, MobileTab } from '../../chat-shell/chat-shell-state';
 import { ChatTabRouteStore } from '../../chat-shell/chat-tab-route.store';
 import { resolveLocationIcon } from '../../../features/location/location-icons';
 import { resolveRoomActions } from '../../../features/location/room-view/room-actions.factory';
-import { ActionsMenu } from '../../../shared/menu/actions-menu/actions-menu';
-import { RoomMenuItem } from '../../../shared/menu/actions-menu/room-menu-item.interface';
+import { ContextMenu } from '../../../shared/menu/context-menu/context-menu';
+import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 import { MobileTabBar } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
 import { SwipeBackDirective } from '../directives/swipe-back.directive';
 import { IosSafariViewportDirective } from '../directives/ios-safari-viewport.directive';
@@ -29,6 +29,7 @@ import { DefaultSteps } from '../../../shared/default-components/default-steps/d
 import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
+import { SvgButtons } from '../../../shared/components/buttons/svg-buttons/svg-buttons';
 import { DistrictService } from '../../../services/backend-services/http/district.service';
 import { SETTINGS_PAGE_TITLES } from '../../../shared/menu/settings-menu/settings-menu';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
@@ -51,7 +52,8 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
   imports: [
     MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
-    CharacterPanel, DistrictTabView, SettingsScreen, ActionsMenu, DefaultButtonComponent, BackButton,
+    CharacterPanel, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
+    SvgButtons,
     DefaultSteps, DefaultInput,
   ],
   templateUrl: './chat-mobile.html',

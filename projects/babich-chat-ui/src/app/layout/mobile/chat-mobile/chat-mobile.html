@@ -55,29 +55,14 @@
     
       <div class="mobile__header-side mobile__header-side--end">
         @if (isChatScreen() && messageSelection.selectionMode()) {
-          @if (messageSelection.selectedCount() === 1) {
-            <button class="mobile__selection-action" type="button" aria-label="Ответить" title="Ответить"
-              (click)="replyToSelectedMessage()">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 10 4 14l5 4v-3c5 0 8 2 11 5-1-6-4-10-11-10v-3Z" />
-              </svg>
-            </button>
-          }
-          <button class="mobile__selection-action" type="button" aria-label="Копировать" title="Копировать"
-            [disabled]="messageSelection.selectedCount() === 0" (click)="copySelectedMessages()">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="13" rx="1" />
-              <path d="M16 5V4H4v13h2" />
-            </svg>
-          </button>
-          @if (roomView()?.canDeleteSelectedMessages()) {
-            <button class="mobile__selection-action mobile__selection-action--danger" type="button"
-              aria-label="Удалить" title="Удалить" (click)="deleteSelectedMessages()">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
-              </svg>
-            </button>
-          }
+          <app-svg-buttons
+            [showReply]="messageSelection.selectedCount() === 1"
+            [showDelete]="roomView()?.canDeleteSelectedMessages() ?? false"
+            [disabled]="messageSelection.selectedCount() === 0"
+            (reply)="replyToSelectedMessage()"
+            (copy)="copySelectedMessages()"
+            (deleteAction)="deleteSelectedMessages()"
+          />
         } @else {
         @if (state.panel() === 'create') {
           <default-steps [totalSteps]="2" [activeStep]="createLocationStep()" />
@@ -95,7 +80,7 @@
         <default-button label="Аккаунт" [size]="headerControlSize()" (click)="onOpenSettings()"></default-button>
         }
         @if (overflowItems().length > 0) {
-        <app-actions-menu [size]="headerSize()" [menuItems]="overflowItems()" />
+        <app-context-menu [size]="headerSize()" [menuItems]="overflowItems()" />
         }
         }
       </div>

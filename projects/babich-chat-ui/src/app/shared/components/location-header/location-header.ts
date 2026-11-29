@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { ActionsMenu } from '../../menu/actions-menu/actions-menu';
-import { RoomMenuItem } from '../../menu/actions-menu/room-menu-item.interface';
+import { ContextMenu } from '../../menu/context-menu/context-menu';
+import { RoomMenuItem } from '../../menu/context-menu/room-menu-item.interface';
 
 /**
  * Универсальная шапка панели локации/комнаты: иконка, заголовок,
@@ -14,7 +14,7 @@ import { RoomMenuItem } from '../../menu/actions-menu/room-menu-item.interface';
  */
 @Component({
   selector: 'app-location-header',
-  imports: [ActionsMenu],
+  imports: [ContextMenu],
   templateUrl: './location-header.html',
   styleUrl: './location-header.scss',
 })
