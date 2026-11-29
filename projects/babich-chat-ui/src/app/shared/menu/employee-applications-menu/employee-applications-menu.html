@@ -17,15 +17,17 @@
     @for (app of filtered(); track app.id) {
       <article class="civil-app__item">
         <div class="civil-app__item-title">
-          {{ typeLabel(app.type) }}
-          <span class="civil-app__id">#{{ app.id }}</span>
+          <span>
+            {{ typeLabel(app.type) }}
+            <span class="civil-app__id">#{{ app.id }}</span>
+          </span>
+          <span class="civil-app__status civil-app__status--{{ app.status | lowercase }}">
+            {{ statusLabel(app.status) }}
+          </span>
         </div>
         <div class="civil-app__item-meta">
           <span>От: {{ app.applicantUsername ?? ('пользователь #' + app.userId) }}</span>
           <span class="civil-app__date">{{ app.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
-          <span class="civil-app__status civil-app__status--{{ app.status | lowercase }}">
-            {{ statusLabel(app.status) }}
-          </span>
         </div>
         @if (app.status === pendingStatus) {
           <div class="civil-app__actions">

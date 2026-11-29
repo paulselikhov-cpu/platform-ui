@@ -10,6 +10,10 @@
 }
 
 .civil-app__item-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -29,11 +33,12 @@
 }
 
 .civil-app__status {
-  margin-left: auto;
+  flex-shrink: 0;
   padding: 0 var(--spacing-xs);
   border: 1px solid currentColor;
   font-size: var(--font-size-xs);
   text-transform: uppercase;
+  white-space: nowrap;
 
   &--pending {
     color: var(--color-warning);
