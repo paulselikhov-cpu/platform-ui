@@ -1,14 +1,4 @@
-<div class="civil-app__filter-tabs">
-  <default-tabs-set
-    [tabs]="filterTabs"
-    [activeTab]="selectedType()"
-    [isGap]="true"
-    size="s"
-    ariaLabel="Фильтр по типу заявки"
-    (activeTabChange)="setFilter($event)"
-  />
-</div>
-<div class="civil-app__filter-select">
+<div class="civil-app__filters">
   <default-select
     [options]="filterOptions"
     [value]="selectedType()"

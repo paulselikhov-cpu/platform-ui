@@ -16,9 +16,9 @@ feature-specific state and behavior in each menu component.
 ## Components and interaction
 
 - Prefer `DefaultButton`, `DefaultList`, `DefaultListItem`, and `DefaultCard`
-  when their behavior and presentation fit; use `DefaultTabsSet` for
-  tab-like filters and switch to `DefaultSelect` on narrow screens when tabs
-  don't fit.
+  when their behavior and presentation fit; use `DefaultSelect` for category
+  filters that may grow and reserve `DefaultTabsSet` for small, fixed sets of
+  views.
 - Keep bespoke markup for menu-specific content, but use the shared
   components for common controls instead of styling native buttons from
   scratch.

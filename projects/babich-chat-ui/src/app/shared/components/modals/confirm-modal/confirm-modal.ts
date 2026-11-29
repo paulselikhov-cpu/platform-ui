@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { DefaultButtonComponent } from '../../../default-components/default-button/default-button';
 
 export interface ConfirmModalConfig {
   icon?: string;
@@ -11,6 +12,7 @@ export interface ConfirmModalConfig {
 
 @Component({
   selector: 'app-confirm-modal',
+  imports: [DefaultButtonComponent],
   templateUrl: './confirm-modal.html',
   styleUrl: './confirm-modal.scss'
 })

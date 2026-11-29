@@ -5,7 +5,6 @@ import { MessageService } from '../../../services/message.service';
 import { IApplication, ApplicationType, ApplicationStatus, APPLICATION_TYPE_LABELS } from '../../../models/economy/application.interface';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { DefaultList } from '../../default-components/default-list/default-list';
-import { DefaultTabsSet, DefaultTabOption } from '../../default-components/default-tabs-set/default-tabs-set';
 import { DefaultSelect, DefaultSelectOption } from '../../default-components/default-select/default-select';
 
 
@@ -25,7 +24,7 @@ function isApplicationType(value: string): value is ApplicationType {
  */
 @Component({
   selector: 'app-employee-applications-menu',
-  imports: [CommonModule, DefaultButtonComponent, DefaultList, DefaultTabsSet, DefaultSelect],
+  imports: [CommonModule, DefaultButtonComponent, DefaultList, DefaultSelect],
   templateUrl: './employee-applications-menu.html',
   styleUrl: './employee-applications-menu.scss',
   standalone: true,
@@ -38,14 +37,10 @@ export class EmployeeApplicationsMenu {
   readonly loading = signal(false);
   readonly selectedType = signal<ApplicationType | 'ALL'>(FILTER_ALL);
   readonly pendingStatus = ApplicationStatus.PENDING;
-  readonly filterTabs: DefaultTabOption[] = [
-    { id: FILTER_ALL, label: 'Все' },
-    ...Object.entries(APPLICATION_TYPE_LABELS).map(([id, label]) => ({ id, label })),
+  readonly filterOptions: DefaultSelectOption[] = [
+    { value: FILTER_ALL, label: 'Все' },
+    ...Object.entries(APPLICATION_TYPE_LABELS).map(([value, label]) => ({ value, label })),
   ];
-  readonly filterOptions: DefaultSelectOption[] = this.filterTabs.map(({ id, label }) => ({
-    value: id,
-    label,
-  }));
 
   /** Отфильтрованные заявки. */
   readonly filtered = computed(() => {
