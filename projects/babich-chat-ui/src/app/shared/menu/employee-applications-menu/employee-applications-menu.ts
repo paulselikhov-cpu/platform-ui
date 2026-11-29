@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ApplicationService } from '../../../services/backend-services/http/application.service';
 import { MessageService } from '../../../services/message.service';
 import { IApplication, ApplicationType, ApplicationStatus, APPLICATION_TYPE_LABELS } from '../../../models/economy/application.interface';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
+import { DefaultList } from '../../default-components/default-list/default-list';
 
 
 const FILTER_ALL: ApplicationType | 'ALL' = 'ALL';
@@ -16,7 +18,7 @@ const FILTER_ALL: ApplicationType | 'ALL' = 'ALL';
  */
 @Component({
   selector: 'app-employee-applications-menu',
-  imports: [CommonModule],
+  imports: [CommonModule, DefaultButtonComponent, DefaultList],
   templateUrl: './employee-applications-menu.html',
   styleUrl: './employee-applications-menu.scss',
   standalone: true,

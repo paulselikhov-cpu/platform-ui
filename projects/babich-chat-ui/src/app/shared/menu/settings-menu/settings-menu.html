@@ -14,13 +14,7 @@
     <app-default-list class="start-menu__items">
       <default-button label="Оформление" icon="🎨" (click)="currentPage.set('theme')" />
       <default-button label="Язык" icon="🌐" (click)="currentPage.set('language')" />
-      <default-button
-        class="settings-logout"
-        label="Выйти"
-        icon="🚪"
-        type="danger"
-        (click)="logout()"
-      />
+      <default-button label="Выйти" icon="🚪" type="danger" (buttonClick)="logout()" />
     </app-default-list>
   </div>
 }

@@ -1,3 +1,5 @@
+@use '../../../tokens/mixins' as *;
+
 .start-menu {
   display: flex;
   flex-direction: column;
@@ -12,14 +14,6 @@
 .start-menu__items,
 .theme-list {
   width: 100%;
-}
-
-.settings-logout {
-  --btn-danger-bg: rgba(248, 113, 113, 0.1);
-  --btn-danger-bg-hover: rgba(248, 113, 113, 0.16);
-  --btn-danger-border: rgba(248, 113, 113, 0.3);
-  --btn-danger-color: var(--color-danger);
-  --btn-danger-color-hover: var(--color-danger);
 }
 
 .sub-page {
@@ -59,10 +53,7 @@
   min-width: 0;
   padding: var(--spacing-md);
   color: var(--color-text-primary);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  @include surface-panel;
   font-family: var(--font-ui);
   text-align: left;
   cursor: pointer;

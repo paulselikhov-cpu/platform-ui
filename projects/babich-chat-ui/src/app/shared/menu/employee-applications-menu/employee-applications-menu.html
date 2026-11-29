@@ -1,16 +1,20 @@
 <!-- фильтры по типу заявки -->
 <div class="civil-app__filters">
-  <button
-    class="civil-app__filter"
-    [class.civil-app__filter--active]="selectedType() === 'ALL'"
-    (click)="setFilter('ALL')"
-  >Все</button>
+  <default-button
+    size="xs"
+    label="Все"
+    [fullWidth]="false"
+    [isActive]="selectedType() === 'ALL'"
+    (buttonClick)="setFilter('ALL')"
+  />
   @for (opt of filterOptions(); track opt.value) {
-    <button
-      class="civil-app__filter"
-      [class.civil-app__filter--active]="selectedType() === opt.value"
-      (click)="setFilter(opt.value)"
-    >{{ opt.label }}</button>
+    <default-button
+      size="xs"
+      [label]="opt.label"
+      [fullWidth]="false"
+      [isActive]="selectedType() === opt.value"
+      (buttonClick)="setFilter(opt.value)"
+    />
   }
 </div>
 
@@ -19,9 +23,9 @@
 } @else if (filtered().length === 0) {
   <div class="civil-app__empty">Заявок нет</div>
 } @else {
-  <div class="civil-app__list">
+  <app-default-list>
     @for (app of filtered(); track app.id) {
-      <div class="civil-app__item">
+      <article class="civil-app__item">
         <div class="civil-app__item-title">
           {{ typeLabel(app.type) }}
           <span class="civil-app__id">#{{ app.id }}</span>
@@ -33,12 +37,23 @@
             {{ statusLabel(app.status) }}
           </span>
         </div>
-        <!-- кнопки модерации: одобрить / отклонить заявку -->
         <div class="civil-app__actions">
-          <button class="civil-app__btn civil-app__btn--approve" (click)="approve(app)">Одобрить</button>
-          <button class="civil-app__btn civil-app__btn--reject" (click)="reject(app)">Отклонить</button>
+          <default-button
+            size="xs"
+            label="Одобрить"
+            type="success"
+            [fullWidth]="false"
+            (buttonClick)="approve(app)"
+          />
+          <default-button
+            size="xs"
+            label="Отклонить"
+            type="danger"
+            [fullWidth]="false"
+            (buttonClick)="reject(app)"
+          />
         </div>
-      </div>
+      </article>
     }
-  </div>
+  </app-default-list>
 }
