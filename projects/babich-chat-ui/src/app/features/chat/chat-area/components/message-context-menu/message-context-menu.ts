@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, output, untracked, viewChild } from '@angular/core';
 import { MessageContextMenuService } from '../../services/message-context-menu.service';
 import { MessageSelectionService } from '../../services/message-selection.service';
-import { ActionsMenu } from '../../../../../shared/components/actions-menu/actions-menu';
-import { RoomMenuItem } from '../../../../../shared/components/actions-menu/room-menu-item.interface';
+import { ActionsMenu } from '../../../../../shared/menu/actions-menu/actions-menu';
+import { RoomMenuItem } from '../../../../../shared/menu/actions-menu/room-menu-item.interface';
 
 export interface ContextMenuAction {
   type: 'reply' | 'select' | 'copy' | 'delete';

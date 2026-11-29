@@ -2,8 +2,8 @@ import { Component, input, output, computed, inject, viewChild } from '@angular/
 import { ILocation } from '../../../models/location/location.interface';
 import { OnlineTrackingSidebarService } from '../service/online-tracking-sidebar.service';
 import { UnreadTrackingSidebarService } from '../service/unread-tracking-sidebar.service';
-import { ActionsMenu } from '../../../shared/components/actions-menu/actions-menu';
-import { RoomMenuItem } from '../../../shared/components/actions-menu/room-menu-item.interface';
+import { ActionsMenu } from '../../../shared/menu/actions-menu/actions-menu';
+import { RoomMenuItem } from '../../../shared/menu/actions-menu/room-menu-item.interface';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
 
 @Component({

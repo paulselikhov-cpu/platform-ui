@@ -1,5 +1,5 @@
 import { ILocation, IRoom } from '../../../models/location/location.interface';
-import { RoomMenuItem } from '../../../shared/components/actions-menu/room-menu-item.interface';
+import { RoomMenuItem } from '../../../shared/menu/actions-menu/room-menu-item.interface';
 
 /**
  * Действия комнаты (меню «⚡ Действия» в шапке чата).

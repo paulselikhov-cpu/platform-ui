@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { ActionsMenu } from '../actions-menu/actions-menu';
-import { RoomMenuItem } from '../actions-menu/room-menu-item.interface';
+import { ActionsMenu } from '../../menu/actions-menu/actions-menu';
+import { RoomMenuItem } from '../../menu/actions-menu/room-menu-item.interface';
 
 /**
  * Универсальная шапка панели локации/комнаты: иконка, заголовок,

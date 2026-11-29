@@ -1,6 +1,6 @@
 import { Component, HostListener, computed, input, output, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ConfirmModal } from '../modals/confirm-modal/confirm-modal';
+import { ConfirmModal } from '../../components/modals/confirm-modal/confirm-modal';
 import { RoomMenuItem } from './room-menu-item.interface';
 import type { DefaultSize } from '../../default-components/default-base';
 

@@ -1,4 +1,4 @@
-import { ConfirmModalConfig } from '../modals/confirm-modal/confirm-modal';
+import { ConfirmModalConfig } from '../../components/modals/confirm-modal/confirm-modal';
 import { Observable } from 'rxjs';
 
 /**
