@@ -19,6 +19,7 @@ export class DefaultInput implements DefaultBase<DefaultInputSize> {
   readonly size = input<DefaultInputSize>('m');
   readonly min = input<number | undefined>(undefined);
   readonly max = input<number | undefined>(undefined);
+  readonly name = input<string | null>(null);
   readonly placeholder = input('');
   readonly autocomplete = input<string | null>(null);
   readonly disabled = input(false);

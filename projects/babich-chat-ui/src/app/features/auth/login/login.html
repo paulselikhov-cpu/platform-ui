@@ -7,7 +7,7 @@
             <p class="auth-subtitle">Ролевой мессенджер</p>
         </div>
 
-        <form class="auth-form">
+        <form class="auth-form" autocomplete="on" (ngSubmit)="onSubmit($event)">
 
             @if (error()) {
             <div class="auth-error">{{ error() }}</div>
@@ -17,6 +17,7 @@
                 <label class="form-label">Имя пользователя</label>
                 <app-default-input
                     type="text"
+                    name="username"
                     placeholder="username"
                     autocomplete="username"
                     [value]="username()"
@@ -28,6 +29,7 @@
                 <label class="form-label">Пароль</label>
                 <app-default-input
                     type="password"
+                    name="password"
                     placeholder="••••••••"
                     autocomplete="current-password"
                     [value]="password()"
@@ -35,7 +37,7 @@
                 />
             </div>
 
-            <default-button class="entry-button" type="secondary" [label]="loading() ? 'Вход...' : 'Войти'" (click)="onSubmit()" [disabled]="loading()"></default-button>
+            <default-button class="entry-button" type="secondary" nativeType="submit" [label]="loading() ? 'Вход...' : 'Войти'" [disabled]="loading()"></default-button>
 
         </form>
 

@@ -2,7 +2,7 @@
   [disabled]="disabled()"
   [attr.aria-label]="ariaLabel() || label() || null"
   [attr.aria-pressed]="isActive() ? true : null"
-  type="button"
+  [type]="nativeType()"
   class="card-button"
   (click)="onButtonClick($event)"
 >

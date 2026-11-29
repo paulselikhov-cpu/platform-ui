@@ -20,8 +20,16 @@ export class Login {
   error = signal('');
   loading = signal(false);
 
-  onSubmit() {
-    if (!this.username() || !this.password()) {
+  onSubmit(event: Event) {
+    const formData = event.target instanceof HTMLFormElement ? new FormData(event.target) : null;
+    const usernameValue = formData?.get('username');
+    const passwordValue = formData?.get('password');
+    const username = typeof usernameValue === 'string' ? usernameValue : this.username();
+    const password = typeof passwordValue === 'string' ? passwordValue : this.password();
+    this.username.set(username);
+    this.password.set(password);
+
+    if (!username || !password) {
       this.error.set('Заполните все поля');
       return;
     }
@@ -29,8 +37,8 @@ export class Login {
     this.error.set('');
 
     this.auth.login({
-      username: this.username(),
-      password: this.password()
+      username,
+      password
     }).subscribe({
       next: () => this.router.navigate(['/main-menu']),
       error: () => {
