@@ -1,6 +1,19 @@
 <!-- лента сообщений -->
-<div class="chat-messages" chatMessagesScroll (nearTop)="onNearTop()">
-  <!-- статичный якорь для подгрузки истории вверх, всегда первый элемент -->
+<div class="chat-messages" chatMessagesScroll (nearTop)="onNearTop()"
+  (pullDistanceChange)="onPullDistanceChange($event)" (refreshRequested)="onRefreshRequested()">
+  @if (historyService.refreshing() || pullDistance() > 0) {
+    <div class="chat-refresh-indicator"
+      [class.chat-refresh-indicator--active]="historyService.refreshing()"
+      [style.height.px]="historyService.refreshing() ? 40 : pullDistance()"
+      role="status" aria-label="Обновление истории">
+      <span></span>
+    </div>
+  }
+  @if (historyService.refreshError() && !historyService.refreshing()) {
+    <div class="chat-refresh-error" role="status">Не удалось обновить историю</div>
+  }
+
+  <!-- Статичный якорь у верхней границы истории для подгрузки страниц. -->
   <div class="top-sentinel"></div>
 
   @if (showHistoryLoading()) {

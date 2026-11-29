@@ -97,6 +97,27 @@ export class ChatMessagesService {
     this.selectionService.clearSelection();
   }
 
+  refreshHistory(): void {
+    this.historyService.refresh(() => {
+      const deletedIds = new Set(this.websocket.deletedMessageIds());
+      for (const message of [...this.historyService.history(), ...this.websocket.messages()]) {
+        if (isChatMessage(message) && message.isDeleted) deletedIds.add(message.id);
+      }
+
+      this.websocket.deletedMessageIds.set(new Set());
+      this.historyService.history.update(messages =>
+        messages.filter(message =>
+          !isChatMessage(message) || (!message.isDeleted && !deletedIds.has(message.id)),
+        ),
+      );
+      this.websocket.messages.update(messages =>
+        messages.filter(message =>
+          !isChatMessage(message) || (!message.isDeleted && !deletedIds.has(message.id)),
+        ),
+      );
+    });
+  }
+
   private applyDeletion(ids: number[]): void {
     const idSet = new Set(ids);
     this.historyService.history.update(msgs => markMessagesDeleted(msgs, idSet));

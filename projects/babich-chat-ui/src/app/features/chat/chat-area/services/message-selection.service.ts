@@ -39,10 +39,12 @@ export class MessageSelectionService {
       }
       return next;
     });
+    this.selectionMode.set(this.selectedIds().size > 0);
   }
 
   selectAll(ids: number[]) {
     this.selectedIds.set(new Set(ids));
+    this.selectionMode.set(ids.length > 0);
   }
 
   clearSelection() {

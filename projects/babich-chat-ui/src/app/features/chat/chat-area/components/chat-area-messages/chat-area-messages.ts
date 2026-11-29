@@ -73,6 +73,7 @@ export class ChatAreaMessages {
   readonly historyHasMore = this.historyService.hasMore;
   readonly firstUnreadMessageId = this.historyService.firstUnreadMessageId;
   readonly historyError = this.historyService.error;
+  readonly pullDistance = signal(0);
   readonly chatHistory = this.messagesService.chatHistory;
   readonly chatMessages = this.messagesService.chatMessages;
   private readonly readyHistoryRoomId = signal<number | null>(null);
@@ -249,6 +250,19 @@ export class ChatAreaMessages {
       // ждём, пока Angular применит новые элементы к DOM, потом компенсируем scrollTop
       afterNextRender(() => restoreScroll(), { injector: this.injector });
     });
+  }
+
+  onPullDistanceChange(distance: number): void {
+    this.pullDistance.set(distance);
+  }
+
+  onRefreshRequested(): void {
+    if (this.historyService.loading() || this.historyService.loadingMore()) return;
+    if (this.historyService.hasMore()) {
+      this.onNearTop();
+      return;
+    }
+    this.messagesService.refreshHistory();
   }
 
   isCharacterOnline(userId: number): boolean {
