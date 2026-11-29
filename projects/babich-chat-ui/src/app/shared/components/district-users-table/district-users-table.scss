@@ -24,13 +24,17 @@
   .district-users {
     max-height: none;
     overflow: visible;
+    padding-bottom: calc(
+      var(--btn-m-min-height) + var(--spacing-sm) + var(--spacing-sm) + 2px
+    );
   }
 
   .district-users__footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    width: 100%;
+    position: fixed;
+    right: var(--spacing-md);
+    bottom: calc(var(--mobile-tab-bar-height-total) + var(--spacing-sm));
+    left: var(--spacing-md);
+    z-index: 10;
     padding: var(--spacing-sm) 0;
     background: var(--color-bg-primary);
   }
