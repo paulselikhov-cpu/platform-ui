@@ -10,7 +10,7 @@ import { RoomMenuItem } from '../../../shared/components/actions-menu/room-menu-
 import { MobileTabBar } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
 import { SwipeBackDirective } from '../directives/swipe-back.directive';
 import { IosSafariViewportDirective } from '../directives/ios-safari-viewport.directive';
-import { Sidebar } from '../../../features/sidebar/sidebar/sidebar';
+import { Sidebar } from '../../../features/sidebar/sidebar';
 import { RoomList } from '../../../features/location/room-list/room-list';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
 import { RoomView } from '../../../features/location/room-view/room-view';

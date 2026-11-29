@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Sidebar } from '../../../features/sidebar/sidebar/sidebar';
+import { Sidebar } from '../../../features/sidebar/sidebar';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
 import { RoomView } from '../../../features/location/room-view/room-view';
 import { LocationMain } from '../../../features/location/location-main/location-main';

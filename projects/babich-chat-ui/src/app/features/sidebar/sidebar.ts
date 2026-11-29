@@ -1,22 +1,22 @@
 import { booleanAttribute, Component, inject, input, model, output, OnInit, signal, computed, effect } from '@angular/core';
-import { LocationItem } from '../location-item/location-item';
-import { AuthService } from '../../../services/backend-services/base/auth.service';
-import { ILocation } from '../../../models/location/location.interface';
-import { ConfirmModal, ConfirmModalConfig } from '../../../shared/components/modals/confirm-modal/confirm-modal';
-import { OnlineTrackingSidebarService } from '../service/online-tracking-sidebar.service';
-import { UnreadTrackingSidebarService } from '../service/unread-tracking-sidebar.service';
-import { LocationService } from '../../../services/backend-services/http/location.service';
-import { DistrictService } from '../../../services/backend-services/http/district.service';
+import { LocationItem } from './location-item/location-item';
+import { AuthService } from '../../services/backend-services/base/auth.service';
+import { ILocation } from '../../models/location/location.interface';
+import { ConfirmModal, ConfirmModalConfig } from '../../shared/components/modals/confirm-modal/confirm-modal';
+import { OnlineTrackingSidebarService } from './service/online-tracking-sidebar.service';
+import { UnreadTrackingSidebarService } from './service/unread-tracking-sidebar.service';
+import { LocationService } from '../../services/backend-services/http/location.service';
+import { DistrictService } from '../../services/backend-services/http/district.service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
-import { ChatUserService } from '../../../services/backend-services/http/chat-user.service';
-import { IChatUser } from '../../../models/chatUser/chatUser.interface';
-import { District } from '../../../models/district/district.interface';
-import { LOCATION_TYPE_LABELS, LocationType, SystemLocationCode } from '../../../models/location/location-type.enum';
-import { CurrentChatUserService } from '../../../services/current-chat-user.service';
-import { DefaultInput } from '../../../shared/components/default-input/default-input.component';
-import { DefaultTabsSet, DefaultTabOption } from '../../../shared/components/default-tabs-set/default-tabs-set';
-import type { DefaultSize } from '../../../shared/components/default-base';
+import { ChatUserService } from '../../services/backend-services/http/chat-user.service';
+import { IChatUser } from '../../models/chatUser/chatUser.interface';
+import { District } from '../../models/district/district.interface';
+import { LOCATION_TYPE_LABELS, LocationType, SystemLocationCode } from '../../models/location/location-type.enum';
+import { CurrentChatUserService } from '../../services/current-chat-user.service';
+import { DefaultInput } from '../../shared/components/default-input/default-input.component';
+import { DefaultTabsSet, DefaultTabOption } from '../../shared/components/default-tabs-set/default-tabs-set';
+import type { DefaultSize } from '../../shared/components/default-base';
 
 @Component({
   selector: 'app-sidebar',
