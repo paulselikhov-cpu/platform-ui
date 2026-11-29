@@ -5,7 +5,7 @@ import { ChatRoomHistoryService } from './chat-room-history.service';
 import { ContextMenuAction } from '../components/message-context-menu/message-context-menu';
 import { IChatMessage, IChatMessageResponse, ISystemMessage } from '../../../../models/messages/message.interface';
 import { isChatMessage, isSystemMessage } from '../../../../type-guards/chat-message.guard';
-import { markMessagesDeleted } from '../utils/message-mutations.util';
+import { removeDeletedMessages } from '../utils/message-mutations.util';
 import { MessageService } from '../../../../services/backend-services/http/message.service';
 import { MessageService as ToastService } from '../../../../services/message.service';
 
@@ -28,14 +28,14 @@ export class ChatMessagesService {
   readonly allMessages = computed<IChatMessageResponse[]>(() => [
     ...this.historyService.history(),
     ...this.websocket.messages(),
-  ]);
+  ].filter(message => !isChatMessage(message) || !message.isDeleted));
 
   readonly chatHistory = computed<IChatMessage[]>(() =>
-    this.historyService.history().filter(isChatMessage),
+    this.historyService.history().filter(isChatMessage).filter(message => !message.isDeleted),
   );
 
   readonly chatMessages = computed<IChatMessage[]>(() =>
-    this.websocket.messages().filter(isChatMessage),
+    this.websocket.messages().filter(isChatMessage).filter(message => !message.isDeleted),
   );
 
   readonly systemMessages = computed<ISystemMessage[]>(() =>
@@ -43,13 +43,12 @@ export class ChatMessagesService {
   );
 
   constructor() {
-    // realtime DELETE-broadcast (кто-то другой удалил сообщение) —
-    // помечаем и в истории, и в реалтайм-ленте одной и той же функцией
+    // DELETE-broadcast immediately removes the message from both data sources.
     effect(() => {
       const ids = this.websocket.deletedMessageIds();
       if (ids.size === 0) return;
-      this.historyService.history.update(msgs => markMessagesDeleted(msgs, ids));
-      this.websocket.messages.update(msgs => markMessagesDeleted(msgs, ids));
+      this.historyService.history.update(msgs => removeDeletedMessages(msgs, ids));
+      this.websocket.messages.update(msgs => removeDeletedMessages(msgs, ids));
     });
   }
 
@@ -76,6 +75,7 @@ export class ChatMessagesService {
   deleteSingle(messageId: number): void {
     this.messageService.deleteMessage(messageId).subscribe({
       next: () => this.applyDeletion([messageId]),
+      error: () => this.toast.error('Не удалось удалить сообщение'),
     });
   }
 
@@ -85,6 +85,7 @@ export class ChatMessagesService {
         this.applyDeletion(ids);
         this.selectionService.clearSelection();
       },
+      error: () => this.toast.error('Не удалось удалить выбранные сообщения'),
     });
   }
 
@@ -147,21 +148,18 @@ export class ChatMessagesService {
 
       this.websocket.deletedMessageIds.set(new Set());
       this.historyService.history.update(messages =>
-        messages.filter(message =>
-          !isChatMessage(message) || (!message.isDeleted && !deletedIds.has(message.id)),
-        ),
+        removeDeletedMessages(messages, deletedIds),
       );
       this.websocket.messages.update(messages =>
-        messages.filter(message =>
-          !isChatMessage(message) || (!message.isDeleted && !deletedIds.has(message.id)),
-        ),
+        removeDeletedMessages(messages, deletedIds),
       );
     });
   }
 
   private applyDeletion(ids: number[]): void {
     const idSet = new Set(ids);
-    this.historyService.history.update(msgs => markMessagesDeleted(msgs, idSet));
-    this.websocket.messages.update(msgs => markMessagesDeleted(msgs, idSet));
+    this.websocket.deletedMessageIds.update(current => new Set([...current, ...idSet]));
+    this.historyService.history.update(msgs => removeDeletedMessages(msgs, idSet));
+    this.websocket.messages.update(msgs => removeDeletedMessages(msgs, idSet));
   }
 }

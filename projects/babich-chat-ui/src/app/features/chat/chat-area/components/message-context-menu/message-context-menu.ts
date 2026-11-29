@@ -63,6 +63,13 @@ export class MessageContextMenu {
         icon: '🗑',
         label: 'Удалить',
         danger: true,
+        confirm: {
+          icon: '🗑',
+          title: 'Удалить сообщение?',
+          message: 'Вы уверены, что хотите удалить это сообщение?',
+          confirmText: 'Удалить',
+          cancelText: 'Отмена',
+        },
         run: () => this.action.emit({ type: 'delete', messageId }),
       });
     }

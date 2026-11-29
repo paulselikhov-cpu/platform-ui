@@ -6,7 +6,7 @@
         [menuItems]="feature()?.menuItems ?? []"
     >
         <app-location-users-menu
-            [locationId]="location().id"
+            [location]="location()"
             [rooms]="rooms()"
             [onlineState]="onlineState()"
         />

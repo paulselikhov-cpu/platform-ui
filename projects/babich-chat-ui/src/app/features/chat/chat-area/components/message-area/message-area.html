@@ -33,15 +33,15 @@
 
     <div class="msg-bubble">
       @if (msg().replyTo; as reply) {
+      @if (!reply.isDeleted) {
       <div class="msg-reply-quote">
         <div class="msg-reply-quote__accent"></div>
         <div class="msg-reply-quote__body">
           <span class="msg-reply-quote__sender">{{ reply.senderName ?? 'Неизвестный' }}</span>
-          <span class="msg-reply-quote__text">
-            {{ reply.isDeleted ? 'Сообщение удалено' : reply.content }}
-          </span>
+          <span class="msg-reply-quote__text">{{ reply.content }}</span>
         </div>
       </div>
+      }
       }
 
       <div class="msg-content" [innerHTML]="msg().content | emojiParse"></div>

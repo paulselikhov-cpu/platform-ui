@@ -19,11 +19,13 @@ import { ACCENT_PALETTE, PAGE_SIZE, SCROLL_THRESHOLD_PX, SEARCH_DEBOUNCE_MS } fr
 import { hashToIndex } from '../../../../shared/utils/system.utils';
 import { ILocationUser, UserPresenceFilter } from '../../../../models/location-users/location-users.interface';
 import { IPresenceEvent } from '../../../../models/presence/presence.interface';
-import { IRoom } from '../../../../models/location/location.interface';
+import { ILocation, IRoom } from '../../../../models/location/location.interface';
+import { LocationType } from '../../../../models/location/location-type.enum';
 import { LocationPresenceState } from '../services/online-tracking.service';
 import { LocationUsersService } from '../../../../services/backend-services/http/location-users.service';
 import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
 import { UsersMenuTrigger } from '../../../../shared/components/users-menu-trigger/users-menu-trigger';
+import { CurrentChatUserService } from '../../../../services/current-chat-user.service';
 
 @Component({
   selector: 'app-location-users-menu',
@@ -42,13 +44,14 @@ export class LocationUsersMenu implements OnDestroy {
     { id: 'offline', label: 'Не в сети' },
   ];
 
-  readonly locationId = input.required<number>();
+  readonly location = input.required<ILocation>();
   readonly rooms = input.required<IRoom[]>();
   readonly onlineState = input.required<LocationPresenceState | null>();
 
   //Общее
   private readonly locationUsersService = inject(LocationUsersService);
   private readonly overlay = inject(Overlay);
+  private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly isOpen = signal(false);
   private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -60,10 +63,21 @@ export class LocationUsersMenu implements OnDestroy {
   readonly searchMode = signal<SearchMode>('user');
   readonly presenceFilter = signal<UserPresenceFilter>('all');
   readonly searchQuery = signal('');
+  readonly currentCharacterId = computed(
+    () => this.currentChatUserService.currentChatUser()?.id ?? null,
+  );
+  readonly showTrigger = computed(() => {
+    const location = this.location();
+    return location.type !== LocationType.SYSTEM && location.memberRole !== 'SYSTEM';
+  });
 
   //Онлайн-каунтер
   readonly onlineIds = computed(() => this.onlineState()?.onlineIds ?? new Set<number>());
-  readonly onlineCountTotal = computed(() => this.onlineIds().size);
+  readonly onlineCountTotal = computed(() => {
+    const ids = this.onlineIds();
+    const currentCharacterId = this.currentCharacterId();
+    return ids.size - (currentCharacterId != null && ids.has(currentCharacterId) ? 1 : 0);
+  });
 
   //Накопленный список — пополняется по мере подгрузки страниц
   readonly loadedUsers = signal<ILocationUser[]>([]);
@@ -75,10 +89,16 @@ export class LocationUsersMenu implements OnDestroy {
   readonly collapsedRooms = signal<Set<number>>(new Set());
 
   // группировка по комнатам поверх уже загруженных страниц (не влияет на пагинацию с бэка)
+  readonly visibleOnlineUsers = computed(() => {
+    const currentCharacterId = this.currentCharacterId();
+    return this.loadedUsers().filter(
+      user => user.online && user.characterId !== currentCharacterId,
+    );
+  });
   readonly roomGroups = computed<RoomGroup[]>(() => {
     const groupsMap = new Map<number, RoomGroup>();
-    for (const u of this.loadedUsers()) {
-      if (!u.online || u.roomId == null) continue;
+    for (const u of this.visibleOnlineUsers()) {
+      if (u.roomId == null) continue;
       if (!groupsMap.has(u.roomId)) {
         groupsMap.set(u.roomId, {
           roomId: u.roomId,
@@ -244,7 +264,7 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
     const backendQuery = this.searchMode() === 'user' ? query : undefined;
 
     this.locationUsersService
-      .getLocationUsers(this.locationId(), {
+      .getLocationUsers(this.location().id, {
         query: backendQuery,
         filter: this.presenceFilter(),
         page,

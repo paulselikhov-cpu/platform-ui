@@ -1,4 +1,4 @@
-import { Component, input, inject, viewChild, OnDestroy } from '@angular/core';
+import { Component, input, inject, viewChild, OnDestroy, signal } from '@angular/core';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
 import { MessageInput } from '../../../shared/components/message-input/message-input';
 import { IChatMessage } from '../../../models/messages/message.interface';
@@ -11,6 +11,7 @@ import { ChatMessagesService } from './services/chat-messages.service';
 import { SelectionToolbar } from './components/selection-toolbar/selection-toolbar';
 import { ChatAreaMessages } from './components/chat-area-messages/chat-area-messages';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
+import { ConfirmModal, ConfirmModalConfig } from '../../../shared/components/modals/confirm-modal/confirm-modal';
 
 /**
  * Ядро чата комнаты: лента сообщений + панель ввода/выделения.
@@ -21,7 +22,7 @@ import { AuthService } from '../../../services/backend-services/base/auth.servic
   selector: 'app-chat-area',
   imports: [
     MessageInput, SelectionToolbar,
-    ChatAreaMessages,
+    ChatAreaMessages, ConfirmModal,
   ],
   // свой инстанс каждого сервиса на комнату (на каждый ChatArea)
   providers: [MessageUnreadTrackerService, ChatRoomHistoryService, ChatMessagesService],
@@ -40,9 +41,28 @@ export class ChatArea implements OnDestroy {
   readonly messagesService = inject(ChatMessagesService);
 
   readonly messagesComp = viewChild.required(ChatAreaMessages);
+  readonly pendingDeleteIds = signal<number[] | null>(null);
+  readonly deleteConfirmConfig: ConfirmModalConfig = {
+    icon: '🗑',
+    title: 'Удалить выбранные сообщения?',
+    message: 'Вы уверены, что хотите удалить выбранные сообщения?',
+    confirmText: 'Удалить',
+    cancelText: 'Отмена',
+  };
 
   onDeleteSelected(ids: number[]): void {
+    if (ids.length > 0) this.pendingDeleteIds.set([...ids]);
+  }
+
+  confirmDeleteSelected(): void {
+    const ids = this.pendingDeleteIds();
+    if (!ids) return;
     this.messagesService.deleteSelected(ids);
+    this.pendingDeleteIds.set(null);
+  }
+
+  cancelDeleteSelected(): void {
+    this.pendingDeleteIds.set(null);
   }
 
   onCopySelected(ids: number[]): void {
@@ -69,7 +89,7 @@ export class ChatArea implements OnDestroy {
 
   deleteSelection(): void {
     const ids = this.selectionService.selectedIdsList();
-    if (this.canDeleteSelected()) this.messagesService.deleteSelected(ids);
+    if (this.canDeleteSelected()) this.onDeleteSelected(ids);
   }
 
   replyToSelection(): void {

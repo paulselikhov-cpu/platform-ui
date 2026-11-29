@@ -1,7 +1,9 @@
-<app-users-menu-trigger
-    [count]="onlineCountTotal()"
-    (triggerClick)="onToggle($event)"
-/>
+@if (showTrigger()) {
+    <app-users-menu-trigger
+        [count]="onlineCountTotal()"
+        (triggerClick)="onToggle($event)"
+    />
+}
 
 <ng-template #panelTemplate>
     <div class="users-panel">

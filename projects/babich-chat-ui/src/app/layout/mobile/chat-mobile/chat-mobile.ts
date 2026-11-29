@@ -15,6 +15,7 @@ import { RoomList } from '../../../features/location/room-list/room-list';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
 import { RoomView } from '../../../features/location/room-view/room-view';
 import { LocationMain } from '../../../features/location/location-main/location-main';
+import { LocationType } from '../../../models/location/location-type.enum';
 import { LocationFeatureView } from '../../../features/location/location-feature-view/location-feature-view';
 import { CreateLocation } from '../../../features/location/create-location/create-location';
 import { FindLocation } from '../../../features/location/find-location/find-location';
@@ -208,7 +209,11 @@ export class ChatMobile {
   }
 
   showUsersPanelButton(): boolean {
-    return this.state.panel() === 'location' &&
+    const location = this.state.selectedLocation();
+    return location != null &&
+      location.type !== LocationType.SYSTEM &&
+      location.memberRole !== 'SYSTEM' &&
+      this.state.panel() === 'location' &&
       !this.state.locationLoading() &&
       (this.state.selectedRoom() !== null || this.state.selectedFeatureId() === null);
   }

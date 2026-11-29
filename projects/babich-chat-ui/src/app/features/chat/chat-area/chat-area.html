@@ -26,3 +26,11 @@
     />
   }
 </div>
+
+@if (pendingDeleteIds()) {
+  <app-confirm-modal
+    [config]="deleteConfirmConfig"
+    (confirmed)="confirmDeleteSelected()"
+    (cancelled)="cancelDeleteSelected()"
+  />
+}

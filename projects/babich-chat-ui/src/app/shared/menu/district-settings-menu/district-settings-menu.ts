@@ -15,6 +15,7 @@ import {
 } from '../../default-components/default-table/default-table.component';
 import { DefaultList } from '../../default-components/default-list/default-list';
 import { DefaultSteps } from '../../default-components/default-steps/default-steps';
+import { MessageService } from '../../../services/message.service';
 
 type Page = 'menu' | 'election' | 'recall' | 'roles';
 
@@ -97,6 +98,7 @@ export class DistrictSettingsMenu {
   private readonly destroyRef = inject(DestroyRef);
   private readonly districtService = inject(DistrictService);
   private readonly currentUserService = inject(CurrentChatUserService);
+  private readonly toast = inject(MessageService);
 
   /** Текущий экран: главное меню или один из разделов. */
   readonly page = signal<Page>(
@@ -178,13 +180,15 @@ export class DistrictSettingsMenu {
         this.form.set(saved);
         this.saving.set(false);
         this.message.set({ kind: 'ok', text: 'Настройки сохранены' });
+        this.toast.success('Настройки сохранены');
       },
-      error: () => {
+      error: (error) => {
         this.saving.set(false);
         this.message.set({
           kind: 'error',
           text: 'Не удалось сохранить настройки',
         });
+        this.toast.error(error?.error?.message ?? 'Не удалось сохранить настройки');
       },
     });
   }
