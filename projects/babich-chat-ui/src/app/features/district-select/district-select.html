@@ -14,6 +14,7 @@
           <div
             class="district-card"
             [class.district-card--selected]="isSelected"
+            [class.district-card--selection-locked]="characterLookupComplete()"
             (click)="selectDistrict(district)"
           >
             <!-- Заголовок и описание района -->

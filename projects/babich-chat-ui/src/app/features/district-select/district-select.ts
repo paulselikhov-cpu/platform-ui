@@ -44,6 +44,8 @@ export class DistrictSelect implements OnInit {
   characterForSelected = signal<IChatUser | null>(null);
   /** Статус загрузки персонажа */
   checkingCharacter = signal(false);
+  /** Блокирует выбор района после успешной проверки персонажа */
+  characterLookupComplete = signal(false);
 
   ngOnInit() {
     this.districtService.getAllDistricts().subscribe({
@@ -68,6 +70,10 @@ export class DistrictSelect implements OnInit {
    * Обработчик клика по карточке района.
    */
   selectDistrict(district: District) {
+    if (this.characterLookupComplete()) {
+      return;
+    }
+
     this.onDistrictSelected(district);
   }
 
@@ -76,6 +82,7 @@ export class DistrictSelect implements OnInit {
    */
   private onDistrictSelected(district: District) {
     this.selectedDistrict.set(district);
+    this.characterLookupComplete.set(false);
     this.currentChatUserService.setDistrictId(district.id);
     this.loadCharacterForDistrict(district.id);
   }
@@ -95,11 +102,21 @@ export class DistrictSelect implements OnInit {
 
     this.chatUserService.getChatUserByUserIdAndDistrict(authUser.userId, districtId).subscribe({
       next: (chatUser) => {
+        if (this.selectedDistrict()?.id !== districtId) {
+          return;
+        }
+
         this.characterForSelected.set(chatUser ?? null);
+        this.characterLookupComplete.set(true);
         this.checkingCharacter.set(false);
       },
       error: () => {
+        if (this.selectedDistrict()?.id !== districtId) {
+          return;
+        }
+
         this.characterForSelected.set(null);
+        this.characterLookupComplete.set(false);
         this.checkingCharacter.set(false);
       }
     });

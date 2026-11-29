@@ -57,6 +57,20 @@
     background: rgba(var(--color-accent-rgb), 0.05);
   }
 
+  &--selection-locked {
+    cursor: default;
+    pointer-events: none;
+
+    default-button {
+      pointer-events: auto;
+    }
+
+    &:hover:not(.district-card--selected) {
+      border-color: var(--color-border);
+      background: var(--color-bg-tertiary);
+    }
+  }
+
   &-name {
     font-size: var(--font-size-md);
     font-weight: 600;

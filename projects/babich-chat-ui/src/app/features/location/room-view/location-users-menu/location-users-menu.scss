@@ -2,48 +2,59 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--btn-ghost-bg);
-    border: var(--border-w) solid var(--btn-ghost-border);
-    border-radius: var(--btn-ghost-radius);
-    padding: 4px 10px 4px 8px;
-    color: var(--btn-ghost-color);
+    justify-content: center;
+    gap: 5px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--btn-ghost-radius, var(--radius-sm));
+    color: var(--color-text-secondary);
     font-family: var(--font-ui);
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.5px;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: var(--shadow-card);
-    transition: background 0.15s ease;
+    transition: background var(--transition-fast), color var(--transition-fast);
 
     &:hover {
-        background: var(--btn-ghost-hover-bg);
-        color: var(--btn-ghost-hover-color);
+        background: var(--btn-ghost-bg);
+        color: var(--btn-ghost-color);
     }
 
     &:active {
-        box-shadow: none;
-        transform: translate(1px, 1px);
+        background: var(--btn-ghost-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
     }
 }
 
 .trigger-icon {
-    font-size: 12px;
-    filter: grayscale(0.2);
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .online-count {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    color: var(--color-warning);
-    font-weight: 700;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 600;
 
     &::before {
-        content: '★';
-        font-size: 8px;
-        color: var(--color-warning);
+        content: '';
+        width: 5px;
+        height: 5px;
+        margin-right: 4px;
+        border-radius: 50%;
+        background: var(--color-success);
     }
 }
 
