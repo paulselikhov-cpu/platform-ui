@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal, computed } from '@angular/core';
+import { Component, inject, input, output, signal, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { ILocation } from '../../../models/location/location.interface';
@@ -14,7 +14,7 @@ import { DefaultInput } from '../../../shared/default-components/default-input/d
   templateUrl: './find-location.html',
   styleUrl: './find-location.scss'
 })
-export class FindLocation {
+export class FindLocation implements OnDestroy {
   readonly useMobileHeader = input(false);
 
   readonly modeTabs: DefaultTabOption[] = [
@@ -32,7 +32,10 @@ export class FindLocation {
   mode = signal<'search' | 'private'>('search');
 
   selectMode(mode: string): void {
-    if (mode === 'search' || mode === 'private') this.mode.set(mode);
+    if (mode === 'search' || mode === 'private') {
+      this.mode.set(mode);
+      if (mode === 'search') this.loadPublicLocations(false);
+    }
   }
   // поиск публичных
   searchQuery = signal('');
@@ -47,17 +50,42 @@ export class FindLocation {
   // статусы вступления
   joiningId = signal<number | null>(null);
   joinError = signal('');
+  private refreshTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
     this.loadPublicLocations();
+    this.refreshTimer = setInterval(() => {
+      if (this.mode() === 'search') this.loadPublicLocations(false);
+    }, 3000);
+    window.addEventListener('focus', this.onWindowFocus);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
-  loadPublicLocations() {
-    this.publicLoading.set(true);
+  ngOnDestroy(): void {
+    if (this.refreshTimer != null) {
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = null;
+    }
+    window.removeEventListener('focus', this.onWindowFocus);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+  }
+
+  private readonly onWindowFocus = (): void => {
+    if (this.mode() === 'search') this.loadPublicLocations(false);
+  };
+
+  private readonly onVisibilityChange = (): void => {
+    if (!document.hidden && this.mode() === 'search') {
+      this.loadPublicLocations(false);
+    }
+  };
+
+  loadPublicLocations(showLoading = true) {
+    if (showLoading) this.publicLoading.set(true);
     this.locationService.getPublicLocations().subscribe({
       next: (locations) => {
         this.allPublicLocations.set(locations);
-        this.filteredLocations.set(locations);
+        this.applySearchFilter(this.searchQuery());
         this.publicLoading.set(false);
       },
       error: () => this.publicLoading.set(false)
@@ -114,6 +142,10 @@ export class FindLocation {
 
   onSearch(query: string): void {
     this.searchQuery.set(query);
+    this.applySearchFilter(query);
+  }
+
+  private applySearchFilter(query: string): void {
     const q = query.toLowerCase().trim();
     if (!q) {
       this.filteredLocations.set(this.allPublicLocations());

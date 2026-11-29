@@ -9,7 +9,9 @@ export class LocationService {
   private baseUrl = signal('/api/locations')
 
   getPublicLocations(): Observable<ILocation[]> {
-    return this.http.get<ILocation[]>(this.baseUrl());
+    return this.http.get<ILocation[]>(this.baseUrl(), {
+      params: { cacheBust: Date.now().toString() }
+    });
   }
 
   getMyLocations(characterId: number): Observable<ILocation[]> {

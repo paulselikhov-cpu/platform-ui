@@ -26,6 +26,7 @@ export class StompConnectionService implements OnDestroy {
   private client: Client | null = null;
   private authFailed = false;
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly pendingPublishes: Array<{ destination: string; body: string }> = [];
 
   // колбэки, которые дергаются при каждом onConnect (в т.ч. при реконнекте)
   private connectListeners = new Set<() => void>();
@@ -56,6 +57,9 @@ export class StompConnectionService implements OnDestroy {
       onConnect: () => {
         this.connected.set(true);
         this.startHeartbeat();
+        this.pendingPublishes.splice(0).forEach(({ destination, body }) =>
+          this.client?.publish({ destination, body }),
+        );
         this.connectListeners.forEach(listener => listener());
       },
 
@@ -94,7 +98,10 @@ export class StompConnectionService implements OnDestroy {
 
   /** Публикация в топик. Тихо игнорирует, если соединение ещё не готово. */
   publish(destination: string, body: string): void {
-    if (!this.client?.connected) return;
+    if (!this.client?.connected) {
+      this.pendingPublishes.push({ destination, body });
+      return;
+    }
     this.client.publish({ destination, body });
   }
 
