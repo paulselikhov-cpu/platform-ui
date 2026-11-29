@@ -4,7 +4,6 @@ import {
   inject,
   signal,
   computed,
-  ElementRef,
   viewChild,
   TemplateRef,
   ViewContainerRef,
@@ -24,10 +23,11 @@ import { IRoom } from '../../../../models/location/location.interface';
 import { LocationPresenceState } from '../services/online-tracking.service';
 import { LocationUsersService } from '../../../../services/backend-services/http/location-users.service';
 import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
+import { UsersMenuTrigger } from '../../../../shared/components/users-menu-trigger/users-menu-trigger';
 
 @Component({
   selector: 'app-location-users-menu',
-  imports: [DefaultTabsSet],
+  imports: [DefaultTabsSet, UsersMenuTrigger],
   templateUrl: './location-users-menu.html',
   styleUrl: './location-users-menu.scss',
 })
@@ -53,7 +53,6 @@ export class LocationUsersMenu implements OnDestroy {
   private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   //Ref
-  private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
   private readonly viewContainerRef = inject(ViewContainerRef);
   private overlayRef: OverlayRef | null = null;
@@ -81,7 +80,11 @@ export class LocationUsersMenu implements OnDestroy {
     for (const u of this.loadedUsers()) {
       if (!u.online || u.roomId == null) continue;
       if (!groupsMap.has(u.roomId)) {
-        groupsMap.set(u.roomId, { roomId: u.roomId, roomName: u.roomName!, users: [] });
+        groupsMap.set(u.roomId, {
+          roomId: u.roomId,
+          roomName: this.resolveRoomName(u.roomId, u.roomName) ?? `Комната #${u.roomId}`,
+          users: [],
+        });
       }
       groupsMap.get(u.roomId)!.users.push(u);
     }
@@ -97,10 +100,7 @@ export class LocationUsersMenu implements OnDestroy {
 
     // rooms() — источник правды по названиям комнат на случай,
     // если у уже загруженных пользователей roomName ещё не резолвился
-    return groups.filter((g) => {
-      const roomName = this.rooms().find((r) => r.id === g.roomId)?.name ?? g.roomName;
-      return roomName.toLowerCase().includes(query);
-    });
+    return groups.filter((g) => g.roomName.toLowerCase().includes(query));
   });
   readonly offlineUsers = computed<ILocationUser[]>(() => this.loadedUsers().filter((u) => !u.online));
   readonly visibleOfflineUsers = computed<ILocationUser[]>(() => this.searchMode() === 'room' ? [] : this.offlineUsers());
@@ -123,23 +123,64 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
     if (index === -1) return users;
 
     const updated = [...users];
+    const currentUser = updated[index];
+    const roomId = event.online
+      ? event.roomId
+      : event.roomId ?? currentUser.roomId ?? this.roomIdFromName(currentUser.roomName);
     updated[index] = {
-      ...updated[index],
+      ...currentUser,
       online: event.online,
-      roomId: event.online ? event.roomId : null,
-      roomName: event.online ? this.resolveRoomName(event.roomId) : null,
+      roomId,
+      roomName: this.resolveRoomName(roomId, event.online ? null : currentUser.roomName),
       lastSeenAt: event.online ? null : new Date().toISOString(),
     };
     return updated;
   });
 }
 
-  private resolveRoomName(roomId: number | null): string | null {
-    if (roomId == null) return null;
-    return this.rooms().find(u => u.id === roomId)?.name ?? `Комната #${roomId}`;
+  private normalizeUser(user: ILocationUser): ILocationUser {
+    const roomId = user.roomId ?? this.roomIdFromName(user.roomName);
+    return {
+      ...user,
+      roomId,
+      roomName: this.resolveRoomName(roomId, user.roomName),
+    };
   }
 
-  private openOverlay() {
+  private roomIdFromName(roomName: string | null): number | null {
+    const value = roomName?.trim();
+    if (!value || !/^\d+$/.test(value)) return null;
+
+    const roomId = Number(value);
+    return Number.isSafeInteger(roomId) ? roomId : null;
+  }
+
+  private resolveRoomName(roomId: number | null, fallbackName: string | null = null): string | null {
+    if (roomId != null) {
+      const room = this.rooms().find((candidate) => candidate.id === roomId);
+      if (room) return room.name;
+    }
+
+    const name = fallbackName?.trim();
+    if (name && !/^\d+$/.test(name)) return name;
+    return roomId == null ? null : `Комната #${roomId}`;
+  }
+
+  lastSeenMessage(user: ILocationUser): string {
+    const roomName = this.resolveRoomName(
+      user.roomId ?? this.roomIdFromName(user.roomName),
+      user.roomName,
+    );
+    const time = this.formatLastSeen(user.lastSeenAt);
+    if (!roomName) return time ? `Был в сети · ${time}` : 'Был в сети';
+
+    const roomLabel = roomName.startsWith('#') || roomName.startsWith('Комната #')
+      ? roomName
+      : `#${roomName}`;
+    return `Был в сети на ${roomLabel}${time ? ` · ${time}` : ''}`;
+  }
+
+  private openOverlay(trigger: HTMLElement) {
     this.resetAndLoad();
 
     const positions: ConnectedPosition[] = [
@@ -151,7 +192,7 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
 
     const positionStrategy = this.overlay
       .position()
-      .flexibleConnectedTo(this.triggerRef())
+      .flexibleConnectedTo(trigger)
       .withPositions(positions)
       .withPush(true)
       .withViewportMargin(8);
@@ -211,7 +252,10 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
       })
       .subscribe({
         next: (result) => {
-          this.loadedUsers.update((prev) => [...prev, ...result.items]);
+          this.loadedUsers.update((prev) => [
+            ...prev,
+            ...result.items.map((user) => this.normalizeUser(user)),
+          ]);
           this.hasMore.set(result.hasMore);
           this.currentPage.set(page);
           this.loading.set(false);
@@ -224,11 +268,11 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
       });
   }
 
-  onToggle() {
+  onToggle(trigger: HTMLElement) {
     if (this.isOpen()) {
       this.closeOverlay();
     } else {
-      this.openOverlay();
+      this.openOverlay(trigger);
     }
   }
 

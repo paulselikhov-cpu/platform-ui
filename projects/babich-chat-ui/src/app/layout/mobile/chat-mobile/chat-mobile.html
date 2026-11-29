@@ -64,6 +64,12 @@
             (deleteAction)="deleteSelectedMessages()"
           />
         } @else {
+        @if (showUsersPanelButton()) {
+          <app-users-menu-trigger
+            size="mobile"
+            (triggerClick)="onUsersPanelToggle($event)"
+          />
+        }
         @if (state.panel() === 'create') {
           <default-steps [totalSteps]="2" [activeStep]="createLocationStep()" />
         }
@@ -120,12 +126,14 @@
               <app-room-view
                 [location]="location"
                 [selectedRoom]="room"
+                [rooms]="state.rooms()"
                 [size]="locationSize()"
               />
             } @else {
               <div class="mobile__location" [attr.data-size]="locationSize()">
                 <app-location-main
                   [location]="location"
+                  [rooms]="state.rooms()"
                   [feature]="state.locationFeature()"
                   [size]="locationSize()"
                 />

@@ -76,10 +76,12 @@
                   <app-room-view
                     [location]="location"
                     [selectedRoom]="room"
+                    [rooms]="state.rooms()"
                   />
                 } @else {
                   <app-location-main
                     [location]="location"
+                    [rooms]="state.rooms()"
                     [feature]="state.locationFeature()"
                   />
                 }

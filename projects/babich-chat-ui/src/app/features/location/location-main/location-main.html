@@ -4,7 +4,13 @@
         [title]="location().name"
         [subtitle]="location().description || null"
         [menuItems]="feature()?.menuItems ?? []"
-    />
+    >
+        <app-location-users-menu
+            [locationId]="location().id"
+            [rooms]="rooms()"
+            [onlineState]="onlineState()"
+        />
+    </app-location-header>
 
     <section class="location-main__body">
         @if (screens().length > 0) {

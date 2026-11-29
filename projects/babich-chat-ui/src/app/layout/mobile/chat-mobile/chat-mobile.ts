@@ -30,6 +30,7 @@ import { DefaultInput } from '../../../shared/default-components/default-input/d
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
 import { MessageSelectionActions } from '../../../shared/components/message-selection-actions/message-selection-actions';
+import { UsersMenuTrigger } from '../../../shared/components/users-menu-trigger/users-menu-trigger';
 import { DistrictService } from '../../../services/backend-services/http/district.service';
 import { SETTINGS_PAGE_TITLES } from '../../../shared/menu/settings-menu/settings-menu';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
@@ -54,6 +55,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
     LocationMain, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
     MessageSelectionActions,
+    UsersMenuTrigger,
     DefaultSteps, DefaultInput,
   ],
   templateUrl: './chat-mobile.html',
@@ -72,6 +74,7 @@ export class ChatMobile {
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly districtService = inject(DistrictService);
   readonly roomView = viewChild(RoomView);
+  readonly locationMain = viewChild(LocationMain);
   readonly messageSelection = inject(MessageSelectionService);
 
   readonly districtName = signal<string | null>(null);
@@ -194,6 +197,20 @@ export class ChatMobile {
 
   deleteSelectedMessages(): void {
     this.roomView()?.deleteSelectedMessages();
+  }
+
+  onUsersPanelToggle(trigger: HTMLElement): void {
+    if (this.isChatScreen()) {
+      this.roomView()?.toggleUsersPanel(trigger);
+      return;
+    }
+    this.locationMain()?.toggleUsersPanel(trigger);
+  }
+
+  showUsersPanelButton(): boolean {
+    return this.state.panel() === 'location' &&
+      !this.state.locationLoading() &&
+      (this.state.selectedRoom() !== null || this.state.selectedFeatureId() === null);
   }
 
   replyToSelectedMessage(): void {

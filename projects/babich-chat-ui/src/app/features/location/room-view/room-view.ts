@@ -31,6 +31,7 @@ import type { DefaultTabsSetSize } from '../../../shared/default-components/defa
 export class RoomView {
   readonly location = input.required<ILocation>();
   readonly selectedRoom = input.required<IRoom>();
+  readonly rooms = input.required<IRoom[]>();
   readonly size = input<DefaultTabsSetSize>('m');
 
   private readonly injector = inject(Injector);
@@ -39,6 +40,7 @@ export class RoomView {
   private readonly roomFeatureStore = inject(RoomFeatureStore);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly chatArea = viewChild(ChatArea);
+  private readonly locationUsersMenu = viewChild(LocationUsersMenu);
   readonly messageSelection = inject(MessageSelectionService);
 
   /** ID текущего персонажа (из профиля пользователя в районе). */
@@ -141,17 +143,8 @@ export class RoomView {
 
   readonly onlineIds = computed(() => this.onlineState()?.onlineIds ?? new Set<number>());
 
-  readonly rooms = computed<IRoom[]>(() => {
-    const template = this.location().template;
-    if (!template?.templateRooms) return [];
-    return template.templateRooms.map(r => ({
-      id: r.id,
-      code: r.code,
-      name: r.name,
-      description: r.description,
-      storeHistory: false,
-      isCustom: false,
-      orderIndex: r.orderIndex,
-    }));
-  });
+  toggleUsersPanel(trigger: HTMLElement): void {
+    this.locationUsersMenu()?.onToggle(trigger);
+  }
+
 }
