@@ -29,7 +29,7 @@ import { DefaultSteps } from '../../../shared/default-components/default-steps/d
 import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
-import { SvgButtons } from '../../../shared/components/buttons/svg-buttons/svg-buttons';
+import { MessageSelectionActions } from '../../../shared/components/message-selection-actions/message-selection-actions';
 import { DistrictService } from '../../../services/backend-services/http/district.service';
 import { SETTINGS_PAGE_TITLES } from '../../../shared/menu/settings-menu/settings-menu';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
@@ -53,7 +53,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
     MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
-    SvgButtons,
+    MessageSelectionActions,
     DefaultSteps, DefaultInput,
   ],
   templateUrl: './chat-mobile.html',

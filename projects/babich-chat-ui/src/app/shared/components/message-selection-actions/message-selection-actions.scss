@@ -3,13 +3,13 @@
   flex-shrink: 0;
 }
 
-.svg-buttons {
+.message-selection-actions {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-.svg-buttons__action {
+.message-selection-actions__action {
   display: grid;
   place-items: center;
   width: 40px;

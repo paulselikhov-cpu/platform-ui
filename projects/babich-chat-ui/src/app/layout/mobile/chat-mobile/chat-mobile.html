@@ -55,7 +55,7 @@
     
       <div class="mobile__header-side mobile__header-side--end">
         @if (isChatScreen() && messageSelection.selectionMode()) {
-          <app-svg-buttons
+          <app-message-selection-actions
             [showReply]="messageSelection.selectedCount() === 1"
             [showDelete]="roomView()?.canDeleteSelectedMessages() ?? false"
             [disabled]="messageSelection.selectedCount() === 0"
