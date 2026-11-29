@@ -93,19 +93,27 @@
             [value]="message()"
             [attr.placeholder]="'Сообщение в #' + roomName()"
             (input)="onContentInput($event)"
+            (focus)="onEditorFocus()"
+            (blur)="onEditorBlur()"
             (keydown)="onKeydown($event)">
         </textarea>
         <!-- кнопка отправки или голоса -->
-        @if (showSendBtn) {
-            <button type="submit" class="message-input__btn message-input__btn--send" title="Отправить">
-                ➤
-            </button>
-        } @else {
-            <button type="button" class="message-input__btn message-input__btn--voice" title="Зажмите для записи"
-                (mousedown)="onVoiceMouseDown($event)" (mouseup)="onVoiceMouseUp()" (mouseleave)="onVoiceMouseUp()"
-                (touchstart)="onVoiceTouchStart($event)" (touchmove)="onVoiceTouchMove($event)" (touchend)="onVoiceTouchEnd()">
-                🎤
-            </button>
-        }
+        <button
+            type="button"
+            class="message-input__btn"
+            [class.message-input__btn--send]="showSendBtn"
+            [class.message-input__btn--voice]="!showSendBtn"
+            [title]="showSendBtn ? 'Отправить' : 'Зажмите для записи'"
+            (click)="onActionClick($event)"
+            (pointerup)="onActionPointerUp($event)"
+            (mousedown)="onVoiceMouseDown($event)"
+            (mouseup)="onVoiceMouseUp()"
+            (mouseleave)="onVoiceMouseUp()"
+            (touchstart)="onVoiceTouchStart($event)"
+            (touchmove)="onVoiceTouchMove($event)"
+            (touchend)="onVoiceTouchEnd()"
+        >
+            {{ showSendBtn ? '➤' : '🎤' }}
+        </button>
     </form>
 </div>

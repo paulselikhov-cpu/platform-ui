@@ -188,6 +188,8 @@
     color: var(--color-text-muted);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
 
     &:hover {
       background: var(--color-bg-hover);
@@ -208,11 +210,7 @@
     }
 
     &--voice {
-      &:active {
-        background: var(--color-danger);
-        color: white;
-        transform: scale(1.1);
-      }
+      touch-action: none;
     }
   }
 
@@ -335,6 +333,26 @@
     box-sizing: border-box;
     font-size: 16px;
     padding: 10px 0;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .message-input__btn {
+    &:hover,
+    &:active,
+    &:focus {
+      background: transparent;
+      color: var(--color-text-muted);
+    }
+
+    &--send {
+      &:hover,
+      &:active,
+      &:focus {
+        background: transparent;
+        color: var(--color-accent);
+      }
+    }
   }
 }
 

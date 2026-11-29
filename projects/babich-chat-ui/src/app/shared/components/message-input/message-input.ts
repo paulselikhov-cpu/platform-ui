@@ -1,7 +1,7 @@
 import {
   Component, input, output, signal, inject,
   HostListener, ElementRef, ViewChild,
-  effect
+  effect, OnInit, OnDestroy
 } from '@angular/core';
 import { EmojiPanel } from './panels/emoji-panel/emoji-panel';
 import { IAttachment, InputPanelType } from '../../../models/messages/message-input/message-input-panel.interface';
@@ -19,7 +19,7 @@ const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
   templateUrl: './message-input.html',
   styleUrl: './message-input.scss'
 })
-export class MessageInput {
+export class MessageInput implements OnInit, OnDestroy {
   private elRef = inject(ElementRef<HTMLElement>);
   private voiceRecorder = inject(VoiceRecorderService);
   private chatWebSocketService = inject(ChatWebSocketService);
@@ -35,6 +35,7 @@ export class MessageInput {
   readonly sendFile = output<File>();
   readonly sendVoice = output<Blob>();
   readonly cancelReply = output<void>();
+  readonly scrollToBottomRequested = output<void>();
 
   // состояние
   readonly message = signal('');
@@ -73,11 +74,38 @@ export class MessageInput {
     });
   }
 
+  private readonly onVisualViewportResize = (): void => {
+    if (document.activeElement === this.textInput?.nativeElement) {
+      this.requestScrollToBottom();
+    }
+  };
+
+  ngOnInit(): void {
+    window.visualViewport?.addEventListener('resize', this.onVisualViewportResize);
+  }
+
+  ngOnDestroy(): void {
+    window.visualViewport?.removeEventListener('resize', this.onVisualViewportResize);
+  }
+
+  onEditorFocus(): void {
+    this.requestScrollToBottom();
+  }
+
+  onEditorBlur(): void {
+  }
+
+  private requestScrollToBottom(): void {
+    this.scrollToBottomRequested.emit();
+    requestAnimationFrame(() => this.scrollToBottomRequested.emit());
+  }
+
   // ─── текст ────────────────────────────────────────────────────────────────
 
   onContentInput(event: Event) {
     this.message.set((event.target as HTMLTextAreaElement).value);
     this.autoResize();
+    this.requestScrollToBottom();
 
     const now = Date.now();
     if (this.hasText && now - this.lastTypingSent > this.TYPING_THROTTLE_MS) {
@@ -119,6 +147,14 @@ export class MessageInput {
   onSubmit(event: SubmitEvent): void {
     event.preventDefault();
     this.onSend();
+  }
+
+  onActionClick(event: MouseEvent): void {
+    if (event.detail === 0 && this.showSendBtn) this.onSend();
+  }
+
+  onActionPointerUp(event: PointerEvent): void {
+    if (this.showSendBtn) this.onSend();
   }
 
   // ─── emoji ────────────────────────────────────────────────────────────────
@@ -203,12 +239,14 @@ export class MessageInput {
 
   async onVoiceMouseDown(event: MouseEvent) {
     event.preventDefault();
+    if (this.showSendBtn) return;
     if (this.isRecordingActive) return;
     this.isRecordingActive = true;
     await this.voiceRecorder.startRecording();
   }
 
   async onVoiceMouseUp() {
+    if (this.showSendBtn) return;
     if (!this.isRecordingActive) return;
     this.isRecordingActive = false;
     if (!this.voiceRecorder.isRecording) return;
@@ -219,6 +257,7 @@ export class MessageInput {
   }
 
   onVoiceTouchStart(event: TouchEvent) {
+    if (this.showSendBtn) return;
     this.touchStartX = event.touches[0].clientX;
     this.voiceRecorder.startRecording();
   }
@@ -229,6 +268,7 @@ export class MessageInput {
   }
 
   async onVoiceTouchEnd() {
+    if (this.showSendBtn) return;
     if (this.isSwipingToCancel()) {
       this.voiceRecorder.cancelRecording();
       this.isSwipingToCancel.set(false);
