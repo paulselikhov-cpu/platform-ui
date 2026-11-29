@@ -1,1 +1,6 @@
-
+:host {
+  --btn-secondary-bg: var(--color-bg-primary);
+  --btn-secondary-bg-hover: var(--color-bg-hover);
+  --btn-secondary-color: var(--color-text-primary);
+  --btn-secondary-color-hover: var(--color-text-primary);
+}
