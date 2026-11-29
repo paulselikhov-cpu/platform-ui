@@ -56,7 +56,10 @@
     <header class="form-block__title">{{ heading() }}</header>
   }
 
-  @if (searchLabel()) {
+  @if (
+    searchLabel() &&
+    (!hideSearchWhenExpanded() || layout() !== 'cards' || expanded() === null)
+  ) {
     <div class="form-block__search">
       <app-default-input
         type="search"

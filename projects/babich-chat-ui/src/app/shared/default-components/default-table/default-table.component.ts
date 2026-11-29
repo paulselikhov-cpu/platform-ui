@@ -65,6 +65,8 @@ export class  DefaultTable {
   /** Поиск: показывается, если задан searchLabel. */
   readonly searchLabel = input('');
   readonly searchValue = input('');
+  /** Скрыть поиск при раскрытой мобильной карточке. */
+  readonly hideSearchWhenExpanded = input(false, { transform: booleanAttribute });
 
   readonly cellChange = output<DTCellChange>();
   readonly searchChange = output<string>();
@@ -116,7 +118,9 @@ export class  DefaultTable {
   }
 
   toggle(key: unknown): void {
-    this.expanded.update((cur) => (cur === key ? null : key));
+    const opening = this.expanded() !== key;
+    if (opening && this.hideSearchWhenExpanded()) this.searchChange.emit('');
+    this.expanded.set(opening ? key : null);
   }
 
   titleOf(item: DTItem): string {

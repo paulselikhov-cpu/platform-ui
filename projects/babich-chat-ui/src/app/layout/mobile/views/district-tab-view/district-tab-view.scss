@@ -1,3 +1,15 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.segments {
+  flex-shrink: 0;
+}
+
 .district-tab__body {
   flex: 1;
   min-height: 0;
