@@ -11,19 +11,19 @@
 
         <div class="confirm-modal__actions">
             <default-button
-                class="confirm-modal__btn"
+                class="confirm-modal__btn confirm-modal__confirm"
+                [label]="loading() ? 'Загрузка...' : confirmText"
+                [type]="confirmDanger ? 'danger' : 'secondary'"
+                size="l"
+                [disabled]="loading()"
+                (buttonClick)="confirmed.emit()"
+            />
+            <default-button
+                class="confirm-modal__btn confirm-modal__cancel"
                 [label]="cancelText"
                 type="secondary"
                 size="l"
                 (buttonClick)="cancelled.emit()"
-            />
-            <default-button
-                class="confirm-modal__btn"
-                [label]="loading() ? 'Загрузка...' : confirmText"
-                [type]="confirmDanger ? 'danger' : 'primary'"
-                size="l"
-                [disabled]="loading()"
-                (buttonClick)="confirmed.emit()"
             />
         </div>
 

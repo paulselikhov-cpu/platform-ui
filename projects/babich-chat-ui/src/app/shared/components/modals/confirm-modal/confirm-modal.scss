@@ -55,6 +55,20 @@
     flex: 1 1 0;
     min-width: 0;
   }
+
+  &__cancel {
+    --btn-secondary-bg: var(--color-bg-primary);
+    --btn-secondary-bg-hover: var(--color-bg-hover);
+    --btn-secondary-color: var(--color-text-primary);
+    --btn-secondary-color-hover: var(--color-text-primary);
+  }
+
+  &__confirm {
+    --btn-secondary-bg: var(--color-bg-secondary);
+    --btn-secondary-bg-hover: var(--color-bg-hover);
+    --btn-secondary-color: var(--color-text-primary);
+    --btn-secondary-color-hover: var(--color-text-primary);
+  }
 }
 
 @media (max-width: 480px) {
