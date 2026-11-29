@@ -18,6 +18,7 @@ import { DefaultInput } from '../../shared/default-components/default-input/defa
 import { DefaultTabsSet, DefaultTabOption } from '../../shared/default-components/default-tabs-set/default-tabs-set';
 import type { DefaultSize } from '../../shared/default-components/default-base';
 import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
+import { SwipeTabsDirective } from '../../shared/directives/swipe-tabs.directive';
 import { PullToRefreshIndicator } from '../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
 import { MessageService } from '../../services/message.service';
 
@@ -25,7 +26,7 @@ import { MessageService } from '../../services/message.service';
   selector: 'app-sidebar',
   imports: [
     LocationItem, ConfirmModal, DefaultInput, DefaultTabsSet,
-    PullToRefreshDirective, PullToRefreshIndicator,
+    PullToRefreshDirective, SwipeTabsDirective, PullToRefreshIndicator,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss'
@@ -186,6 +187,13 @@ export class Sidebar implements OnInit {
     if (tab === 'mine' || tab === 'system') {
       this.selectedLocationTab.set(tab);
     }
+  }
+
+  onTabsSwipe(direction: 'left' | 'right'): void {
+    const tabs = ['mine', 'system'] as const;
+    const currentIndex = tabs.indexOf(this.selectedLocationTab());
+    const nextTab = tabs[currentIndex + (direction === 'left' ? 1 : -1)];
+    if (nextTab) this.selectedLocationTab.set(nextTab);
   }
 
   private filterLocations(locations: ILocation[], query: string): ILocation[] {

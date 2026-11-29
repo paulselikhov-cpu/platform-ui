@@ -10,9 +10,11 @@
 <div
   class="district-tab__body"
   appPullToRefresh
+  appSwipeTabs
   [appPullToRefreshDisabled]="segment() === 'info' || refreshing()"
   (pullDistanceChange)="onPullDistanceChange($event)"
   (refreshRequested)="onRefreshRequested()"
+  (swipeTabs)="onTabsSwipe($event)"
 >
   @if (segment() !== 'info') {
     <app-pull-to-refresh-indicator

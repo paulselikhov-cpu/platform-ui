@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { District } from '../../../models/district/district.interface';
 import { ILocation } from '../../../models/location/location.interface';
 import { DistrictSettings } from '../../../models/district/district-settings.interface';
@@ -14,6 +14,11 @@ import { DistrictSettings } from '../../../models/district/district-settings.int
 export class DistrictService {
   private http = inject(HttpClient);
   private baseUrl = signal('/api/districts');
+  private readonly districtNames = new Map<number, string>();
+
+  getCachedDistrictName(id: number | null): string | null {
+    return id == null ? null : this.districtNames.get(id) ?? null;
+  }
 
   /**
    * Получить список всех районов
@@ -26,7 +31,9 @@ export class DistrictService {
    * Получить район по ID со списком его системных локаций
    */
   getDistrictById(id: number): Observable<District> {
-    return this.http.get<District>(`${this.baseUrl()}/${id}`);
+    return this.http.get<District>(`${this.baseUrl()}/${id}`).pipe(
+      tap((district) => this.districtNames.set(id, district.name)),
+    );
   }
 
   /**

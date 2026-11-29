@@ -10,7 +10,8 @@
         />
 
         @if (selectedLocationTab() === 'mine') {
-            <div class="sidebar-list__content" [attr.data-size]="size()">
+            <div class="sidebar-list__content" [attr.data-size]="size()"
+                appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
                 @if (!searchInHeader()) {
                     <div class="sidebar-search">
                         <app-default-input
@@ -57,7 +58,8 @@
                 </div>
             </div>
         } @else {
-            <div class="sidebar-list__content" [attr.data-size]="size()">
+            <div class="sidebar-list__content" [attr.data-size]="size()"
+                appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
                 @if (!searchInHeader()) {
                     <div class="sidebar-search">
                         <app-default-input

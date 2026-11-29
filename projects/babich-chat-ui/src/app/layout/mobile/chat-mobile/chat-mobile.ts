@@ -78,7 +78,9 @@ export class ChatMobile {
   readonly locationMain = viewChild(LocationMain);
   readonly messageSelection = inject(MessageSelectionService);
 
-  readonly districtName = signal<string | null>(null);
+  readonly districtName = signal<string | null>(
+    this.districtService.getCachedDistrictName(this.currentChatUserService.selectedDistrictId()),
+  );
   readonly settingsHeaderTitle = computed(() => {
     const page = this.state.settingsPage();
     return page === 'menu' ? null : SETTINGS_PAGE_TITLES[page];
@@ -99,12 +101,16 @@ export class ChatMobile {
   constructor() {
     effect((onCleanup) => {
       const districtId = this.currentChatUserService.selectedDistrictId();
-      this.districtName.set(null);
+      this.districtName.set(this.districtService.getCachedDistrictName(districtId));
       if (districtId == null) return;
 
       const subscription = this.districtService.getDistrictById(districtId).subscribe({
         next: (district) => this.districtName.set(district.name),
-        error: () => this.districtName.set(null),
+        error: () => {
+          if (this.districtService.getCachedDistrictName(districtId) == null) {
+            this.districtName.set(null);
+          }
+        },
       });
       onCleanup(() => subscription.unsubscribe());
     });

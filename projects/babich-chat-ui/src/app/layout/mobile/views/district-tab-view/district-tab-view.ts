@@ -6,6 +6,7 @@ import { NotificationSettingsMenu } from '../../../../shared/menu/my-notificatio
 import { DistrictInfoMenu } from '../../../../shared/menu/district-info-menu/district-info-menu';
 import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
 import { PullToRefreshDirective } from '../../../../shared/directives/pull-to-refresh.directive';
+import { SwipeTabsDirective } from '../../../../shared/directives/swipe-tabs.directive';
 import { PullToRefreshIndicator } from '../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
 
 const DISTRICT_INFO_ROUTES = new Set([
@@ -31,6 +32,7 @@ const DISTRICT_INFO_ROUTES = new Set([
     DistrictInfoMenu,
     DefaultTabsSet,
     PullToRefreshDirective,
+    SwipeTabsDirective,
     PullToRefreshIndicator,
   ],
   templateUrl: './district-tab-view.html',
@@ -101,6 +103,14 @@ export class DistrictTabView {
         void this.router.navigate([this.infoRoute()]);
         break;
     }
+  }
+
+  onTabsSwipe(direction: 'left' | 'right'): void {
+    const segments = ['news', 'notifications', 'info'] as const;
+    const index = segments.indexOf(this.segment());
+    const nextIndex = index + (direction === 'left' ? 1 : -1);
+    const nextSegment = segments[nextIndex];
+    if (nextSegment) this.onSegmentChange(nextSegment);
   }
 
   onPullDistanceChange(distance: number): void {
