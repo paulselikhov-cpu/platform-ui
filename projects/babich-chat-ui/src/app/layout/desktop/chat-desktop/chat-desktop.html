@@ -25,6 +25,8 @@
             [rooms]="state.rooms()"
             [selectedRoom]="state.selectedRoom()"
             [activeHome]="state.activeHome()"
+            [refreshing]="state.roomsRefreshing()"
+            (refreshRequested)="state.refreshRooms()"
             (roomSelected)="state.onRoomSelected($event)"
             (homeSelected)="state.onRoomListHome()"
           />

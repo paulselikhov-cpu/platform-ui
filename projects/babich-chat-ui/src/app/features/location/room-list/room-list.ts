@@ -1,16 +1,18 @@
-import { Component, input, output, inject, effect, computed } from '@angular/core';
+import { Component, input, output, inject, effect, computed, signal } from '@angular/core';
 import { IRoom } from '../../../models/location/location.interface';
 import { UnreadTrackingSidebarService } from '../../sidebar/service/unread-tracking-sidebar.service';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { UnreadBadge } from '../../../shared/components/unread-badge/unread-badge';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
+import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refresh.directive';
+import { PullToRefreshIndicator } from '../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
 
 @Component({
   selector: 'app-room-list',
   templateUrl: './room-list.html',
   styleUrl: './room-list.scss',
   standalone: true,
-  imports: [UnreadBadge],
+  imports: [UnreadBadge, PullToRefreshDirective, PullToRefreshIndicator],
   host: {
     '[attr.data-size]': 'size()',
   },
@@ -28,14 +30,17 @@ export class RoomList {
    * на уже открытый экран.
    */
   showHome = input(true);
+  refreshing = input(false);
   locationId = input.required<number>(); // ← нужен для загрузки разбивки
 
   roomSelected = output<IRoom>();
+  refreshRequested = output<void>();
   /** Нажата кнопка «Главная» — возврат в главное меню локации. */
   homeSelected = output<void>();
 
   private readonly unreadTrackingSidebarService = inject(UnreadTrackingSidebarService);
   private readonly auth = inject(AuthService);
+  readonly pullDistance = signal(0);
 
   /** unread по комнатам текущей локации — один сигнал на весь список. */
   readonly roomUnread = computed(
@@ -54,5 +59,13 @@ export class RoomList {
 
   unreadFor(roomId: number): number {
     return this.roomUnread().get(roomId) ?? 0;
+  }
+
+  onPullDistanceChange(distance: number): void {
+    this.pullDistance.set(distance);
+  }
+
+  onRefreshRequested(): void {
+    if (!this.refreshing()) this.refreshRequested.emit();
   }
 }

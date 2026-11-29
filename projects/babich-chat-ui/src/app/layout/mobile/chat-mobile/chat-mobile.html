@@ -144,7 +144,9 @@
                   [rooms]="state.rooms()"
                   [selectedRoom]="state.selectedRoom()"
                   [activeHome]="state.activeHome()"
+                  [refreshing]="state.roomsRefreshing()"
                   [showHome]="false"
+                  (refreshRequested)="state.refreshRooms()"
                   (roomSelected)="onRoomSelected($event)"
                 />
               </div>

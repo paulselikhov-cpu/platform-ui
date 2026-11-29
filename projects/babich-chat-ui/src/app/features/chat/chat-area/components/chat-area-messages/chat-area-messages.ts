@@ -9,6 +9,8 @@ import { MessageUnreadTrackerService } from '../../services/message-unread-track
 import { UnreadDivider } from '../unread-divider/unread-divider';
 import { JumpToUnreadButton } from '../jump-to-unread-button/jump-to-unread-button';
 import { ChatMessagesScrollDirective } from '../../directives/chat-messages-scroll.directive';
+import { PullToRefreshDirective } from '../../../../../shared/directives/pull-to-refresh.directive';
+import { PullToRefreshIndicator } from '../../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
 import { ChatRoomHistoryService } from '../../services/chat-room-history.service';
 import { ChatMessagesService } from '../../services/chat-messages.service';
 import { MessageArea } from '../message-area/message-area';
@@ -43,6 +45,7 @@ export type TimelineRow =
   imports: [
     MessageArea, UnreadDivider, JumpToUnreadButton,
     MessageContextMenu, ChatMessagesScrollDirective, DayDivider,
+    PullToRefreshDirective, PullToRefreshIndicator,
   ],
   templateUrl: './chat-area-messages.html',
   styleUrl: './chat-area-messages.scss',

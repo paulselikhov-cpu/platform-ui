@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { LocationFeature } from '../../features/location-feature/location-feature.interface';
 import { LocationFeatureStore } from '../../features/location-feature/location-feature.store';
 import { LocationService } from '../../services/backend-services/http/location.service';
+import { MessageService } from '../../services/message.service';
 import { CurrentChatUserService } from '../../services/current-chat-user.service';
 import { IChatUser } from '../../models/chatUser/chatUser.interface';
 import { ILocation, IRoom } from '../../models/location/location.interface';
@@ -38,6 +39,7 @@ export type SidebarMode = 'locations' | 'rooms';
 export class ChatShellState implements OnDestroy {
 
   private readonly locationService = inject(LocationService);
+  private readonly messageService = inject(MessageService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -75,6 +77,7 @@ export class ChatShellState implements OnDestroy {
     this.initialPage === 'location' ? 'rooms' : 'locations',
   );
   readonly rooms = signal<IRoom[]>([]);
+  readonly roomsRefreshing = signal(false);
 
   /**
    * Активная вкладка мобильной навигации — из `data.tab` маршрута.
@@ -131,6 +134,8 @@ export class ChatShellState implements OnDestroy {
   /** id персонажа, для которого загружена текущая локация (чтобы не перезагружать без нужды). */
   private loadedCharacterId: number | null = null;
   private routeSub: Subscription | null = null;
+  private roomsRefreshRequestId = 0;
+  private roomsRefreshTimeout: ReturnType<typeof setTimeout> | null = null;
   /** Последние параметры маршрута — чтобы переотработать их при смене персонажа. */
   private lastParams: Params = {};
 
@@ -156,6 +161,7 @@ export class ChatShellState implements OnDestroy {
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
+    this.invalidateRoomsRefresh();
     // Фичу НЕ освобождаем: переходы между комнатами/разделами пересоздают
     // компонент, а состояние (например авторизация сотрудником мэрии) должно
     // пережить переход. Освобождает её `stopLocationFeature` — при уходе
@@ -212,6 +218,36 @@ export class ChatShellState implements OnDestroy {
     if (locCode != null) {
       this.router.navigate(['/chat/location', locCode, 'main']);
     }
+  }
+
+  refreshRooms(): void {
+    const locationId = this.selectedLocation()?.id;
+    if (!locationId || this.locationLoading() || this.roomsRefreshing()) return;
+
+    const requestId = ++this.roomsRefreshRequestId;
+    const startedAt = Date.now();
+    this.roomsRefreshing.set(true);
+    this.locationService.getRooms(locationId).subscribe({
+      next: (rooms) => {
+        if (requestId !== this.roomsRefreshRequestId) return;
+        if (this.selectedLocation()?.id !== locationId) {
+          this.finishRoomsRefresh(requestId, startedAt);
+          return;
+        }
+
+        this.rooms.set(rooms);
+        const selectedRoomId = this.selectedRoom()?.id;
+        if (selectedRoomId != null) {
+          this.applyRoom(selectedRoomId);
+        }
+        this.finishRoomsRefresh(requestId, startedAt);
+      },
+      error: () => {
+        if (requestId !== this.roomsRefreshRequestId) return;
+        this.messageService.error('Не удалось обновить список комнат');
+        this.finishRoomsRefresh(requestId, startedAt);
+      },
+    });
   }
 
   onWork(): void {
@@ -397,6 +433,7 @@ export class ChatShellState implements OnDestroy {
     featureId: string | null,
     characterId: number,
   ): void {
+    this.invalidateRoomsRefresh();
     this.panel.set('location');
     const requestId = this.locationLoadAttempt() + 1;
     this.locationLoadAttempt.set(requestId);
@@ -472,7 +509,33 @@ export class ChatShellState implements OnDestroy {
     });
   }
 
+  private finishRoomsRefresh(requestId: number, startedAt: number): void {
+    const remaining = Math.max(0, 700 - (Date.now() - startedAt));
+    const finish = (): void => {
+      if (requestId !== this.roomsRefreshRequestId) return;
+      this.roomsRefreshTimeout = null;
+      this.roomsRefreshing.set(false);
+    };
+
+    if (remaining === 0) {
+      finish();
+      return;
+    }
+
+    this.roomsRefreshTimeout = setTimeout(finish, remaining);
+  }
+
+  private invalidateRoomsRefresh(): void {
+    this.roomsRefreshRequestId++;
+    if (this.roomsRefreshTimeout != null) {
+      clearTimeout(this.roomsRefreshTimeout);
+      this.roomsRefreshTimeout = null;
+    }
+    this.roomsRefreshing.set(false);
+  }
+
   private cancelLocationLoad(): void {
+    this.invalidateRoomsRefresh();
     this.locationLoadAttempt.update((attempt) => attempt + 1);
     this.locationLoading.set(false);
   }

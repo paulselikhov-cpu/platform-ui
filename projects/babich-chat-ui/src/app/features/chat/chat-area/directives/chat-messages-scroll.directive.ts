@@ -3,7 +3,6 @@ import {
   ElementRef,
   inject,
   AfterViewInit,
-  HostListener,
   OnDestroy,
   output,
 } from '@angular/core';
@@ -17,7 +16,6 @@ import { MessageUnreadTrackerService } from '../services/message-unread-tracker.
  *    .bottom-sentinel внутри контейнера;
  *  - подключение IntersectionObserver к статичному .top-sentinel —
  *    для подгрузки истории при прокрутке вверх (nearTop output);
- *  - pull-to-refresh в верхней точке истории;
  *  - сохранение/восстановление визуальной позиции скролла при подгрузке
  *    сообщений в начало ленты (чтобы не "прыгало").
  *
@@ -35,62 +33,9 @@ export class ChatMessagesScrollDirective implements AfterViewInit, OnDestroy {
   private pendingFrame: number | null = null;
   private pendingTimeout: ReturnType<typeof setTimeout> | null = null;
   private topObserver: IntersectionObserver | null = null;
-  private pullStartY: number | null = null;
-  private pullDistanceValue = 0;
 
   /** Эмитится, когда .top-sentinel попадает в область видимости контейнера. */
   readonly nearTop = output<void>();
-  /** Эмитится после жеста вниз на верхней границе ленты. */
-  readonly refreshRequested = output<void>();
-  readonly pullDistanceChange = output<number>();
-
-  private readonly PULL_REFRESH_THRESHOLD = 64;
-
-  @HostListener('touchstart', ['$event'])
-  onTouchStart(event: TouchEvent): void {
-    const touch = event.touches[0];
-    this.pullStartY =
-      touch && this.elementRef.nativeElement.scrollTop <= 0 ? touch.clientY : null;
-    this.setPullDistance(0);
-  }
-
-  @HostListener('touchmove', ['$event'])
-  onTouchMove(event: TouchEvent): void {
-    if (this.pullStartY == null) return;
-    const touch = event.touches[0];
-    if (!touch) return;
-
-    const distance = touch.clientY - this.pullStartY;
-    if (distance <= 0) {
-      this.pullStartY = null;
-      this.setPullDistance(0);
-      return;
-    }
-
-    this.setPullDistance(Math.min(distance, 80));
-  }
-
-  @HostListener('touchend')
-  onTouchEnd(): void {
-    this.finishPull();
-  }
-
-  @HostListener('touchcancel')
-  onTouchCancel(): void {
-    this.finishPull();
-  }
-
-  private finishPull(): void {
-    const shouldRefresh = this.pullDistanceValue >= this.PULL_REFRESH_THRESHOLD;
-    this.pullStartY = null;
-    this.setPullDistance(0);
-    if (shouldRefresh) this.refreshRequested.emit();
-  }
-
-  private setPullDistance(distance: number): void {
-    this.pullDistanceValue = distance;
-    this.pullDistanceChange.emit(distance);
-  }
 
   ngAfterViewInit(): void {
     const root = this.elementRef.nativeElement;

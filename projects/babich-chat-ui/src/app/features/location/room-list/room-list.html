@@ -1,4 +1,12 @@
-<div class="room-list">
+<div class="room-list" appPullToRefresh
+  [appPullToRefreshDisabled]="refreshing()"
+  (pullDistanceChange)="onPullDistanceChange($event)"
+  (refreshRequested)="onRefreshRequested()">
+  <app-pull-to-refresh-indicator
+    [refreshing]="refreshing()"
+    [pullDistance]="pullDistance()"
+    label="Обновление комнат"
+  />
   <!-- возврат в главное меню локации. Нужна там, где список
        комнат — отдельный экран (сайдбар десктопа); на мобиле главное меню
        нарисовано на том же экране, поэтому пункт скрыт: он вёл бы на уже

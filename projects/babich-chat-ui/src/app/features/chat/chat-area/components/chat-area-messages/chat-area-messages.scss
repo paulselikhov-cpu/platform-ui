@@ -21,33 +21,6 @@
   scrollbar-color: var(--color-border) var(--color-bg-primary);
 }
 
-.chat-refresh-indicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 100%;
-  min-height: 0;
-  overflow: hidden;
-  transition: height 0.15s ease;
-  pointer-events: none;
-
-  span {
-    display: block;
-    width: 24px;
-    height: 24px;
-    border: 2px solid var(--color-accent-muted);
-    border-top-color: var(--color-accent);
-    border-radius: 50%;
-  }
-
-  &--active {
-    span {
-      animation: chat-refresh-spin 0.8s linear infinite;
-    }
-  }
-}
-
 .chat-refresh-error {
   align-self: center;
   flex: 0 0 auto;
@@ -92,8 +65,4 @@
   height: 4px;
   width: 100%;
   flex-shrink: 0;
-}
-
-@keyframes chat-refresh-spin {
-  to { transform: rotate(360deg); }
 }

@@ -17,10 +17,16 @@ import { CurrentChatUserService } from '../../services/current-chat-user.service
 import { DefaultInput } from '../../shared/default-components/default-input/default-input.component';
 import { DefaultTabsSet, DefaultTabOption } from '../../shared/default-components/default-tabs-set/default-tabs-set';
 import type { DefaultSize } from '../../shared/default-components/default-base';
+import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
+import { PullToRefreshIndicator } from '../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { MessageService } from '../../services/message.service';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [LocationItem, ConfirmModal, DefaultInput, DefaultTabsSet],
+  imports: [
+    LocationItem, ConfirmModal, DefaultInput, DefaultTabsSet,
+    PullToRefreshDirective, PullToRefreshIndicator,
+  ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss'
 })
@@ -32,6 +38,7 @@ export class Sidebar implements OnInit {
   private readonly onlineTrackingSidebarService = inject(OnlineTrackingSidebarService);
   private readonly unreadTrackingSidebarService = inject(UnreadTrackingSidebarService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
+  private readonly messageService = inject(MessageService);
 
   locationSelected = output<ILocation>();
   systemLocationSelected = output<ILocation>();
@@ -42,6 +49,8 @@ export class Sidebar implements OnInit {
   districts = signal<District[]>([]);
   loading = signal(true);
   showLoading = signal(false);
+  refreshing = signal(false);
+  pullDistance = signal(0);
   districtsLoading = signal(true);
   selectedLocationTab = model<'mine' | 'system'>('mine');
   readonly locationTabs: DefaultTabOption[] = [
@@ -203,15 +212,55 @@ export class Sidebar implements OnInit {
 
   // обновить список после вступления в новую локацию
   refresh(callback?: () => void) {
+    if (this.refreshing()) return;
+
     const chatUser = this.chatUser();
     if (!chatUser) return;
 
+    const startedAt = Date.now();
+    this.refreshing.set(true);
     this.locationService.getMyLocations(chatUser.id).subscribe({
       next: (locations) => {
         this.locations.set(locations);
+        this.finishRefresh(startedAt);
         callback?.();
-      }
+      },
+      error: () => {
+        this.finishRefresh(startedAt);
+        this.messageService.error('Не удалось обновить список локаций');
+      },
     });
+  }
+
+  onPullDistanceChange(distance: number): void {
+    this.pullDistance.set(distance);
+  }
+
+  onRefreshRequested(): void {
+    if (this.selectedLocationTab() === 'mine') {
+      if (this.loading()) return;
+      this.refresh();
+      return;
+    }
+
+    if (this.refreshing() || this.districtsLoading()) return;
+    const startedAt = Date.now();
+    this.refreshing.set(true);
+    this.districtService.getAllDistricts().subscribe({
+      next: (districts) => {
+        this.districts.set(districts);
+        this.finishRefresh(startedAt);
+      },
+      error: () => {
+        this.finishRefresh(startedAt);
+        this.messageService.error('Не удалось обновить системные локации');
+      },
+    });
+  }
+
+  private finishRefresh(startedAt: number): void {
+    const remaining = Math.max(0, 700 - (Date.now() - startedAt));
+    setTimeout(() => this.refreshing.set(false), remaining);
   }
 
   onContextAction(event: { action: 'leave' | 'delete', location: ILocation }) {

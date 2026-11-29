@@ -23,7 +23,15 @@
                     </div>
                 }
 
-                <div class="sidebar-results">
+                <div class="sidebar-results" appPullToRefresh
+                    [appPullToRefreshDisabled]="refreshing()"
+                    (pullDistanceChange)="onPullDistanceChange($event)"
+                    (refreshRequested)="onRefreshRequested()">
+                    <app-pull-to-refresh-indicator
+                        [refreshing]="refreshing()"
+                        [pullDistance]="pullDistance()"
+                        label="Обновление локаций"
+                    />
                     @if (loading()) {
                         @if (showLoading()) {
                             <div class="sidebar-loading">Загрузка...</div>
@@ -62,7 +70,15 @@
                     </div>
                 }
 
-                <div class="sidebar-results">
+                <div class="sidebar-results" appPullToRefresh
+                    [appPullToRefreshDisabled]="refreshing()"
+                    (pullDistanceChange)="onPullDistanceChange($event)"
+                    (refreshRequested)="onRefreshRequested()">
+                    <app-pull-to-refresh-indicator
+                        [refreshing]="refreshing()"
+                        [pullDistance]="pullDistance()"
+                        label="Обновление системных локаций"
+                    />
                     @if (districtsLoading()) {
                         <div class="sidebar-loading">Загрузка системных локаций...</div>
                     } @else if (filteredSystemLocations().length > 0) {
