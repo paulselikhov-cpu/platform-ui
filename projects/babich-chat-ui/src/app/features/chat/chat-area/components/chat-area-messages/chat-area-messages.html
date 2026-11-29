@@ -15,10 +15,6 @@
     <div class="chat-loading-more">Загрузка более старых сообщений...</div>
   }
 
-  @if (historyReady() && !historyError() && !historyHasMore() && chatHistory().length > 0) {
-    <div class="chat-history-start">Начало истории комнаты</div>
-  }
-
   <!-- Единый цикл ленты: разделители дней и сообщения сгруппированы по автору.
        Разделитель непрочитанных вставляется перед своим сообщением. -->
   @for (row of groupedTimeline(); track trackRow(row, $index)) {

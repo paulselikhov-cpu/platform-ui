@@ -10,6 +10,7 @@ import { ChatRoomHistoryService } from './services/chat-room-history.service';
 import { ChatMessagesService } from './services/chat-messages.service';
 import { SelectionToolbar } from './components/selection-toolbar/selection-toolbar';
 import { ChatAreaMessages } from './components/chat-area-messages/chat-area-messages';
+import { AuthService } from '../../../services/backend-services/base/auth.service';
 
 /**
  * Ядро чата комнаты: лента сообщений + панель ввода/выделения.
@@ -33,6 +34,7 @@ export class ChatArea implements OnDestroy {
   readonly onlineIds = input.required<Set<number>>();
 
   private readonly chatWebSocketService = inject(ChatWebSocketService);
+  private readonly authService = inject(AuthService);
 
   readonly selectionService = inject(MessageSelectionService);
   readonly messagesService = inject(ChatMessagesService);
@@ -45,6 +47,36 @@ export class ChatArea implements OnDestroy {
 
   onCopySelected(ids: number[]): void {
     this.messagesService.copySelected(ids);
+  }
+
+  canDeleteSelected(): boolean {
+    const ids = this.selectionService.selectedIdsList();
+    if (ids.length === 0) return false;
+    if (this.location().memberRole === 'OWNER') return true;
+
+    const currentUserId = this.authService.currentUser()?.userId;
+    if (currentUserId === undefined) return false;
+    const selectedIds = new Set(ids);
+    const selectedMessages = this.getAllMessages().filter(message => selectedIds.has(message.id));
+    return selectedMessages.length === ids.length
+      && selectedMessages.every(message => message.character.userId === currentUserId);
+  }
+
+  copySelection(): void {
+    const ids = this.selectionService.selectedIdsList();
+    if (ids.length > 0) this.messagesService.copySelected(ids);
+  }
+
+  deleteSelection(): void {
+    const ids = this.selectionService.selectedIdsList();
+    if (this.canDeleteSelected()) this.messagesService.deleteSelected(ids);
+  }
+
+  replyToSelection(): void {
+    const ids = this.selectionService.selectedIdsList();
+    if (ids.length !== 1) return;
+    this.messagesService.startReply(ids[0]);
+    this.selectionService.clearSelection();
   }
 
   cancelReply(): void {

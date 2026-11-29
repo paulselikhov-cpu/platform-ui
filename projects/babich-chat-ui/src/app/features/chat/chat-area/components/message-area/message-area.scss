@@ -6,6 +6,7 @@
   gap: var(--spacing-sm);
   max-width: 100%;
   padding-top: var(--bubble-gap);
+  -webkit-tap-highlight-color: transparent;
 
   // Продолжение группы одного автора: примыкает к предыдущему пузырю.
   &--grouped {
@@ -131,9 +132,15 @@
     border-bottom-left-radius: var(--bubble-radius-tail);
   }
 
-  &:hover {
-    background: var(--color-own-message-bg-hover);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-own-message-bg-hover);
+    }
   }
+}
+
+.chat-msg--selected .msg-bubble {
+  background: var(--color-accent-muted);
 }
 
 .msg-content {

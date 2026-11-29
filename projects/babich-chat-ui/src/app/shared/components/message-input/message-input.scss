@@ -215,6 +215,7 @@
 
   &__textarea {
     flex: 1;
+    min-width: 0;
     background: transparent;
     border: none;
     outline: none;
@@ -231,8 +232,12 @@
 
     &--empty::before {
       content: attr(data-placeholder);
+      display: block;
       color: var(--color-text-muted);   // используйте общий токен, а не отдельный --text-secondary
       pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     scrollbar-width: thin;

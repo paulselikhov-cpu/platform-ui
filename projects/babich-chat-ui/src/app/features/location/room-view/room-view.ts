@@ -1,8 +1,9 @@
-import { Component, computed, effect, inject, input, Injector, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, Injector, signal, viewChild } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs/operators';
 import { ChatArea } from '../../chat/chat-area/chat-area';
+import { MessageSelectionService } from '../../chat/chat-area/services/message-selection.service';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
 import { LocationUsersMenu } from './location-users-menu/location-users-menu';
 import { OnlineTrackingService } from './services/online-tracking.service';
@@ -37,6 +38,8 @@ export class RoomView {
   private readonly chatWebSocketService = inject(ChatWebSocketService);
   private readonly roomFeatureStore = inject(RoomFeatureStore);
   private readonly currentChatUserService = inject(CurrentChatUserService);
+  private readonly chatArea = viewChild(ChatArea);
+  readonly messageSelection = inject(MessageSelectionService);
 
   /** ID текущего персонажа (из профиля пользователя в районе). */
   readonly characterId = computed(() => this.currentChatUserService.currentChatUser()?.id ?? 0);
@@ -97,6 +100,26 @@ export class RoomView {
 
   /** Пункты меню «⚡ Действия» комнаты (сейчас — заглушка). */
   readonly menuItems = computed(() => resolveRoomActions(this.location(), this.selectedRoom()));
+
+  canDeleteSelectedMessages(): boolean {
+    return this.chatArea()?.canDeleteSelected() ?? false;
+  }
+
+  copySelectedMessages(): void {
+    this.chatArea()?.copySelection();
+  }
+
+  deleteSelectedMessages(): void {
+    this.chatArea()?.deleteSelection();
+  }
+
+  replyToSelectedMessage(): void {
+    this.chatArea()?.replyToSelection();
+  }
+
+  cancelMessageSelection(): void {
+    this.messageSelection.clearSelection();
+  }
 
   pluralizePeople(count: number): string {
     const mod10 = count % 10;

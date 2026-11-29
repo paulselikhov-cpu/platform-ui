@@ -28,6 +28,7 @@ import { DefaultButtonComponent } from '../../../shared/default-components/defau
 import { DefaultSteps } from '../../../shared/default-components/default-steps/default-steps';
 import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
+import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
 import { DistrictService } from '../../../services/backend-services/http/district.service';
 import { SETTINGS_PAGE_TITLES } from '../../../shared/menu/settings-menu/settings-menu';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
@@ -68,6 +69,8 @@ export class ChatMobile {
   private readonly messageService = inject(MessageService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly districtService = inject(DistrictService);
+  readonly roomView = viewChild(RoomView);
+  readonly messageSelection = inject(MessageSelectionService);
 
   readonly districtName = signal<string | null>(null);
   readonly settingsHeaderTitle = computed(() => {
@@ -177,6 +180,22 @@ export class ChatMobile {
   /** Полноэкранный чат: таб-бар скрыт, шапка с «назад». */
   isChatScreen(): boolean {
     return this.state.panel() === 'location' && this.state.selectedRoom() != null;
+  }
+
+  cancelMessageSelection(): void {
+    this.roomView()?.cancelMessageSelection();
+  }
+
+  copySelectedMessages(): void {
+    this.roomView()?.copySelectedMessages();
+  }
+
+  deleteSelectedMessages(): void {
+    this.roomView()?.deleteSelectedMessages();
+  }
+
+  replyToSelectedMessage(): void {
+    this.roomView()?.replyToSelectedMessage();
   }
 
   /** Показывать кнопку «назад»: вне корневого экрана вкладки она нужна. */

@@ -19,6 +19,12 @@
   }
 }
 
+@media (max-width: 900px) {
+  :host {
+    display: none;
+  }
+}
+
 @keyframes toolbar-appear {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

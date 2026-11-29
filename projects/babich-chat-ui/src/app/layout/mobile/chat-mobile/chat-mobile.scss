@@ -111,12 +111,53 @@
   }
 }
 
+.mobile__selection-close,
+.mobile__selection-action {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:active:not(:disabled) {
+    background: var(--btn-ghost-bg);
+  }
+
+  &:disabled {
+    opacity: var(--btn-disabled-opacity);
+    cursor: not-allowed;
+  }
+}
+
+.mobile__selection-action--danger {
+  color: var(--color-danger);
+}
+
 .mobile__header-center {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-xs);
   min-width: 0; // без этого многоточие у заголовка не сработает
+}
+
+.mobile__header-center--selection {
+  transform: translateX(12px);
 }
 
 .mobile__header-icon {

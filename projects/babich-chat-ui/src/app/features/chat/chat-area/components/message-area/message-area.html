@@ -13,7 +13,7 @@
   (touchmove)="onTouchMove()"
   (touchend)="onTouchEnd()"
   (touchcancel)="onTouchEnd()"
-  (click)="selectionService.selectionMode() && selectionService.toggleSelection(msg().id)"
+  (click)="onClick()"
 >
   <!-- Поле аватара слева; в группе освобождает место под выравнивание вправо. -->
   <div class="msg-avatar-wrap" [class.msg-avatar-wrap--hidden]="!isGroupStart()">

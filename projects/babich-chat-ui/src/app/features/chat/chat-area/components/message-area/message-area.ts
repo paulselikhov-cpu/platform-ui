@@ -30,8 +30,8 @@ interface IMessageArea {
  * меньше. Разметка и стили одинаковы на десктопе и на мобиле — ширина пузыря
  * ограничена токеном `--bubble-max-width`.
  *
- * Контекстное меню открывается долгим нажатием: на тач-экранах события
- * `contextmenu` мыши не бывает, поэтому используется таймер удержания.
+ * На тач-экранах долгое нажатие выбирает сообщение; desktop contextmenu
+ * открывает меню действий.
  */
 @Component({
   selector: 'app-message-area',
@@ -59,10 +59,10 @@ export class MessageArea {
 
   // ─── контекстное меню ────────────────────────────────────────────────────
 
-  /** Удержание для показа меню на тач-экране, мс. */
+  /** Удержание для включения режима выбора на тач-экране, мс. */
   private readonly LONG_PRESS_MS = 500;
   private longPressTimer: ReturnType<typeof setTimeout> | null = null;
-  private touchStartPoint: { x: number; y: number } | null = null;
+  private touchInProgress = false;
   private longPressTriggered = false;
 
   onTouchStart(event: TouchEvent): void {
@@ -70,27 +70,16 @@ export class MessageArea {
     if (!touch) return;
     this.cancelLongPress();
     this.longPressTriggered = false;
-    this.touchStartPoint = { x: touch.clientX, y: touch.clientY };
-
-    // В режиме выделения клик переключает отметку — меню там только мешает.
-    if (this.selectionService.selectionMode()) return;
+    this.touchInProgress = true;
 
     this.longPressTimer = setTimeout(() => {
       this.longPressTimer = null;
-      if (this.touchStartPoint == null) return;
+      if (!this.touchInProgress) return;
       this.longPressTriggered = true;
-      event.preventDefault();
-      window.getSelection()?.removeAllRanges();
-      this.messageContextMenuService.open(
-        this.touchStartPoint.x,
-        this.touchStartPoint.y,
-        this.msg().id,
-        this.isOwn(),
-        this.msg().content,
-      );
-      setTimeout(() => {
-        this.longPressTriggered = false;
-      }, 1000);
+      if (!this.selectionService.selectionMode()) {
+        window.getSelection()?.removeAllRanges();
+        this.selectionService.startSelection(this.msg().id);
+      }
     }, this.LONG_PRESS_MS);
   }
 
@@ -103,21 +92,27 @@ export class MessageArea {
     this.cancelLongPress();
   }
 
+  onClick(): void {
+    if (this.longPressTriggered || this.touchInProgress) return;
+    if (this.selectionService.selectionMode()) {
+      this.selectionService.toggleSelection(this.msg().id);
+    }
+  }
+
   private cancelLongPress(): void {
     if (this.longPressTimer != null) {
       clearTimeout(this.longPressTimer);
       this.longPressTimer = null;
     }
-    this.touchStartPoint = null;
+    this.touchInProgress = false;
   }
 
   /** Контекстное меню мышью (десктоп). */
   onMessageContextMenu(event: MouseEvent, msgId: number, content: string, senderId: number | undefined): void {
     event.preventDefault();
 
-    // На тач-устройствах меню уже открывается таймером удержания.
-    // Системное Android contextmenu не должно повторно открывать меню.
-    if (this.longPressTriggered) return;
+    // На тач-устройствах меню заменяется режимом выделения.
+    if (this.longPressTriggered || this.touchInProgress) return;
 
     const currentUser = this.authService.currentUser();
     const isOwn = senderId !== undefined && currentUser?.userId === senderId;

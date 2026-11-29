@@ -87,16 +87,7 @@ app-message-input {
   font-family: var(--font-ui);
 }
 
-.chat-history-start {
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  padding: var(--spacing-md);
-  font-family: var(--font-ui);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  margin: 8px 0;
-}
+
 
 .history-msg {
   opacity: 0.85;
