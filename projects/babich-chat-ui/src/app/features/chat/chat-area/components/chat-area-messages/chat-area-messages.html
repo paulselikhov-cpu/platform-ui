@@ -8,6 +8,7 @@
     [pullDistance]="pullDistance()"
     label="Обновление истории"
   />
+  <div class="chat-messages__spacer" aria-hidden="true"></div>
   @if (historyService.refreshError() && !historyService.refreshing()) {
     <div class="chat-refresh-error" role="status">Не удалось обновить историю</div>
   }

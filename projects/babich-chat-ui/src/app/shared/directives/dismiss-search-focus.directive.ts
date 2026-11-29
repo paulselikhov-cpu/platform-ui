@@ -19,6 +19,14 @@ export class DismissSearchFocusDirective implements OnDestroy {
     const view = this.document.defaultView;
     const activeElement = this.document.activeElement;
 
+    if (activeElement instanceof view!.HTMLTextAreaElement &&
+      activeElement.classList.contains('message-input__textarea') &&
+      event.target instanceof view!.Node &&
+      !activeElement.contains(event.target)) {
+      event.preventDefault();
+      return;
+    }
+
     if (
       !view ||
       !(activeElement instanceof view.HTMLInputElement) ||

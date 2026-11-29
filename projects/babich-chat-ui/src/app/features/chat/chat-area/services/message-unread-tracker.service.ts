@@ -45,6 +45,10 @@ export class MessageUnreadTrackerService implements OnDestroy {
     this.checkVisibilityNow();
   }
 
+  setAtBottom(isAtBottom: boolean): void {
+    this.handleIntersection(isAtBottom);
+  }
+
   private checkVisibilityNow(): void {
     if (!this.sentinelEl || !this.containerEl) return;
     const s = this.sentinelEl.getBoundingClientRect();

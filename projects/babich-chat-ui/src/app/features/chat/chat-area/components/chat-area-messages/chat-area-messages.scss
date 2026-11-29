@@ -66,3 +66,9 @@
   width: 100%;
   flex-shrink: 0;
 }
+
+.chat-messages__spacer {
+  flex: 1 0 0;
+  min-height: 0;
+  width: 100%;
+}

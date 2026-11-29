@@ -33,12 +33,33 @@ export class ChatMessagesScrollDirective implements AfterViewInit, OnDestroy {
   private pendingFrame: number | null = null;
   private pendingTimeout: ReturnType<typeof setTimeout> | null = null;
   private topObserver: IntersectionObserver | null = null;
+  private sizeObserver: ResizeObserver | null = null;
+  private contentObserver: MutationObserver | null = null;
+  private stickToBottom = true;
 
   /** Эмитится, когда .top-sentinel попадает в область видимости контейнера. */
   readonly nearTop = output<void>();
 
+  private readonly onScroll = (): void => {
+    const el = this.elementRef.nativeElement;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    this.stickToBottom = distanceFromBottom <= 4;
+    this.unreadTracker.setAtBottom(this.stickToBottom);
+  };
+
+  private readonly onSizeChanged = (): void => {
+    if (this.stickToBottom) {
+      requestAnimationFrame(() => this.scrollToBottom(true));
+    }
+  };
+
   ngAfterViewInit(): void {
     const root = this.elementRef.nativeElement;
+    root.addEventListener('scroll', this.onScroll, { passive: true });
+    this.sizeObserver = new ResizeObserver(this.onSizeChanged);
+    this.sizeObserver.observe(root);
+    this.contentObserver = new MutationObserver(this.onSizeChanged);
+    this.contentObserver.observe(root, { childList: true, subtree: true, characterData: true });
 
     // .bottom-sentinel — статичный элемент, не за @if, поэтому гарантированно в DOM
     // сразу после первого рендера.
@@ -69,9 +90,11 @@ export class ChatMessagesScrollDirective implements AfterViewInit, OnDestroy {
 
   /** Скролл в самый низ ленты. instant=true — телепортом, без анимации (вход в комнату, отправка своего сообщения). */
   scrollToBottom(instant = false): void {
+    this.stickToBottom = true;
     this.runNextFrame(() => {
       const el = this.elementRef.nativeElement;
       el.scrollTo({ top: el.scrollHeight, behavior: instant ? 'auto' : 'smooth' });
+      this.unreadTracker.setAtBottom(true);
     });
   }
 
@@ -116,6 +139,9 @@ export class ChatMessagesScrollDirective implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.pendingFrame) cancelAnimationFrame(this.pendingFrame);
     if (this.pendingTimeout) clearTimeout(this.pendingTimeout);
+    this.elementRef.nativeElement.removeEventListener('scroll', this.onScroll);
+    this.sizeObserver?.disconnect();
+    this.contentObserver?.disconnect();
     this.topObserver?.disconnect();
   }
 }

@@ -1,7 +1,7 @@
 import {
   Component, input, output, signal, inject,
   HostListener, ElementRef, ViewChild,
-  effect, OnInit, OnDestroy
+  effect
 } from '@angular/core';
 import { EmojiPanel } from './panels/emoji-panel/emoji-panel';
 import { IAttachment, InputPanelType } from '../../../models/messages/message-input/message-input-panel.interface';
@@ -19,7 +19,7 @@ const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
   templateUrl: './message-input.html',
   styleUrl: './message-input.scss'
 })
-export class MessageInput implements OnInit, OnDestroy {
+export class MessageInput {
   private elRef = inject(ElementRef<HTMLElement>);
   private voiceRecorder = inject(VoiceRecorderService);
   private chatWebSocketService = inject(ChatWebSocketService);
@@ -72,20 +72,6 @@ export class MessageInput implements OnInit, OnDestroy {
         queueMicrotask(() => this.textInput?.nativeElement.focus());
       }
     });
-  }
-
-  private readonly onVisualViewportResize = (): void => {
-    if (document.activeElement === this.textInput?.nativeElement) {
-      this.requestScrollToBottom();
-    }
-  };
-
-  ngOnInit(): void {
-    window.visualViewport?.addEventListener('resize', this.onVisualViewportResize);
-  }
-
-  ngOnDestroy(): void {
-    window.visualViewport?.removeEventListener('resize', this.onVisualViewportResize);
   }
 
   onEditorFocus(): void {
