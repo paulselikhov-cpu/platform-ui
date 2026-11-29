@@ -7,13 +7,26 @@
   (activeTabChange)="onSegmentChange($event)"
 />
 
-<div class="district-tab__body">
+<div
+  class="district-tab__body"
+  appPullToRefresh
+  [appPullToRefreshDisabled]="segment() === 'info' || refreshing()"
+  (pullDistanceChange)="onPullDistanceChange($event)"
+  (refreshRequested)="onRefreshRequested()"
+>
+  @if (segment() !== 'info') {
+    <app-pull-to-refresh-indicator
+      [refreshing]="refreshing()"
+      [pullDistance]="pullDistance()"
+      label="Обновление содержимого района"
+    />
+  }
   @switch (segment()) {
     @case ('news') {
       <app-district-news-feed />
     }
     @case ('notifications') {
-      <app-my-notifications-menu />
+      <app-my-notifications-menu [scrollInParent]="true" />
     }
     @case ('info') {
       <app-district-info-menu />

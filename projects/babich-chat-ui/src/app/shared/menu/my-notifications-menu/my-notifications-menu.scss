@@ -3,6 +3,11 @@
   overflow-y: auto;
   font-family: 'Courier New', monospace;
 
+  &--parent-scroll {
+    max-height: none;
+    overflow-y: visible;
+  }
+
   &__error {
     color: #ffb4a0;
     padding: 8px;

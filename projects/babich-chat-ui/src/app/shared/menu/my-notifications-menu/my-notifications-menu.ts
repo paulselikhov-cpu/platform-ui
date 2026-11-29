@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, output, signal } from '@angular/core';
+import { Component, inject, input, OnDestroy, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NotificationService } from '../../../services/backend-services/http/notification.service';
@@ -24,6 +24,7 @@ export class NotificationSettingsMenu implements OnDestroy {
 
   /** Закрыть окно уведомлений (после перехода по ссылке). */
   readonly close = output<void>();
+  readonly scrollInParent = input(false);
 
   readonly notifications = signal<INotification[]>([]);
   readonly loading = signal(false);
@@ -50,17 +51,19 @@ export class NotificationSettingsMenu implements OnDestroy {
     });
   }
 
-  load(): void {
+  load(onComplete?: () => void): void {
     this.loading.set(true);
     this.error.set(null);
     this.notificationService.list().subscribe({
       next: (list) => {
         this.notifications.set(list);
         this.loading.set(false);
+        onComplete?.();
       },
       error: () => {
         this.loading.set(false);
         this.error.set('Не удалось загрузить уведомления');
+        onComplete?.();
       },
     });
   }

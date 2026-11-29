@@ -1,4 +1,4 @@
-<div class="notification-modal">
+<div class="notification-modal" [class.notification-modal--parent-scroll]="scrollInParent()">
   @if (error()) {
     <div class="notification-modal__error">{{ error() }}</div>
   }
