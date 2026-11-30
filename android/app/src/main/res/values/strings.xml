@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Babich Chat</string>
+    <string name="title_activity_main">Babich Chat</string>
+    <string name="package_name">ru.company.babichchat</string>
+    <string name="custom_url_scheme">ru.company.babichchat</string>
+</resources>
