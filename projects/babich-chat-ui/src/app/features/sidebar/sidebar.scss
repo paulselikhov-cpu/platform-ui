@@ -82,6 +82,7 @@
 
 .sidebar-tabs {
   flex-shrink: 0;
+  width: 100%;
   padding: 0 var(--spacing-sm);
 }
 
@@ -166,6 +167,11 @@
 // (`overflow-y: auto` + `flex: 1` в .sidebar-results), шапка, вкладки и поиск
 // остаются на месте; `overscroll-behavior` гасит цепочку скролла наверх.
 @media (max-width: 900px) {
+  .sidebar-tabs {
+    --_padding: 1.25rem var(--spacing-xs);
+    padding-inline: 0;
+  }
+
   .sidebar-results {
     padding-bottom: var(--spacing-md);
     overscroll-behavior: contain;

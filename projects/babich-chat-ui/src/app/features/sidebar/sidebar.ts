@@ -55,8 +55,8 @@ export class Sidebar implements OnInit {
   districtsLoading = signal(true);
   selectedLocationTab = model<'mine' | 'system'>('mine');
   readonly locationTabs: DefaultTabOption[] = [
-    { id: 'mine', label: 'Мои локации' },
-    { id: 'system', label: 'Системные локации' },
+    { id: 'mine', label: 'Мои' },
+    { id: 'system', label: 'Системные' },
   ];
   readonly size = input<DefaultSize>('l');
   myLocationsSearch = model('');

@@ -8,6 +8,8 @@
 
 .segments {
   flex-shrink: 0;
+  width: 100%;
+  --_padding: 1.25rem var(--spacing-xs);
 }
 
 .district-tab__body {

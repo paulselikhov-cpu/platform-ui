@@ -80,6 +80,7 @@ export class LocationUsersMenu implements OnDestroy {
   readonly currentPage = signal(0);
   readonly hasMore = signal(true);
   readonly loading = signal(false);      // первая загрузка / смена фильтра-поиска
+  readonly showLoadingIndicator = signal(false);
   readonly loadingMore = signal(false);  // подгрузка следующей страницы при скролле
 
   readonly collapsedRooms = signal<Set<number>>(new Set());
@@ -117,6 +118,17 @@ export class LocationUsersMenu implements OnDestroy {
   );
 
  constructor() {
+    effect((onCleanup) => {
+      if (!this.loading()) {
+        this.showLoadingIndicator.set(false);
+        return;
+      }
+
+      this.showLoadingIndicator.set(false);
+      const timeoutId = setTimeout(() => this.showLoadingIndicator.set(true), 200);
+      onCleanup(() => clearTimeout(timeoutId));
+    });
+
     effect(() => {
       const state = this.onlineState();
       if (state?.event) {
@@ -198,12 +210,14 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
       { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
     ];
 
-    const positionStrategy = this.overlay
-      .position()
-      .flexibleConnectedTo(trigger)
-      .withPositions(positions)
-      .withPush(true)
-      .withViewportMargin(8);
+    const positionStrategy = this.triggerSize() === 'mobile'
+      ? this.overlay.position().global().centerHorizontally().top('8px')
+      : this.overlay
+        .position()
+        .flexibleConnectedTo(trigger)
+        .withPositions(positions)
+        .withPush(true)
+        .withViewportMargin(8);
 
     this.overlayRef = this.overlay.create({
       positionStrategy,

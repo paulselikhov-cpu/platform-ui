@@ -6,6 +6,7 @@
             [activeTab]="selectedLocationTab()"
             ariaLabel="Тип локаций"
             size="l"
+            [nowrap]="true"
             (activeTabChange)="onLocationTabChange($event)"
         />
 
@@ -16,6 +17,7 @@
                     <div class="sidebar-search">
                         <app-default-input
                             type="search"
+                            size="s"
                             [size]="size()"
                             placeholder="Поиск локаций..."
                             [value]="myLocationsSearch()"

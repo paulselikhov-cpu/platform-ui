@@ -11,14 +11,14 @@
         <app-default-input
             class="search-input"
             type="search"
-            size="m"
+            size="l"
             placeholder="Поиск по людям…"
             [value]="searchQuery()"
             (valueChange)="onSearchInput($event)"
         />
 
         <default-tabs-set
-            size="m"
+            size="l"
             [tabs]="presenceFilterTabs"
             [activeTab]="presenceFilter()"
             [nowrap]="true"
@@ -28,7 +28,11 @@
 
         <div class="panel-list" (scroll)="onListScroll($event)">
             @if (loading()) {
-                <div class="panel-status">Загрузка…</div>
+                <div class="panel-status" [class.panel-status--pending]="!showLoadingIndicator()">
+                    @if (showLoadingIndicator()) {
+                        Загрузка…
+                    }
+                </div>
             } @else {
                 @for (group of roomGroups(); track group.roomId) {
                     <div class="room-group">
@@ -73,7 +77,7 @@
                 }
 
                 @if (isEmpty()) {
-                    <div class="panel-status">Никого не найдено</div>
+                    <div class="panel-status panel-status--empty">Никого не найдено</div>
                 }
 
                 @if (loadingMore()) {
