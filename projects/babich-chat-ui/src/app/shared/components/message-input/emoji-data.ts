@@ -1,3 +1,5 @@
+import { environment } from '../../../../environments/environment';
+
 /**
  * ICQ смайлики — анимированные GIF из /static/standart_dark_skin/
  * Каждый смайлик это объект с именем файла и текстовым кодом (для отправки в чат).
@@ -16,10 +18,16 @@ export interface EmojiCategory {
   emojis: IcqEmoji[];
 }
 
-const BASE_URL = '/static/standart_dark_skin/';
-
 export function emojiUrl(file: string): string {
-  return `${BASE_URL}${file}`;
+  if (environment.mobile && !environment.apiBaseUrl) {
+    throw new Error('Set apiBaseUrl in environment.mobile.ts before building the mobile app.');
+  }
+
+  const baseUrl = environment.mobile
+    ? `${environment.apiBaseUrl.replace(/\/+$/, '')}/static/standart_dark_skin/`
+    : '/static/standart_dark_skin/';
+
+  return `${baseUrl}${file}`;
 }
 
 export const EMOJI_CATEGORIES: EmojiCategory[] = [

@@ -36,6 +36,27 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Android LAN test
+
+The mobile build currently targets the development server at `192.168.0.105`.
+Change `apiBaseUrl` and `webSocketUrl` in
+`projects/babich-chat-ui/src/environments/environment.mobile.ts` if that address
+changes. The phone and development machine must be on the same network.
+
+```bash
+npm run cap:add:android
+npm run cap:sync:android:lan
+npm run cap:open:android
+```
+
+`cap:add:android` is only needed once. In Android Studio, install the Android SDK,
+enable USB debugging on the phone, connect it, then run the app using the debug
+configuration. Cleartext HTTP is enabled only by the debug manifest.
+
+This LAN setup is for development only. Before release, use a public HTTPS/WSS
+backend and sync with the default secure `capacitor.config.ts`. The normal
+standalone deployment continues to use same-origin `/api`, `/ws`, and `/static`.
+
 ## Running unit tests
 
 To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:

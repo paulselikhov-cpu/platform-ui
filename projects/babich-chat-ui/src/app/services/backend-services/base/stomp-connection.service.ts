@@ -3,6 +3,7 @@ import { Client, IFrame, IMessage, StompSubscription } from '@stomp/stompjs';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../../../environments/environment';
 
 const HEARTBEAT_INTERVAL_MS = 10_000; // синхронизировано с бэковым HEARTBEAT_TIMEOUT_SECONDS = 45
 
@@ -42,8 +43,12 @@ export class StompConnectionService implements OnDestroy {
   ensureClient(): void {
     if (this.client) return;
 
+    if (environment.mobile && !environment.webSocketUrl) {
+      throw new Error('Set webSocketUrl in environment.mobile.ts before building the mobile app.');
+    }
+
     this.client = new Client({
-      brokerURL: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
+      brokerURL: environment.webSocketUrl || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
       reconnectDelay: 5000,
 
       // Токен берём заново ПЕРЕД каждой попыткой коннекта (в т.ч. каждым реконнектом).
