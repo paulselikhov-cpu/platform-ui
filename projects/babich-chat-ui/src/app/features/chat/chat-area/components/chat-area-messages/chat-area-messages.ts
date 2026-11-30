@@ -260,7 +260,12 @@ export class ChatAreaMessages {
   }
 
   onRefreshRequested(): void {
-    if (this.historyService.loading() || this.historyService.loadingMore()) return;
+    if (this.historyService.loadingMore()) return;
+    if (this.historyService.loading() || this.historyService.error()) {
+      const characterId = this.user()?.userId;
+      if (characterId) this.loadHistory(this.room(), characterId);
+      return;
+    }
     if (this.historyService.hasMore()) {
       this.onNearTop();
       return;

@@ -16,16 +16,11 @@
 
     <section class="location-main__body">
         @if (screens().length > 0) {
-        <app-default-list layout="grid">
-            @for (screen of screens(); track screen.id) {
-                <default-button [size]="size()" [label]="screen.label" [icon]="screen.icon" (click)="openScreen(screen)"></default-button>
-            }
-        </app-default-list>
-        } @else {
-            <div class="location-main__empty">
-                <span>Разделы локации пока не добавлены</span>
-                <span class="location-main__empty-hint">Выберите комнату в боковой панели слева, чтобы перейти в чат</span>
-            </div>
+            <app-default-list layout="grid">
+                @for (screen of screens(); track screen.id) {
+                    <default-button [size]="size()" [label]="screen.label" [icon]="screen.icon" (click)="openScreen(screen)"></default-button>
+                }
+            </app-default-list>
         }
     </section>
 </div>

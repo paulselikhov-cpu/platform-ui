@@ -8,13 +8,9 @@
     [pullDistance]="pullDistance()"
     label="Обновление истории"
   />
-  <div class="chat-messages__spacer" aria-hidden="true"></div>
   @if (historyService.refreshError() && !historyService.refreshing()) {
     <div class="chat-refresh-error" role="status">Не удалось обновить историю</div>
   }
-
-  <!-- Статичный якорь у верхней границы истории для подгрузки страниц. -->
-  <div class="top-sentinel"></div>
 
   @if (showHistoryLoading()) {
     <div class="chat-loading">Загрузка истории...</div>
@@ -23,6 +19,20 @@
   @if (historyReady() && historyError()) {
     <div class="chat-placeholder">Не удалось загрузить историю комнаты</div>
   }
+
+  @if (historyReady() && !historyError() && groupedTimeline().length === 0) {
+    <div class="chat-placeholder">
+      <p>
+        Добро пожаловать в <strong>#{{ room().name }}</strong>
+      </p>
+      <p>Здесь начнётся история этой комнаты</p>
+    </div>
+  }
+
+  <div class="chat-messages__spacer" aria-hidden="true"></div>
+
+  <!-- Статичный якорь у верхней границы истории для подгрузки страниц. -->
+  <div class="top-sentinel"></div>
 
   @if (historyReady() && !historyError() && historyLoadingMore()) {
     <div class="chat-loading-more">Загрузка более старых сообщений...</div>
@@ -39,15 +49,6 @@
       }
       <app-message-area [msg]="toMessageArea(row.item)" />
     }
-  }
-
-  @if (historyReady() && !historyError() && groupedTimeline().length === 0) {
-    <div class="chat-placeholder">
-      <p>
-        Добро пожаловать в <strong>#{{ room().name }}</strong>
-      </p>
-      <p>Здесь начнётся история этой комнаты</p>
-    </div>
   }
 
   <div class="bottom-sentinel"></div>
