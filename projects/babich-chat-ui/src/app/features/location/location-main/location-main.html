@@ -5,11 +5,13 @@
         [subtitle]="location().description || null"
         [menuItems]="feature()?.menuItems ?? []"
     >
-        <app-location-users-menu
-            [location]="location()"
-            [rooms]="rooms()"
-            [onlineState]="onlineState()"
-        />
+        @if (showUsersMenu()) {
+            <app-location-users-menu
+                [location]="location()"
+                [rooms]="rooms()"
+                [onlineState]="onlineState()"
+            />
+        }
     </app-location-header>
 
     <section class="location-main__body">

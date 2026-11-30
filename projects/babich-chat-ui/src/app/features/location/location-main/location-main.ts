@@ -1,6 +1,7 @@
-import { Component, computed, inject, input, viewChild } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { combineLatest, EMPTY } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
 import { LocationFeature, LocationFeatureScreen } from '../../location-feature/location-feature.interface';
@@ -29,10 +30,10 @@ export class LocationMain {
   readonly rooms = input.required<IRoom[]>();
   readonly feature = input<LocationFeature | null>(null);
   readonly size = input<DefaultSize>('m');
+  readonly showUsersMenu = input(true);
 
   private readonly router = inject(Router);
   private readonly onlineTrackingService = inject(OnlineTrackingService);
-  private readonly locationUsersMenu = viewChild(LocationUsersMenu);
 
   // Иконка локации для шапки; общий источник с мобильной шапкой —
   // иначе одна и та же локация выглядела бы по-разному в разных экранах.
@@ -45,15 +46,13 @@ export class LocationMain {
 
   readonly locationId = computed(() => this.location().id);
   readonly onlineState = toSignal(
-    toObservable(this.locationId).pipe(
-      switchMap((id) => this.onlineTrackingService.getPresence$(id)),
+    combineLatest([toObservable(this.locationId), toObservable(this.showUsersMenu)]).pipe(
+      switchMap(([id, showUsersMenu]) =>
+        showUsersMenu ? this.onlineTrackingService.getPresence$(id) : EMPTY,
+      ),
     ),
     { initialValue: null },
   );
-
-  toggleUsersPanel(trigger: HTMLElement): void {
-    this.locationUsersMenu()?.onToggle(trigger);
-  }
 
   openScreen(screen: LocationFeatureScreen): void {
     this.router.navigate(['/chat/location', this.location().code, 'feature', screen.id]);

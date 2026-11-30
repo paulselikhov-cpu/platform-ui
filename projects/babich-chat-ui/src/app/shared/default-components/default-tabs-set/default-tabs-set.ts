@@ -20,6 +20,7 @@ export type DefaultTabsSetType = 'primary' | 'secondary' | 'success' | 'danger' 
     '[attr.data-size]': 'size()',
     '[attr.data-type]': 'type()',
     '[class.is-gap]': 'isGap()',
+    '[class.is-nowrap]': 'nowrap()',
   },
 })
 export class DefaultTabsSet implements DefaultBase<DefaultTabsSetSize> {
@@ -29,6 +30,7 @@ export class DefaultTabsSet implements DefaultBase<DefaultTabsSetSize> {
   readonly size = input<DefaultTabsSetSize>('m');
   readonly isGap = input(false);
   readonly disabled = input(false);
+  readonly nowrap = input(false);
   readonly ariaLabel = input('Вкладки');
 
   readonly activeTabChange = output<string>();

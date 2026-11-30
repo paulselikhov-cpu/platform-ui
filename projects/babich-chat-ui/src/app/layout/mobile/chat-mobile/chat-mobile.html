@@ -65,10 +65,14 @@
           />
         } @else {
         @if (showUsersPanelButton()) {
-          <app-users-menu-trigger
-            size="mobile"
-            (triggerClick)="onUsersPanelToggle($event)"
-          />
+          @if (state.selectedLocation(); as location) {
+            <app-location-users-menu
+              [location]="location"
+              [rooms]="state.rooms()"
+              [onlineState]="onlineState()"
+              triggerSize="mobile"
+            />
+          }
         }
         @if (state.panel() === 'create') {
           <default-steps [totalSteps]="2" [activeStep]="createLocationStep()" />
@@ -126,7 +130,6 @@
               <app-room-view
                 [location]="location"
                 [selectedRoom]="room"
-                [rooms]="state.rooms()"
                 [size]="locationSize()"
               />
             } @else {
@@ -136,6 +139,7 @@
                   [rooms]="state.rooms()"
                   [feature]="state.locationFeature()"
                   [size]="locationSize()"
+                  [showUsersMenu]="false"
                 />
                 <div class="mobile__divider"></div>
                 <app-room-list

@@ -1,6 +1,4 @@
 <div class="room-view">
-    <!-- шапка комнаты: имя, «печатает…», меню «⚡ Действия»; меню присутствия
-         локации передаётся контентом (шапка о нём не знает) -->
     <app-location-header
         icon="#"
         [title]="selectedRoom().name"
@@ -9,13 +7,7 @@
         [menuItems]="menuItems()"
         [statusText]="statusText()"
         [statusOnline]="connected()"
-    >
-        <app-location-users-menu
-            [location]="location()"
-            [rooms]="rooms()"
-            [onlineState]="onlineState()"
-        />
-    </app-location-header>
+    />
 
 
 

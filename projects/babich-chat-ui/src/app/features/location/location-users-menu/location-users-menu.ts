@@ -12,9 +12,8 @@ import {
 } from '@angular/core';
 import { Overlay, OverlayRef, ConnectedPosition } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { RoomGroup, SearchMode } from './models/location-users.menu.interface';
+import { RoomGroup } from './models/location-users.menu.interface';
 import { timeAgo } from './helpers/location-users-menu.helper';
-import { Subscription, switchMap } from 'rxjs';
 import { ACCENT_PALETTE, PAGE_SIZE, SCROLL_THRESHOLD_PX, SEARCH_DEBOUNCE_MS } from './constants/location-users-menu.constant';
 import { hashToIndex } from '../../../shared/utils/system.utils';
 import { ILocationUser, UserPresenceFilter } from '../../../models/location-users/location-users.interface';
@@ -24,20 +23,17 @@ import { LocationType } from '../../../models/location/location-type.enum';
 import { LocationPresenceState } from '../room-view/services/online-tracking.service';
 import { LocationUsersService } from '../../../services/backend-services/http/location-users.service';
 import { DefaultTabsSet, DefaultTabOption } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
+import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
 import { UsersMenuTrigger } from '../../../shared/components/users-menu-trigger/users-menu-trigger';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 
 @Component({
   selector: 'app-location-users-menu',
-  imports: [DefaultTabsSet, UsersMenuTrigger],
+  imports: [DefaultTabsSet, DefaultInput, UsersMenuTrigger],
   templateUrl: './location-users-menu.html',
   styleUrl: './location-users-menu.scss',
 })
 export class LocationUsersMenu implements OnDestroy {
-  readonly searchModeTabs: DefaultTabOption[] = [
-    { id: 'user', label: 'Люди' },
-    { id: 'room', label: 'Комнаты' },
-  ];
   readonly presenceFilterTabs: DefaultTabOption[] = [
     { id: 'all', label: 'Все' },
     { id: 'online', label: 'В сети' },
@@ -47,6 +43,7 @@ export class LocationUsersMenu implements OnDestroy {
   readonly location = input.required<ILocation>();
   readonly rooms = input.required<IRoom[]>();
   readonly onlineState = input.required<LocationPresenceState | null>();
+  readonly triggerSize = input<'default' | 'mobile'>('default');
 
   //Общее
   private readonly locationUsersService = inject(LocationUsersService);
@@ -60,7 +57,6 @@ export class LocationUsersMenu implements OnDestroy {
   private readonly viewContainerRef = inject(ViewContainerRef);
   private overlayRef: OverlayRef | null = null;
 
-  readonly searchMode = signal<SearchMode>('user');
   readonly presenceFilter = signal<UserPresenceFilter>('all');
   readonly searchQuery = signal('');
   readonly currentCharacterId = computed(
@@ -110,27 +106,14 @@ export class LocationUsersMenu implements OnDestroy {
     }
     return Array.from(groupsMap.values()).sort((a, b) => a.roomName.localeCompare(b.roomName));
   });
-  readonly filteredRoomGroups = computed<RoomGroup[]>(() => {
-    const groups = this.roomGroups();
-
-    if (this.searchMode() !== 'room') return groups;
-
-    const query = this.searchQuery().trim().toLowerCase();
-    if (!query) return groups;
-
-    // rooms() — источник правды по названиям комнат на случай,
-    // если у уже загруженных пользователей roomName ещё не резолвился
-    return groups.filter((g) => g.roomName.toLowerCase().includes(query));
-  });
   readonly offlineUsers = computed<ILocationUser[]>(() => {
     const currentCharacterId = this.currentCharacterId();
     return this.loadedUsers().filter(
       (user) => !user.online && user.characterId !== currentCharacterId,
     );
   });
-  readonly visibleOfflineUsers = computed<ILocationUser[]>(() => this.searchMode() === 'room' ? [] : this.offlineUsers());
   readonly isEmpty = computed(
-    () => !this.loading() && this.filteredRoomGroups().length === 0 && this.visibleOfflineUsers().length === 0
+    () => !this.loading() && this.roomGroups().length === 0 && this.offlineUsers().length === 0
   );
 
  constructor() {
@@ -262,15 +245,9 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
   private fetchPage(page: number) {
     const query = this.searchQuery().trim() || undefined;
 
-    // "поиск по комнате" — фильтруем клиентские группы после подгрузки,
-    // но на бэк всё равно шлём query по имени персонажа только в режиме "user";
-    // в режиме "room" ищем среди уже загруженных страниц (комнат обычно немного,
-    // не имеет смысла городить отдельный бэк-эндпоинт под поиск комнат)
-    const backendQuery = this.searchMode() === 'user' ? query : undefined;
-
     this.locationUsersService
       .getLocationUsers(this.location().id, {
-        query: backendQuery,
+        query,
         filter: this.presenceFilter(),
         page,
         size: PAGE_SIZE,
@@ -301,27 +278,6 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
     }
   }
 
-  onSetSearchMode(mode: SearchMode) {
-    if (this.searchMode() === mode) return;
-
-    const query = this.searchQuery().trim();
-    const prevBackendQuery = this.searchMode() === 'user' ? query : '';
-    const nextBackendQuery = mode === 'user' ? query : '';
-
-    this.searchMode.set(mode);
-
-    // перезапрашиваем с бэка только если реально меняется то, что мы туда шлём —
-    // переход room -> user с непустым запросом. Пустая строка и её отсутствие
-    // считаются одним и тем же состоянием ("без фильтра")
-    if (prevBackendQuery !== nextBackendQuery) {
-      this.resetAndLoad();
-    }
-  }
-
-  onSearchModeTabChange(value: string): void {
-    if (value === 'user' || value === 'room') this.onSetSearchMode(value);
-  }
-
   onSetPresenceFilter(filter: UserPresenceFilter) {
     if (this.presenceFilter() === filter) return;
     this.presenceFilter.set(filter);
@@ -334,18 +290,8 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
     }
   }
 
-  onSearchInput(value: string) {
-    this.searchQuery.set(value);
-
-    if (this.searchMode() === 'room') {
-      // поиск по комнате — чистая клиентская фильтрация уже загруженных данных,
-      // поход на бэк не нужен
-      if (this.searchDebounceTimer) {
-        clearTimeout(this.searchDebounceTimer);
-        this.searchDebounceTimer = null;
-      }
-      return;
-    }
+  onSearchInput(value: string | number) {
+    this.searchQuery.set(String(value));
 
     if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
     this.searchDebounceTimer = setTimeout(() => this.resetAndLoad(), SEARCH_DEBOUNCE_MS);

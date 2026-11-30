@@ -5,7 +5,6 @@ import { switchMap } from 'rxjs/operators';
 import { ChatArea } from '../../chat/chat-area/chat-area';
 import { MessageSelectionService } from '../../chat/chat-area/services/message-selection.service';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
-import { LocationUsersMenu } from '../location-users-menu/location-users-menu';
 import { OnlineTrackingService } from './services/online-tracking.service';
 import { ChatWebSocketService } from '../../../services/backend-services/webSocket/chat-websocket.service';
 import { LocationHeader } from '../../../shared/components/location-header/location-header';
@@ -23,7 +22,7 @@ import type { DefaultTabsSetSize } from '../../../shared/default-components/defa
  */
 @Component({
   selector: 'app-room-view',
-  imports: [ChatArea, LocationUsersMenu, LocationHeader, NgComponentOutlet, DefaultTabsSet],
+  imports: [ChatArea, LocationHeader, NgComponentOutlet, DefaultTabsSet],
   templateUrl: './room-view.html',
   styleUrl: './room-view.scss',
   standalone: true,
@@ -31,7 +30,6 @@ import type { DefaultTabsSetSize } from '../../../shared/default-components/defa
 export class RoomView {
   readonly location = input.required<ILocation>();
   readonly selectedRoom = input.required<IRoom>();
-  readonly rooms = input.required<IRoom[]>();
   readonly size = input<DefaultTabsSetSize>('m');
 
   private readonly injector = inject(Injector);
@@ -40,7 +38,6 @@ export class RoomView {
   private readonly roomFeatureStore = inject(RoomFeatureStore);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly chatArea = viewChild(ChatArea);
-  private readonly locationUsersMenu = viewChild(LocationUsersMenu);
   readonly messageSelection = inject(MessageSelectionService);
 
   /** ID текущего персонажа (из профиля пользователя в районе). */
@@ -142,9 +139,5 @@ export class RoomView {
   );
 
   readonly onlineIds = computed(() => this.onlineState()?.onlineIds ?? new Set<number>());
-
-  toggleUsersPanel(trigger: HTMLElement): void {
-    this.locationUsersMenu()?.onToggle(trigger);
-  }
 
 }

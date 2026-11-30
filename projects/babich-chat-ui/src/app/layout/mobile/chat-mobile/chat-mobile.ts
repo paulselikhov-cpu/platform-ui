@@ -1,5 +1,8 @@
 import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { combineLatest, EMPTY } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { IosSafariViewportDirective } from '../directives/ios-safari-viewport.directive';
 
 import { ChatShellState, MobileTab } from '../../chat-shell/chat-shell-state';
@@ -15,7 +18,7 @@ import { RoomList } from '../../../features/location/room-list/room-list';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
 import { RoomView } from '../../../features/location/room-view/room-view';
 import { LocationMain } from '../../../features/location/location-main/location-main';
-import { LocationType } from '../../../models/location/location-type.enum';
+import { LocationUsersMenu } from '../../../features/location/location-users-menu/location-users-menu';
 import { LocationFeatureView } from '../../../features/location/location-feature-view/location-feature-view';
 import { CreateLocation } from '../../../features/location/create-location/create-location';
 import { FindLocation } from '../../../features/location/find-location/find-location';
@@ -31,8 +34,9 @@ import { DefaultInput } from '../../../shared/default-components/default-input/d
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
 import { MessageSelectionActions } from '../../../shared/components/message-selection-actions/message-selection-actions';
-import { UsersMenuTrigger } from '../../../shared/components/users-menu-trigger/users-menu-trigger';
+import { LocationType } from '../../../models/location/location-type.enum';
 import { DistrictService } from '../../../services/backend-services/http/district.service';
+import { OnlineTrackingService } from '../../../features/location/room-view/services/online-tracking.service';
 import { SETTINGS_PAGE_TITLES } from '../../../shared/menu/settings-menu/settings-menu';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
 
@@ -53,10 +57,9 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
   selector: 'app-chat-mobile',
   imports: [
     MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
-    LocationMain, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
+    LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
     MessageSelectionActions,
-    UsersMenuTrigger,
     DefaultSteps, DefaultInput,
   ],
   templateUrl: './chat-mobile.html',
@@ -74,9 +77,32 @@ export class ChatMobile {
   private readonly messageService = inject(MessageService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly districtService = inject(DistrictService);
+  private readonly onlineTrackingService = inject(OnlineTrackingService);
   readonly roomView = viewChild(RoomView);
-  readonly locationMain = viewChild(LocationMain);
   readonly messageSelection = inject(MessageSelectionService);
+  readonly showUsersPanelButton = computed(() => {
+    const location = this.state.selectedLocation();
+    return location != null &&
+      location.type !== LocationType.SYSTEM &&
+      location.memberRole !== 'SYSTEM' &&
+      this.state.panel() === 'location' &&
+      !this.state.locationLoading() &&
+      this.state.selectedRoom() === null &&
+      this.state.selectedFeatureId() === null;
+  });
+  readonly onlineState = toSignal(
+    combineLatest([
+      toObservable(this.state.selectedLocation),
+      toObservable(this.showUsersPanelButton),
+    ]).pipe(
+      switchMap(([location, showUsersPanelButton]) =>
+        location && showUsersPanelButton
+          ? this.onlineTrackingService.getPresence$(location.id)
+          : EMPTY,
+      ),
+    ),
+    { initialValue: null },
+  );
 
   readonly districtName = signal<string | null>(
     this.districtService.getCachedDistrictName(this.currentChatUserService.selectedDistrictId()),
@@ -204,24 +230,6 @@ export class ChatMobile {
 
   deleteSelectedMessages(): void {
     this.roomView()?.deleteSelectedMessages();
-  }
-
-  onUsersPanelToggle(trigger: HTMLElement): void {
-    if (this.isChatScreen()) {
-      this.roomView()?.toggleUsersPanel(trigger);
-      return;
-    }
-    this.locationMain()?.toggleUsersPanel(trigger);
-  }
-
-  showUsersPanelButton(): boolean {
-    const location = this.state.selectedLocation();
-    return location != null &&
-      location.type !== LocationType.SYSTEM &&
-      location.memberRole !== 'SYSTEM' &&
-      this.state.panel() === 'location' &&
-      !this.state.locationLoading() &&
-      (this.state.selectedRoom() !== null || this.state.selectedFeatureId() === null);
   }
 
   replyToSelectedMessage(): void {

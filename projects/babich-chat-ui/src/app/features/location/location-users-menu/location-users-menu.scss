@@ -1,8 +1,9 @@
 .users-panel {
-    width: 300px;
+    width: min(340px, calc(100vw - 24px));
     max-height: 420px;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     background: var(--color-bg-secondary);
     
     border-radius: var(--radius-md);
@@ -11,92 +12,11 @@
     color: var(--color-text-primary);
 }
 
-/* ── строка поиска ── */
-.search-row {
-    display: flex;
-    gap: 4px;
-    padding: 6px;
-    background: var(--color-bg-tertiary);
-}
-
 .search-input {
-    flex: 1;
-    min-width: 0;
-    background: var(--color-bg-tertiary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    outline: none;
-    color: var(--color-text-primary);
-    font-family: var(--font-ui);
-    font-size: var(--interactive-font-size-min);
-    padding: 5px 8px;
-
-    &::placeholder {
-        color: var(--color-text-muted);
-    }
-
-    &:focus {
-        border-color: var(--color-accent);
-    }
-}
-
-.mode-toggle {
-    min-width: 0;
-}
-
-.mode-toggle--search {
-    flex: 0 0 auto;
-}
-
-.mode-toggle--presence {
+    display: block;
     width: 100%;
 }
 
-.mode-btn {
-    background: transparent;
-    border: none;
-    border-left: 1px solid var(--color-border);
-    color: var(--color-text-muted);
-    font-family: var(--font-ui);
-    font-size: var(--interactive-font-size-min);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    padding: 5px 8px;
-    cursor: pointer;
-    white-space: nowrap;
-
-    &:first-child {
-        border-left: none;
-    }
-
-    &:hover {
-        background: var(--color-bg-hover);
-        color: var(--color-text-primary);
-    }
-
-    &.active {
-        background: var(--color-accent-muted);
-        color: var(--color-text-accent);
-    }
-}
-
-/* ── фильтры присутствия ── */
-
-
-.chip-dot {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    border-radius: 50%;
-
-    &.online {
-        background: var(--color-success);
-    }
-
-    &.offline {
-        background: var(--color-offline);
-    }
 /* ── список ── */
 .panel-list {
     flex: 1;
@@ -267,5 +187,4 @@
     &.offline {
         background: var(--color-offline);
     }
-}
 }
