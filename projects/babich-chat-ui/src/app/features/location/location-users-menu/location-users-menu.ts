@@ -16,16 +16,16 @@ import { RoomGroup, SearchMode } from './models/location-users.menu.interface';
 import { timeAgo } from './helpers/location-users-menu.helper';
 import { Subscription, switchMap } from 'rxjs';
 import { ACCENT_PALETTE, PAGE_SIZE, SCROLL_THRESHOLD_PX, SEARCH_DEBOUNCE_MS } from './constants/location-users-menu.constant';
-import { hashToIndex } from '../../../../shared/utils/system.utils';
-import { ILocationUser, UserPresenceFilter } from '../../../../models/location-users/location-users.interface';
-import { IPresenceEvent } from '../../../../models/presence/presence.interface';
-import { ILocation, IRoom } from '../../../../models/location/location.interface';
-import { LocationType } from '../../../../models/location/location-type.enum';
-import { LocationPresenceState } from '../services/online-tracking.service';
-import { LocationUsersService } from '../../../../services/backend-services/http/location-users.service';
-import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
-import { UsersMenuTrigger } from '../../../../shared/components/users-menu-trigger/users-menu-trigger';
-import { CurrentChatUserService } from '../../../../services/current-chat-user.service';
+import { hashToIndex } from '../../../shared/utils/system.utils';
+import { ILocationUser, UserPresenceFilter } from '../../../models/location-users/location-users.interface';
+import { IPresenceEvent } from '../../../models/presence/presence.interface';
+import { ILocation, IRoom } from '../../../models/location/location.interface';
+import { LocationType } from '../../../models/location/location-type.enum';
+import { LocationPresenceState } from '../room-view/services/online-tracking.service';
+import { LocationUsersService } from '../../../services/backend-services/http/location-users.service';
+import { DefaultTabsSet, DefaultTabOption } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
+import { UsersMenuTrigger } from '../../../shared/components/users-menu-trigger/users-menu-trigger';
+import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 
 @Component({
   selector: 'app-location-users-menu',

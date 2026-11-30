@@ -1,4 +1,5 @@
-import { ILocationUser } from "../../../../../models/location-users/location-users.interface";
+import { ILocationUser } from "../../../../models/location-users/location-users.interface";
+
 
 export type SearchMode = 'room' | 'user';
 

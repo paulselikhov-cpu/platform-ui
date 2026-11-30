@@ -5,7 +5,7 @@ import { switchMap } from 'rxjs/operators';
 import { ChatArea } from '../../chat/chat-area/chat-area';
 import { MessageSelectionService } from '../../chat/chat-area/services/message-selection.service';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
-import { LocationUsersMenu } from './location-users-menu/location-users-menu';
+import { LocationUsersMenu } from '../location-users-menu/location-users-menu';
 import { OnlineTrackingService } from './services/online-tracking.service';
 import { ChatWebSocketService } from '../../../services/backend-services/webSocket/chat-websocket.service';
 import { LocationHeader } from '../../../shared/components/location-header/location-header';

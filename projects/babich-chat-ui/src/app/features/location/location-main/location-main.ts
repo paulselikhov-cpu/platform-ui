@@ -9,7 +9,7 @@ import { resolveLocationIcon } from '../location-icons';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultList } from '../../../shared/default-components/default-list/default-list';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
-import { LocationUsersMenu } from '../room-view/location-users-menu/location-users-menu';
+import { LocationUsersMenu } from '../location-users-menu/location-users-menu';
 import { OnlineTrackingService } from '../room-view/services/online-tracking.service';
 
 /**
