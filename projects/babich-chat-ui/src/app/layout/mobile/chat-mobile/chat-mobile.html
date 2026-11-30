@@ -1,4 +1,5 @@
 <div class="mobile" appSwipeBack appIosSafariViewport (swipeBack)="onBack()">
+  <!-- TODO Большая ошибка прыгающего header в safari при открытии клавиатуры -->
   <div class="mobile__content" [class.mobile__content--chat]="isChatScreen()">
     <header
       class="mobile__header"
