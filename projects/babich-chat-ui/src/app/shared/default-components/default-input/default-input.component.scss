@@ -31,10 +31,6 @@
 }
 
 @media (pointer: coarse) {
-  .form-input {
-    font-size: 16px;
-  }
-
   :host([data-size='xs']) {
     --_min-height: var(--btn-xs-min-height-touch);
   }

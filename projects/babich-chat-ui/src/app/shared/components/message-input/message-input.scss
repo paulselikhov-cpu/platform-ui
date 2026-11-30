@@ -61,7 +61,7 @@
       background: var(--color-danger);
       color: white;
       border: none;
-      font-size: 10px;
+      font-size: var(--interactive-font-size-min);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -110,7 +110,7 @@
     border: none;
     border-radius: var(--radius-md);
     padding: var(--spacing-xs) var(--spacing-md);
-    font-size: var(--font-size-sm);
+    font-size: var(--interactive-font-size-min);
     font-weight: 500;
     cursor: pointer;
     transition: background var(--transition-fast);
@@ -221,7 +221,7 @@
     border: none;
     outline: none;
     color: var(--color-text-primary);
-    font-size: var(--font-size-md);
+    font-size: var(--interactive-font-size-min);
     line-height: 1.5;
     max-height: 120px;
     overflow-y: auto;
@@ -305,7 +305,7 @@
   border: none;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--interactive-font-size-min);
   flex-shrink: 0;
 
   &:hover {
@@ -331,7 +331,6 @@
   .message-input__textarea {
     min-height: 44px;
     box-sizing: border-box;
-    font-size: 16px;
     padding: 10px 0;
   }
 }

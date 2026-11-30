@@ -143,13 +143,13 @@
 
   &__card-title {
     @include text-ellipsis;
-    font-size: var(--font-size-md);
+    font-size: var(--interactive-font-size-min);
     font-weight: 600;
   }
 
   &__card-sub {
     @include text-ellipsis;
-    font-size: var(--font-size-xs);
+    font-size: var(--interactive-font-size-min);
     color: var(--color-text-muted);
   }
 

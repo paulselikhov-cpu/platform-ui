@@ -113,7 +113,7 @@
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--interactive-font-size-min);
   color: var(--color-text-primary);
 }
 
@@ -134,7 +134,7 @@
   border: none;
   color: var(--color-danger);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--interactive-font-size-min);
   padding: 4px 8px;
   text-decoration: underline;
 }

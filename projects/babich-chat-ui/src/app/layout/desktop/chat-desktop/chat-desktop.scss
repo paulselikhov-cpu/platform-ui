@@ -58,7 +58,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-title-bar-text);
-  font-size: 10px;
+  font-size: var(--interactive-font-size-min);
   cursor: pointer;
   padding: 0;
   line-height: 1;

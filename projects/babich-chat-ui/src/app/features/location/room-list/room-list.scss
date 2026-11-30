@@ -25,7 +25,7 @@
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   font-family: var(--font-ui);
-  font-size: var(--font-size-sm);
+  font-size: var(--interactive-font-size-min);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -41,7 +41,7 @@
   }
 
   &__icon {
-    font-size: var(--font-size-md);
+    font-size: var(--interactive-font-size-min);
     flex-shrink: 0;
     width: 16px;
     text-align: center;
@@ -163,8 +163,7 @@
   }
 
   // Название — как текст сообщения; обрезка в одну строку, как в чате.
-  .room-name,
-  .room-home-item__label {
+  .room-name {
     font-size: var(--font-size-sm);
     line-height: 1.4;
     white-space: nowrap;
@@ -172,8 +171,13 @@
     text-overflow: ellipsis;
   }
 
+  .room-home-item__label {
+    font-size: var(--interactive-font-size-min);
+    line-height: 1.4;
+  }
+
   .room-home-item {
-    font-size: var(--font-size-sm);
+    font-size: var(--interactive-font-size-min);
   }
 
   .room-desc {

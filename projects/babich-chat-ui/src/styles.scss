@@ -16,11 +16,9 @@ body {
   overflow: hidden; // чат не скроллит страницу целиком
 }
 
-/* На айфонах если меньше 16px - автофокус */
-@media (hover: none) and (pointer: coarse) {
-  :is(input:not([type='file']), textarea, [contenteditable='true']) {
-    font-size: 16px;
-  }
+// Базовый размер для контролов без собственного значения.
+:where(input:not([type='file']), textarea, select, button, [role='button'], [contenteditable='true']) {
+  font-size: var(--interactive-font-size-min);
 }
 
 // Скроллбар в духе тёмной темы
