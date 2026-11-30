@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { IosSafariViewportDirective } from '../directives/ios-safari-viewport.directive';
 
 import { ChatShellState, MobileTab } from '../../chat-shell/chat-shell-state';
 import { ChatTabRouteStore } from '../../chat-shell/chat-tab-route.store';
@@ -51,7 +52,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
 @Component({
   selector: 'app-chat-mobile',
   imports: [
-    MobileTabBar, SwipeBackDirective, Sidebar, RoomList, LocationEmpty, RoomView,
+    MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
     MessageSelectionActions,

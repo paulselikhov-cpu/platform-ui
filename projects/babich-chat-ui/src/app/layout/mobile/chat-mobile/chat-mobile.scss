@@ -12,6 +12,18 @@
   background: var(--color-bg-primary);
 }
 
+.mobile[data-ios-safari] {
+  position: fixed;
+  inset: 0;
+  height: auto; // иначе height: 100% из .mobile перебьёт нижний inset
+}
+
+.mobile[data-ios-safari][data-keyboard] {
+  inset: var(--kb-top, 0px) 0 var(--kb-bottom, 0px);
+  --mobile-safe-bottom: 0px;
+  --mobile-tab-bar-height-total: var(--mobile-tab-bar-height);
+}
+
 .mobile__content {
   display: flex;
   flex-direction: column;
