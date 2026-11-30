@@ -21,6 +21,7 @@ export class DefaultButtonComponent implements DefaultBase<ButtonSize> {
   readonly label = input<string>();
   readonly ariaLabel = input<string>();
   readonly icon = input<string>();
+  readonly nowrap = input(false);
   readonly disabled = input(false);
   readonly nativeType = input<'button' | 'submit'>('button');
   readonly isActive = input(false);

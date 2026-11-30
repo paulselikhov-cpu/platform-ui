@@ -22,7 +22,7 @@
             (valueChange)="onSidebarSearchChange($event)"
           />
         } @else if (state.panel() === 'create' || state.panel() === 'find') {
-          <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onLocationFlowBack()" />
+          <app-back-button class="mobile__header-back-button--compact" size="xs" [fullWidth]="false" (back)="onLocationFlowBack()" />
         } @else if (isDistrictInfoSubpage) {
           <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onDistrictBack()" />
         } @else if (state.panel() === 'settings') {
@@ -30,7 +30,7 @@
         } @else if (state.panel() === 'work') {
           <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onBack()" />
         } @else if (showBack() && state.selectedLocation()?.id != null) {
-          <app-back-button [size]="headerControlSize()" (back)="onBack()" />
+          <app-back-button size="xs" [fullWidth]="false" (back)="onBack()" />
         }
       </div>
     

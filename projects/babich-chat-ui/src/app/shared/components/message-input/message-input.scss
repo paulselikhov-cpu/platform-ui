@@ -314,6 +314,10 @@
 }
 
 @media (max-width: 900px) {
+  .message-input {
+    padding-bottom: var(--mobile-safe-bottom);
+  }
+
   .message-input__bar {
     box-sizing: border-box;
     min-height: var(--btn-l-min-height);

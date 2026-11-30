@@ -211,7 +211,8 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
     ];
 
     const positionStrategy = this.triggerSize() === 'mobile'
-      ? this.overlay.position().global().centerHorizontally().top('8px')
+      ? this.overlay.position().global().centerHorizontally()
+        .top('calc(max(var(--mobile-safe-top), 24px) + 8px)')
       : this.overlay
         .position()
         .flexibleConnectedTo(trigger)

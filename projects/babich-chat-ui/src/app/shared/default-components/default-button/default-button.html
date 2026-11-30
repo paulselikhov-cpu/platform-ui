@@ -10,6 +10,6 @@
   <span class="card-button-icon">{{ icon() }}</span>
   }
   @if (label()) {
-  <span class="card-button-label">{{ label() }}</span>
+  <span class="card-button-label" [class.card-button-label--nowrap]="nowrap()">{{ label() }}</span>
   }
 </button>

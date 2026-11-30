@@ -198,6 +198,11 @@
   font-weight: bold;
   text-align: center;
   overflow-wrap: anywhere;
+
+  &--nowrap {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
 }
 
 // ---------- Активное состояние ----------

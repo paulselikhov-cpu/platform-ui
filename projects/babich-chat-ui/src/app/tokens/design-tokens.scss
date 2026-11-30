@@ -744,8 +744,8 @@
   // таб-бар не залезали под вырез камеры и системную панель жестов.
   --mobile-header-height: 2.75rem;
   --mobile-tab-bar-height: 3.5rem;
-  --mobile-safe-top: env(safe-area-inset-top, 0);
-  --mobile-safe-bottom: env(safe-area-inset-bottom, 0);
+  --mobile-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --mobile-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --mobile-tab-bar-height-total: calc(var(--mobile-tab-bar-height) + var(--mobile-safe-bottom));
 
   // Пузырь сообщения: ширина ограничена, как в мессенджерах, чтобы длинные
