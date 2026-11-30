@@ -8,7 +8,8 @@
   </button>
   }
   @if (open()) {
-  <div class="chat-actions__backdrop" (click)="close()" (contextmenu)="$event.preventDefault()"></div>
+  <div class="chat-actions__backdrop mobile-blur-backdrop" (click)="close()"
+    (contextmenu)="$event.preventDefault()"></div>
   <div class="chat-actions__menu" [class.chat-actions__menu--at-point]="anchor() !== null" [style.left.px]="anchor()?.x"
     [style.top.px]="anchor()?.y" role="menu">
     @for (item of items(); track item.id) {

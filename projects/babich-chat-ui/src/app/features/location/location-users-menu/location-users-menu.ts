@@ -223,7 +223,7 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
       positionStrategy,
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: true,
-      backdropClass: 'users-menu-backdrop',
+      backdropClass: 'mobile-blur-backdrop',
     });
 
     const portal = new TemplatePortal(this.panelTemplate(), this.viewContainerRef);
