@@ -19,7 +19,8 @@
 }
 
 .mobile[data-ios-safari][data-keyboard] {
-  inset: var(--kb-top, 0px) 0 var(--kb-bottom, 0px);
+  inset: var(--kb-top, 0px) 0 auto;
+  height: var(--kb-height, 100dvh);
   --mobile-safe-bottom: 0px;
   --mobile-tab-bar-height-total: var(--mobile-tab-bar-height);
 }

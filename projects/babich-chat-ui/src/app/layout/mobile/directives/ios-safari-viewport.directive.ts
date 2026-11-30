@@ -1,25 +1,15 @@
 import { Directive, ElementRef, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 
 /**
- * iOS (WebKit) не уменьшает layout viewport, когда открывается клавиатура: она
- * рисуется поверх страницы, а уменьшается только visual viewport. Чтобы показать
- * сфокусированное поле, WebKit панорамирует visual viewport, и всё, что стоит
- * `position: fixed` (в том числе шапка), уезжает вверх вместе со страницей.
+ * При открытии клавиатуры iOS WebKit может панорамировать visual viewport, из-за
+ * чего шапка с `position: fixed` уезжает вверх вместе со страницей.
  *
- * Догонять панорамирование через `visualViewport.offsetTop` нельзя: оно
- * происходит нативно и раньше, чем приходят события, поэтому шапка успевает
- * уехать и только потом возвращается («прыжок»).
+ * Оболочка следует за visual viewport: верхняя координата и высота берутся
+ * напрямую из VisualViewport. Предварительная высота из предыдущего открытия
+ * клавиатуры применяется при фокусе, чтобы WebKit не панорамировал страницу
+ * до появления клавиатуры.
  *
- * Директива делает то, что Chrome делает сам (`interactive-widget=resizes-content`):
- * пока клавиатура открыта, оболочка = layout viewport минус клавиатура, верх
- * прибит к 0. Размер выставляется в момент фокуса, ДО появления клавиатуры
- * (по запомненной высоте). Поле уже над будущей клавиатурой, WebKit нечего
- * «показывать», панорамирования нет, шапка стоит на месте. Реальные значения
- * visualViewport подтверждают и уточняют предсказание; если панорамирование всё
- * же случилось (самый первый фокус на устройстве, нестандартная клавиатура),
- * оболочка следует за visual viewport, как раньше.
- *
- * Результат публикуется в CSS-переменные --kb-top / --kb-bottom и атрибут
+ * Результат публикуется в CSS-переменные --kb-top / --kb-height и атрибут
  * data-keyboard. Вне редактирования visual viewport не читается вообще: в iOS 26
  * его значения после закрытия клавиатуры бывают неточными.
  */
@@ -37,6 +27,8 @@ export class IosSafariViewportDirective implements OnInit, OnDestroy {
 
   private vv: VisualViewport | null = null;
   private engaged = false;
+  private predictionPending = false;
+  private initialViewportHeight = 0;
   private lastInset = 0;
   private frame = 0;
   private releaseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -53,6 +45,7 @@ export class IosSafariViewportDirective implements OnInit, OnDestroy {
       document.addEventListener('focusout', this.onFocusOut);
       this.vv?.addEventListener('resize', this.schedule);
       this.vv?.addEventListener('scroll', this.schedule);
+      window.addEventListener('resize', this.schedule);
     });
   }
 
@@ -63,6 +56,7 @@ export class IosSafariViewportDirective implements OnInit, OnDestroy {
     document.removeEventListener('focusout', this.onFocusOut);
     this.vv.removeEventListener('resize', this.schedule);
     this.vv.removeEventListener('scroll', this.schedule);
+    window.removeEventListener('resize', this.schedule);
     cancelAnimationFrame(this.frame);
     clearTimeout(this.releaseTimer);
     clearTimeout(this.verifyTimer);
@@ -76,14 +70,21 @@ export class IosSafariViewportDirective implements OnInit, OnDestroy {
 
     if (!this.engaged) {
       this.engaged = true;
+      this.initialViewportHeight = this.vv?.height ?? window.innerHeight;
       this.host.setAttribute('data-keyboard', '');
-      this.apply(0, this.learnedInset());
+      this.apply(0, Math.max(0, this.initialViewportHeight - this.learnedInset()));
     }
     // Если клавиатура так и не появилась (аппаратная на iPad), предсказание снимаем.
     clearTimeout(this.verifyTimer);
     this.verifyTimer = setTimeout(() => {
-      if (this.keyboardInset() < MIN_KEYBOARD_PX) this.apply(0, 0);
+      this.verifyTimer = undefined;
+      this.predictionPending = false;
+      const vv = this.vv;
+      const inset = this.keyboardInset();
+      if (inset >= MIN_KEYBOARD_PX) this.lastInset = inset;
+      this.apply(vv?.offsetTop ?? 0, vv?.height ?? window.innerHeight);
     }, 600);
+    this.predictionPending = true;
     this.schedule();
   };
 
@@ -109,9 +110,12 @@ export class IosSafariViewportDirective implements OnInit, OnDestroy {
     const inset = this.keyboardInset();
     if (inset >= MIN_KEYBOARD_PX) {
       clearTimeout(this.verifyTimer);
+      this.verifyTimer = undefined;
+      this.predictionPending = false;
       this.lastInset = inset;
-      // Низ оболочки = низ visual viewport, верх = его offsetTop (в норме 0).
-      this.apply(vv.offsetTop, Math.max(0, inset - vv.offsetTop));
+      this.apply(vv.offsetTop, vv.height);
+    } else if (this.lastInset >= MIN_KEYBOARD_PX || !this.predictionPending) {
+      this.apply(vv.offsetTop, vv.height);
     } else if (!this.isTextEntry(document.activeElement)) {
       this.release(); // клавиатура ушла
     }
@@ -119,22 +123,25 @@ export class IosSafariViewportDirective implements OnInit, OnDestroy {
 
   private release(): void {
     if (this.lastInset >= MIN_KEYBOARD_PX) this.remember(this.lastInset);
-    this.lastInset = 0;
-    this.engaged = false;
     clearTimeout(this.verifyTimer);
+    this.lastInset = 0;
+    this.initialViewportHeight = 0;
+    this.engaged = false;
+    this.predictionPending = false;
+    this.verifyTimer = undefined;
     this.host.removeAttribute('data-keyboard');
     this.host.style.removeProperty('--kb-top');
-    this.host.style.removeProperty('--kb-bottom');
+    this.host.style.removeProperty('--kb-height');
   }
 
-  private apply(top: number, bottom: number): void {
+  private apply(top: number, height: number): void {
     this.host.style.setProperty('--kb-top', `${top}px`);
-    this.host.style.setProperty('--kb-bottom', `${bottom}px`);
+    this.host.style.setProperty('--kb-height', `${height}px`);
   }
 
-  /** Сколько layout viewport «съедено» клавиатурой (не зависит от панорамирования). */
+  /** Изменение высоты visual viewport относительно момента фокуса. */
   private keyboardInset(): number {
-    return window.innerHeight - (this.vv?.height ?? window.innerHeight);
+    return Math.max(0, this.initialViewportHeight - (this.vv?.height ?? this.initialViewportHeight));
   }
 
   private storageKey(): string {
