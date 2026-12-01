@@ -175,7 +175,6 @@ export class ChatShellState implements OnDestroy {
   // ─── навигация ───────────────────────────────────────────────────────────
 
   onLocationSelected(location: ILocation): void {
-    this.tabRouteStore.clearLocationRoute();
     this.router.navigate(['/chat/location', location.code, 'main']);
   }
 
@@ -189,19 +188,14 @@ export class ChatShellState implements OnDestroy {
 
   onLocationCreated(location: ILocation): void {
     // Навигация на новую локацию → шелл пересоздаётся, список локаций подгрузит её сам.
-    this.tabRouteStore.clearLocationRoute();
     this.router.navigate(['/chat/location', location.code, 'main']);
   }
 
   onLocationJoined(location: ILocation): void {
-    this.tabRouteStore.clearLocationRoute();
     this.router.navigate(['/chat/location', location.code, 'main']);
   }
 
   onCancelled(): void {
-    if (this.panel() === 'create' || this.panel() === 'find') {
-      this.tabRouteStore.clearLocationRoute();
-    }
     this.router.navigate(['/chat']);
   }
 
@@ -355,7 +349,6 @@ export class ChatShellState implements OnDestroy {
         this.stopLocationFeature();
         break;
       case 'location':
-        this.tabRouteStore.clearLocationRoute();
         this.openLocation(locationCode, roomId, featureId, character);
         break;
       // Разделы вне локации не сбрасывают состояние выбранной локации.
@@ -371,7 +364,6 @@ export class ChatShellState implements OnDestroy {
         );
         break;
       default: // 'empty'
-        this.tabRouteStore.clearLocationRoute();
         this.panel.set('empty');
         this.cancelLocationLoad();
         this.sidebarMode.set('locations');

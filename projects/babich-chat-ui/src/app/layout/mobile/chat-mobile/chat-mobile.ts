@@ -315,22 +315,11 @@ export class ChatMobile {
   }
 
   onTabSelected(tab: MobileTab): void {
-    const currentTab = this.routeData()['tab'];
-    const currentRoute = this.routeWithoutInventoryOverlay();
-
-    if (currentTab === 'locations') {
-      this.tabRouteStore.rememberLocationRoute(currentRoute);
-    } else if (currentTab === 'district') {
-      this.tabRouteStore.rememberDistrictRoute(currentRoute);
-    } else if (currentTab === 'profile') {
-      this.tabRouteStore.rememberProfileRoute(currentRoute);
-    }
-
     const target = tab === 'locations'
-      ? this.tabRouteStore.rememberedLocationRoute ?? '/chat'
+      ? '/chat'
       : tab === 'district'
-        ? this.tabRouteStore.rememberedDistrictRoute ?? '/chat/district'
-        : this.tabRouteStore.rememberedProfileRoute ?? '/chat/me';
+        ? '/chat/district'
+        : '/chat/me';
 
     this.router.navigateByUrl(target);
   }
@@ -406,12 +395,5 @@ export class ChatMobile {
       this.router.url.split(/[?#]/, 1)[0],
     );
     this.router.navigate(['/chat/settings']);
-  }
-
-  private routeWithoutInventoryOverlay(): string {
-    const route = this.router.parseUrl(this.router.url);
-    delete route.queryParams['inventory'];
-    delete route.queryParams['inventoryType'];
-    return this.router.serializeUrl(route);
   }
 }
