@@ -13,6 +13,9 @@
     >
       @if (tab.icon) {
         <span class="tab__icon" aria-hidden="true">{{ tab.icon }}</span>
+        @if (mode() === 'ghost') {
+          <span class="tab__label">{{ tab.label }}</span>
+        }
       } @else {
         {{ tab.label }}
       }
