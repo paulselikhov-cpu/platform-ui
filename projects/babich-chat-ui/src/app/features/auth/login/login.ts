@@ -4,10 +4,12 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
+import { ContextMenu } from '../../../shared/menu/context-menu/context-menu';
+import type { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, DefaultButtonComponent, DefaultInput],
+  imports: [FormsModule, RouterLink, DefaultButtonComponent, DefaultInput, ContextMenu],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
@@ -19,6 +21,14 @@ export class Login {
   password = signal('');
   error = signal('');
   loading = signal(false);
+  readonly settingsMenuItems: RoomMenuItem[] = [
+    { id: 'theme', icon: '🎨', label: 'Оформление', run: () => this.openSettings('theme') },
+    { id: 'language', icon: '🌐', label: 'Язык', run: () => this.openSettings('language') },
+  ];
+
+  private openSettings(page: 'theme' | 'language'): void {
+    void this.router.navigate(['/settings', page], { state: { returnUrl: this.router.url } });
+  }
 
   onSubmit(event: Event) {
     const formData = event.target instanceof HTMLFormElement ? new FormData(event.target) : null;
@@ -40,7 +50,7 @@ export class Login {
       username,
       password
     }).subscribe({
-      next: () => this.router.navigate(['/main-menu']),
+      next: () => this.router.navigate(['/district-select']),
       error: () => {
         this.error.set('Неверный логин или пароль');
         this.loading.set(false);

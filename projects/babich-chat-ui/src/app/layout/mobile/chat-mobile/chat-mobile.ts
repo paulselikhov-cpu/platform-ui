@@ -162,6 +162,10 @@ export class ChatMobile {
     { id: 'find-location', icon: '🔍', label: 'Найти локацию', run: () => this.state.onFindLocation() },
   ];
 
+  private readonly profileItems: RoomMenuItem[] = [
+    { id: 'change-district', icon: '🗺️', label: 'Сменить район', run: () => this.onChangeDistrict() },
+  ];
+
   /**
    * Иконка шапки: внутри локации — иконка самой локации (мэрия, банк и т.п.),
    * на списке локаций и вкладках — иконка вкладки. Так переход внутрь локации
@@ -213,13 +217,14 @@ export class ChatMobile {
 
   /**
    * Пункты «⋮» — действия того, что открыто. На списке локаций — создать/найти
-   * локацию; в комнате — действия комнаты; в локации — действия фичи.
-   * На остальных экранах пунктов нет, и кнопка не рисуется.
+   * локацию; на вкладке персонажа — смена района; в комнате — действия комнаты;
+   * в локации — действия фичи.
    */
   readonly overflowItems = computed<RoomMenuItem[]>(() => {
     if (this.state.inventoryOpen()) return [];
     const panel = this.state.panel();
     if (panel === 'empty') return this.locationListItems;
+    if (panel === 'profile') return this.profileItems;
     if (panel !== 'location') return [];
 
     const location = this.state.selectedLocation();
@@ -327,11 +332,6 @@ export class ChatMobile {
     this.router.navigateByUrl(target);
   }
 
-  /** Настройки приложения — только на вкладке «Персонаж». */
-  showSettings(): boolean {
-    return this.activeTab() === 'profile';
-  }
-
   onTabSelected(tab: MobileTab): void {
     const target = tab === 'locations'
       ? '/chat'
@@ -413,5 +413,9 @@ export class ChatMobile {
       this.router.url.split(/[?#]/, 1)[0],
     );
     this.router.navigate(['/chat/settings']);
+  }
+
+  private onChangeDistrict(): void {
+    this.router.navigate(['/district-select'], { queryParams: { changeDistrict: true } });
   }
 }

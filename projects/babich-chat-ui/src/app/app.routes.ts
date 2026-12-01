@@ -14,16 +14,11 @@ const guestGuard = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   if (!auth.isAuthenticated()) return true;
-  return router.createUrlTree(['/main-menu']);
+  return router.createUrlTree(['/district-select']);
 };
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'main-menu', pathMatch: 'full' },
-  {
-    path: 'main-menu',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/main-menu/main-menu').then(m => m.MainMenu)
-  },
+  { path: '', redirectTo: 'district-select', pathMatch: 'full' },
   {
     path: 'character-create',
     canActivate: [authGuard],
@@ -43,6 +38,16 @@ export const routes: Routes = [
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register/register').then(m => m.Register)
+  },
+  {
+    path: 'settings/theme',
+    data: { settingsPage: 'theme' },
+    loadComponent: () => import('./features/settings/public-settings-page/public-settings-page').then(m => m.PublicSettingsPage)
+  },
+  {
+    path: 'settings/language',
+    data: { settingsPage: 'language' },
+    loadComponent: () => import('./features/settings/public-settings-page/public-settings-page').then(m => m.PublicSettingsPage)
   },
   {
     path: 'chat',

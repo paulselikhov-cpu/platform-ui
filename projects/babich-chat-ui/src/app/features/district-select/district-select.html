@@ -1,6 +1,9 @@
 <div class="district-select">
   <div class="district-select-card">
-    <h1 class="district-select-title">Выберите район.</h1>
+    <div class="district-select-header">
+      <h1 class="district-select-title">Выберите район.</h1>
+      <app-context-menu [menuItems]="menuItems" />
+    </div>
     <p class="district-select-subtitle">Определите, в каком районе города вы хотите начать свою жизнь</p>
 
     @if (loading()) {
@@ -14,7 +17,7 @@
           <div
             class="district-card"
             [class.district-card--selected]="isSelected"
-            [class.district-card--selection-locked]="characterLookupComplete()"
+            [class.district-card--selection-locked]="characterLookupComplete() && !isChangingDistrict"
             (click)="selectDistrict(district)"
           >
             <!-- Заголовок и описание района -->
@@ -77,7 +80,5 @@
         }
       </div>
     }
-
-    <app-back-button size="m" [fullWidth]="false" (back)="goBack()" />
   </div>
 </div>

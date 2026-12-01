@@ -33,6 +33,9 @@ export class ContextMenu {
 
   /** Рисовать ли кнопку «⋮». Для контекстного меню выключается. */
   readonly showTrigger = input(true);
+  readonly triggerIcon = input<string | null>(null);
+  readonly triggerLabel = input('Действия');
+  readonly plainTrigger = input(false);
 
   readonly open = signal(false);
   readonly closed = output<void>();

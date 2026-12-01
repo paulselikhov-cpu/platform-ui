@@ -1,5 +1,12 @@
 <div class="auth-page">
     <div class="auth-card">
+        <app-context-menu
+            class="auth-card__settings"
+            [menuItems]="settingsMenuItems"
+            triggerIcon="⚙️"
+            triggerLabel="Настройки"
+            [plainTrigger]="true"
+        />
         <div class="auth-logo">
             <span class="auth-logo-icon">🏠</span>
             <h1 class="auth-title">BabichChat</h1>

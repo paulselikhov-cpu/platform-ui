@@ -33,6 +33,14 @@
     color: var(--btn-ghost-color);
   }
 
+  &--plain,
+  &--plain:hover,
+  &--plain.chat-actions__btn--open {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-text-secondary);
+  }
+
   &:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
@@ -47,6 +55,11 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+}
+
+.chat-actions__trigger-icon {
+  font-size: var(--font-size-lg);
+  line-height: 1;
 }
 
 // ---------- Затемнение фона ----------

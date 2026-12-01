@@ -15,11 +15,24 @@
     width: 100%;
   }
 
+  &-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    margin-bottom: var(--spacing-xs);
+
+    app-context-menu {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
   &-title {
+    grid-column: 2;
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--color-text-primary);
-    margin-bottom: var(--spacing-xs);
+    margin: 0;
     text-align: center;
   }
 
@@ -238,12 +251,27 @@
 
     &-card {
       max-width: none;
-      padding: var(--spacing-md);
-      border-radius: var(--radius-md);
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
     }
 
     &-title {
       font-size: var(--font-size-lg);
+    }
+  }
+
+  .district-card {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+
+    &--selected {
+      border-color: var(--color-accent);
+      background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-secondary));
+      box-shadow: 0 0 0 1px var(--color-accent);
     }
   }
 

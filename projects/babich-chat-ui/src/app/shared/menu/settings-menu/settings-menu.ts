@@ -15,6 +15,18 @@ export const SETTINGS_PAGE_TITLES: Record<SettingsSubpage, string> = {
   language: 'Язык',
 };
 
+export const THEME_OPTIONS: readonly { id: Theme; label: string; desc: string }[] = [
+  { id: 'retro-dark', label: '🌙 Тёмная (олдскул)', desc: 'Тёмно-синие оттенки, Windows XP/2000' },
+  { id: 'retro-light', label: '☀️ Светлая (олдскул)', desc: 'Нейтральные тёмно-бежевые тона' },
+  { id: 'modern-dark', label: '🌑 Тёмная (современная)', desc: 'Современный мессенджер, тёмная' },
+  { id: 'modern-light', label: '💡 Светлая (современная)', desc: 'Современный мессенджер, светлая' },
+];
+
+export const LANGUAGE_OPTIONS: readonly { id: 'ru' | 'en'; label: string }[] = [
+  { id: 'ru', label: '🇷🇺 Русский' },
+  { id: 'en', label: '🇬🇧 English' },
+];
+
 @Component({
   selector: 'app-settings-menu',
   imports: [BackButton, DefaultButtonComponent, DefaultCard, DefaultList],
@@ -30,17 +42,8 @@ export class SettingsMenu {
 
   readonly currentPage = model<SettingsMenuPage>('menu');
 
-  themes: { id: Theme; label: string; desc: string }[] = [
-    { id: 'retro-dark', label: '🌙 Тёмная (олдскул)', desc: 'Тёмно-синие оттенки, Windows XP/2000' },
-    { id: 'retro-light', label: '☀️ Светлая (олдскул)', desc: 'Нейтральные тёмно-бежевые тона' },
-    { id: 'modern-dark', label: '🌑 Тёмная (современная)', desc: 'Современный мессенджер, тёмная' },
-    { id: 'modern-light', label: '💡 Светлая (современная)', desc: 'Современный мессенджер, светлая' },
-  ];
-
-  languages = [
-    { id: 'ru', label: '🇷🇺 Русский' },
-    { id: 'en', label: '🇬🇧 English' },
-  ];
+  readonly themes = THEME_OPTIONS;
+  readonly languages = LANGUAGE_OPTIONS;
 
   selectTheme(theme: Theme): void {
     this.themeService.setTheme(theme);

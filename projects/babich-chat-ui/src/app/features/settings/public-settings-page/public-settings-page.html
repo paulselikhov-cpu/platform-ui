@@ -1,0 +1,25 @@
+<div class="settings-page">
+  <header class="settings-page__header">
+    <app-back-button [fullWidth]="false" (back)="goBack()" />
+    <h1 class="settings-page__title">{{ title }}</h1>
+  </header>
+
+  <app-default-list class="settings-page__options">
+    @if (page === 'theme') {
+      @for (theme of themes; track theme.id) {
+        <default-button
+          [label]="theme.label"
+          [description]="theme.desc"
+          [ariaLabel]="theme.label + ': ' + theme.desc"
+          [isActive]="themeService.theme() === theme.id"
+          [fullWidth]="true"
+          (buttonClick)="selectTheme(theme.id)"
+        />
+      }
+    } @else {
+      @for (language of languages; track language.id) {
+        <default-button [label]="language.label" [disabled]="true" [fullWidth]="true" />
+      }
+    }
+  </app-default-list>
+</div>

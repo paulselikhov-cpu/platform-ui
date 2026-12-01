@@ -1,6 +1,11 @@
 <div class="character-panel">
   <div class="character-panel__profile-card">
     <div class="character-panel__section character-panel__avatar-section">
+      @if (showDistrictMenu()) {
+        <div class="character-panel__profile-actions">
+          <app-context-menu [menuItems]="menuItems" />
+        </div>
+      }
       <div class="character-panel__avatar">
         <span class="character-panel__avatar-letter">{{ user()?.characterName?.[0] || '?' }}</span>
       </div>

@@ -9,6 +9,7 @@
 }
 
 .auth-card {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   max-width: 380px;
@@ -17,6 +18,30 @@
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
   box-shadow: var(--shadow-card);
+}
+
+app-context-menu.auth-card__settings {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  z-index: 70;
+}
+
+@media (max-width: 600px) {
+  .auth-card {
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  app-context-menu.auth-card__settings {
+    position: fixed;
+    top: calc(var(--mobile-safe-top) + var(--spacing-md));
+    right: var(--spacing-md);
+  }
 }
 
 .auth-logo {

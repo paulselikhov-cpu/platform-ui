@@ -2,9 +2,18 @@
      на десктопе и мобиле; размер адаптируется в styles. -->
 <div class="chat-actions" [class.chat-actions--headless]="!showTrigger()">
   @if (showTrigger()) {
-  <button class="chat-actions__btn" [class.chat-actions__btn--open]="open()" type="button" aria-label="Действия"
+  <button
+    class="chat-actions__btn"
+    [class.chat-actions__btn--open]="open()"
+    [class.chat-actions__btn--plain]="plainTrigger()"
+    type="button"
+    [attr.aria-label]="triggerLabel()"
     [attr.aria-expanded]="open()" (click)="toggle()">
-    <span class="chat-actions__icon" aria-hidden="true"></span>
+    @if (triggerIcon(); as icon) {
+      <span class="chat-actions__trigger-icon" aria-hidden="true">{{ icon }}</span>
+    } @else {
+      <span class="chat-actions__icon" aria-hidden="true"></span>
+    }
   </button>
   }
   @if (open()) {

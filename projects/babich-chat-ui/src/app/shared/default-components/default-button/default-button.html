@@ -12,4 +12,7 @@
   @if (label()) {
   <span class="card-button-label" [class.card-button-label--nowrap]="nowrap()">{{ label() }}</span>
   }
+  @if (description()) {
+  <span class="card-button-description">{{ description() }}</span>
+  }
 </button>

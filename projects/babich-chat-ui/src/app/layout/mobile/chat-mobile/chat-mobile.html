@@ -94,11 +94,18 @@
             [activeStep]="state.settingsPage() === 'menu' ? 1 : 2"
           />
         }
-        @if (showSettings() && state.panel() === 'profile') {
-        <default-button label="Аккаунт" [size]="headerControlSize()" (click)="onOpenSettings()"></default-button>
-        }
         @if (overflowItems().length > 0) {
         <app-context-menu [size]="headerSize()" [menuItems]="overflowItems()" />
+        }
+        @if (state.panel() === 'profile') {
+          <button
+            class="mobile__account-settings"
+            type="button"
+            aria-label="Настройки аккаунта"
+            (click)="onOpenSettings()"
+          >
+            <span aria-hidden="true">⚙️</span>
+          </button>
         }
         }
       </div>
@@ -180,6 +187,7 @@
           <app-character-panel
             [showNews]="false"
             [showInventoryButton]="false"
+            [showDistrictMenu]="false"
           />
           <default-button
             class="mobile__profile-action"
