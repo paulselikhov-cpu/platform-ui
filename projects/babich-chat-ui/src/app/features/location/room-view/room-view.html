@@ -21,11 +21,10 @@
         />
 
         <div class="room-tab-content">
-            @if (activeTab() === 'chat') {
-                <section class="room-main">
-                    <app-chat-area [room]="selectedRoom()" [location]="location()" [onlineIds]="onlineIds()" />
-                </section>
-            } @else if (activeTabComponent()) {
+            <section class="room-main" [class.room-tab-hidden]="activeTab() !== 'chat'">
+                <app-chat-area [room]="selectedRoom()" [location]="location()" [onlineIds]="onlineIds()" />
+            </section>
+            @if (activeTab() !== 'chat' && activeTabComponent()) {
                 <ng-container
                     *ngComponentOutlet="activeTabComponent(); inputs: { roomId: selectedRoom().id, locationId: location().id, characterId: characterId() }"
                 />

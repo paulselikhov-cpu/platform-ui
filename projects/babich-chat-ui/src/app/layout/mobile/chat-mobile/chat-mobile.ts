@@ -344,6 +344,10 @@ export class ChatMobile {
       this.onLocationFlowBack();
       return;
     }
+    if (this.state.panel() === 'work') {
+      this.state.onWorkBack();
+      return;
+    }
 
     const location = this.state.selectedLocation();
     if (

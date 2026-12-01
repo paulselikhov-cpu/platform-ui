@@ -8,6 +8,7 @@ export class ChatTabRouteStore {
   private districtRoute: string | null = null;
   private profileRoute: string | null = null;
   private settingsReturnRoute: string | null = null;
+  private workReturnRoute: string | null = null;
 
   rememberLocationListTab(tab: 'mine' | 'system'): void {
     this.locationListTab = tab;
@@ -55,5 +56,15 @@ export class ChatTabRouteStore {
 
   get rememberedProfileRoute(): string | null {
     return this.profileRoute;
+  }
+
+  rememberWorkReturnRoute(route: string): void {
+    this.workReturnRoute = route;
+  }
+
+  consumeWorkReturnRoute(): string | null {
+    const route = this.workReturnRoute;
+    this.workReturnRoute = null;
+    return route;
   }
 }

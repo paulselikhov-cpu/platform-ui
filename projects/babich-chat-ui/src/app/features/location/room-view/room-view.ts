@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, Injector, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, Injector, signal, untracked, viewChild } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs/operators';
@@ -37,6 +37,7 @@ export class RoomView {
   private readonly chatWebSocketService = inject(ChatWebSocketService);
   private readonly roomFeatureStore = inject(RoomFeatureStore);
   private readonly currentChatUserService = inject(CurrentChatUserService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly chatArea = viewChild(ChatArea);
   readonly messageSelection = inject(MessageSelectionService);
 
@@ -69,14 +70,19 @@ export class RoomView {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.roomFeatureStore.release());
+
     effect(() => {
       const room = this.selectedRoom();
       const location = this.location();
       if (room && location) {
-        this.roomFeatureStore.acquire({
-          room,
-          location,
-          injector: this.injector,
+        this.activeTab.set('chat');
+        untracked(() => {
+          this.roomFeatureStore.acquire({
+            room,
+            location,
+            injector: this.injector,
+          });
         });
       }
     });

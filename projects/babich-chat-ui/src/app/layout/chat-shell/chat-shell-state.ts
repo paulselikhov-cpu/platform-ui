@@ -244,6 +244,7 @@ export class ChatShellState implements OnDestroy {
   onWork(): void {
     const currentRoute = this.router.url.split(/[?#]/, 1)[0];
     if (currentRoute !== '/chat/work') {
+      /* TODO Метод похож на костыль */
       this.tabRouteStore.rememberWorkReturnRoute(currentRoute);
     }
     this.router.navigate(['/chat/work']);
