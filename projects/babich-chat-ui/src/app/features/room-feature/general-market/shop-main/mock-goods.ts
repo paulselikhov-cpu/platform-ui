@@ -13,7 +13,7 @@ export interface MockGood {
   foodType?: FoodType;
 }
 
-/** Моковый каталог товаров магазина (заглушка до реализации бэкенда). */
+/** Моковый каталог товаров магазина (заглушка до подключения backend API). */
 export const MOCK_GOODS: MockGood[] = [
   {
     itemId: 'apple',

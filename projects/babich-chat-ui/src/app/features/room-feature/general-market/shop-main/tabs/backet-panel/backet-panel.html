@@ -18,7 +18,7 @@
       <div class="backet-item-controls">
         <default-button label="-" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty - 1)" [disabled]="item.qty <= 1"></default-button>
         <span class="backet-item-qty">{{ item.qty }}</span>
-        <default-button label="+" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty + 1)" [disabled]="item.qty >= (goodById(item.itemId)?.stock ?? 999)"></default-button>
+        <default-button label="+" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty + 1, goodById(item.itemId)?.stock)" [disabled]="item.qty >= (goodById(item.itemId)?.stock ?? 999)"></default-button>
       </div>
       <default-button label="Удалить" size="xs" type="danger" (click)="cart.remove(item.itemId)"></default-button>
     </div>
@@ -34,15 +34,13 @@
     <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty()"></default-button>
   </div>
 
+  @if (paymentError()) {
+    <div class="backet-payment-error">{{ paymentError() }}</div>
+  }
+
   @if (isConfirmOpen()) {
     <app-confirm-modal
-      [config]="{
-        title: 'Оплата покупки',
-        message: 'Вы уверены, что хотите оплатить покупку на сумму <b>{{ total() | currency:\'₽\' }}</b>?',
-        confirmText: 'Оплатить',
-        cancelText: 'Отмена',
-        confirmDanger: false,
-      }"
+      [config]="paymentConfirmConfig()"
       (confirmed)="onConfirmPay()"
       (cancelled)="onCancelPay()"
     ></app-confirm-modal>

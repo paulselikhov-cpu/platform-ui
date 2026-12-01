@@ -49,6 +49,6 @@ export class ShopProductCardComponent {
 
   onQtyPlus(): void {
     if (!this.canIncrement()) return;
-    this.cart.setQty(this.good().itemId, this.cartQty() + 1);
+    this.cart.setQty(this.good().itemId, this.cartQty() + 1, this.good().stock);
   }
 }

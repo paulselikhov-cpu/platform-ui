@@ -29,6 +29,7 @@ export class ShopCartService {
 
   /** Привязать корзину к персонажу (загрузить из localStorage). */
   bind(characterId: number): void {
+    if (this.characterId() === characterId) return;
     this.characterId.set(characterId);
     this.items.set(this.loadFromStorage(characterId));
   }
@@ -66,15 +67,16 @@ export class ShopCartService {
     this.saveToStorage(id);
   }
 
-  setQty(itemId: string | number, qty: number): void {
+  setQty(itemId: string | number, qty: number, maxQty?: number): void {
     const id = this.characterId();
     if (id === null) return;
     if (qty <= 0) {
       this.remove(itemId);
       return;
     }
+    const nextQty = maxQty === undefined ? qty : Math.min(qty, maxQty);
     this.items.set(
-      this.items().map((i) => (i.itemId === itemId ? { ...i, qty } : i))
+      this.items().map((i) => (i.itemId === itemId ? { ...i, qty: nextQty } : i))
     );
     this.saveToStorage(id);
   }
