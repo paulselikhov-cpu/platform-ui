@@ -15,7 +15,7 @@ export type DefaultInputSize = DefaultSize | 'xxs';
 })
 export class DefaultInput implements DefaultBase<DefaultInputSize> {
   readonly value = input<string | number>('');
-  readonly type = input<'text' | 'number' | 'search' | 'email' | 'password'>('text');
+  readonly type = input<'text' | 'number' | 'search' | 'email' | 'password' | 'date'>('text');
   readonly size = input<DefaultInputSize>('m');
   readonly min = input<number | undefined>(undefined);
   readonly max = input<number | undefined>(undefined);

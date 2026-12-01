@@ -1,67 +1,81 @@
-<app-default-list>
+<div class="settings-menu">
   <div class="settings-menu__header">
     <app-back-button [fullWidth]="false" (back)="backToMenu()"></app-back-button>
-    @if (page() === 'roles') {
-      <h2 class="settings-menu__header-title">Персонажи района</h2>
+    @if (page() === 'roles' || page() === 'transactions') {
+      <h2 class="settings-menu__header-title">
+        {{ page() === 'roles' ? 'Персонажи района' : 'Транзакции' }}
+      </h2>
     }
     <default-steps [totalSteps]="3" [activeStep]="activeStep()" />
   </div>
 
-  @switch (page()) {
-    @case ("menu") {
-      <default-button label="Выборы губернатора" icon="🗳️" [routerLink]="['/chat/district/info/settings/election']"
-        [disabled]="form() === null"></default-button>
-      <default-button label="Обжаловать губернатора и запустить переизбрание" icon="⚖️"
-        [routerLink]="['/chat/district/info/settings/recall']"
-        [disabled]="form() === null"></default-button>
-      @if (isAdmin() && districtId() != null) {
-        <default-button label="Персонажи района" icon="👥"
-          [routerLink]="['/chat/district/info/settings/roles']"></default-button>
+  <div class="settings-menu__content">
+    @switch (page()) {
+      @case ("menu") {
+        <app-default-list class="settings-menu__navigation" layout="grid">
+          <default-button [fullWidth]="true" label="Выборы губернатора" icon="🗳️" [routerLink]="['/chat/district/info/settings/election']"
+            [disabled]="form() === null"></default-button>
+          <default-button [fullWidth]="true" label="Обжаловать губернатора и запустить переизбрание" icon="⚖️"
+            [routerLink]="['/chat/district/info/settings/recall']"
+            [disabled]="form() === null"></default-button>
+          @if (isAdmin() && districtId() != null) {
+            <default-button [fullWidth]="true" label="Персонажи района" icon="👥"
+              [routerLink]="['/chat/district/info/settings/roles']"></default-button>
+          }
+          <default-button [fullWidth]="true" label="Транзакции" icon="💰"
+            [routerLink]="['/chat/district/info/settings/transactions']"></default-button>
+        </app-default-list>
+      }
+
+      @case ("election") {
+        <app-default-table
+          heading="Выборы губернатора"
+          [columns]="electionColumns"
+          [items]="settingsItems()"
+          [disabled]="saving()"
+          (cellChange)="onCellChange($event)"
+        />
+        <div class="settings-menu__footer">
+          <default-button
+            type="success"
+            [fullWidth]="false"
+            [disabled]="saving()"
+            (click)="save()"
+            [label]="saving() ? 'Сохраняю...' : 'Сохранить'"
+          ></default-button>
+        </div>
+      }
+
+      @case ("recall") {
+        <app-default-table
+          heading="Обжаловать губернатора и запустить переизбрание"
+          [columns]="recallColumns"
+          [items]="settingsItems()"
+          [disabled]="saving()"
+          (cellChange)="onCellChange($event)"
+        />
+        <div class="settings-menu__footer">
+          <default-button
+            type="success"
+            [fullWidth]="false"
+            [disabled]="saving()"
+            (click)="save()"
+            [label]="saving() ? 'Сохраняю...' : 'Сохранить'"
+          ></default-button>
+        </div>
+      }
+
+      @case ("roles") {
+        @if (districtId() != null) {
+          <app-district-users-table [districtId]="districtId()!" />
+        }
+      }
+
+      @case ("transactions") {
+        @if (districtId() != null) {
+          <app-district-transactions-table [districtId]="districtId()!" />
+        }
       }
     }
-
-    @case ("election") {
-      <app-default-table
-        heading="Выборы губернатора"
-        [columns]="electionColumns"
-        [items]="settingsItems()"
-        [disabled]="saving()"
-        (cellChange)="onCellChange($event)"
-      />
-      <div class="settings-menu__footer">
-        <default-button
-          type="success"
-          [fullWidth]="false"
-          [disabled]="saving()"
-          (click)="save()"
-          [label]="saving() ? 'Сохраняю...' : 'Сохранить'"
-        ></default-button>
-      </div>
-    }
-
-    @case ("recall") {
-      <app-default-table
-        heading="Обжаловать губернатора и запустить переизбрание"
-        [columns]="recallColumns"
-        [items]="settingsItems()"
-        [disabled]="saving()"
-        (cellChange)="onCellChange($event)"
-      />
-      <div class="settings-menu__footer">
-        <default-button
-          type="success"
-          [fullWidth]="false"
-          [disabled]="saving()"
-          (click)="save()"
-          [label]="saving() ? 'Сохраняю...' : 'Сохранить'"
-        ></default-button>
-      </div>
-    }
-
-    @case ("roles") {
-      @if (districtId() != null) {
-        <app-district-users-table [districtId]="districtId()!" />
-      }
-    }
-  }
-</app-default-list>
+  </div>
+</div>

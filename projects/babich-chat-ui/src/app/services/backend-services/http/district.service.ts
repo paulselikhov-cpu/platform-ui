@@ -1,9 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { District } from '../../../models/district/district.interface';
 import { ILocation } from '../../../models/location/location.interface';
 import { DistrictSettings } from '../../../models/district/district-settings.interface';
+import {
+  DistrictTransactionFilters,
+  DistrictTransactionsPage,
+} from '../../../models/district/district-transaction.interface';
 
 /**
  * Сервис для работы с API районов и их системных локаций.
@@ -51,5 +55,31 @@ export class DistrictService {
   /** Обновить настройки района (админская панель). */
   updateSettings(districtId: number, body: DistrictSettings): Observable<DistrictSettings> {
     return this.http.put<DistrictSettings>(`${this.baseUrl()}/${districtId}/settings`, body);
+  }
+
+  /** Получить страницу аудита изменений баланса района. */
+  getTransactions(
+    districtId: number,
+    characterId: number,
+    filters: DistrictTransactionFilters,
+  ): Observable<DistrictTransactionsPage> {
+    let params = new HttpParams()
+      .set('characterId', characterId)
+      .set('page', filters.page)
+      .set('size', filters.size);
+    if (filters.from) params = params.set('from', filters.from);
+    if (filters.to) params = params.set('to', filters.to);
+    if (filters.characterQuery) params = params.set('characterQuery', filters.characterQuery);
+    if (filters.resourceType) params = params.set('resourceType', filters.resourceType);
+    if (filters.reason) params = params.set('reason', filters.reason);
+    if (filters.direction) params = params.set('direction', filters.direction);
+    if (filters.relatedEntityId != null) {
+      params = params.set('relatedEntityId', filters.relatedEntityId);
+    }
+
+    return this.http.get<DistrictTransactionsPage>(
+      `${this.baseUrl()}/${districtId}/transactions`,
+      { params },
+    );
   }
 }

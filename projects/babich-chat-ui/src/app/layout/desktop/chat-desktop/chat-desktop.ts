@@ -1,5 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { Sidebar } from '../../../features/sidebar/sidebar';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
 import { RoomView } from '../../../features/location/room-view/room-view';
@@ -46,14 +48,31 @@ export class ChatDesktop {
 
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Открытое окно NavRail; null — все окна закрыты. */
   readonly activeModal = signal<NavModalTab | null>(null);
 
   constructor() {
-    if (this.router.url.startsWith('/chat/district/info')) {
+    const initialPath = this.router.url.split(/[?#]/, 1)[0];
+    if (
+      initialPath.startsWith('/chat/district/info')
+      && !initialPath.startsWith('/chat/district/info/settings')
+    ) {
       this.activeModal.set('info');
     }
+
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => {
+        const path = event.urlAfterRedirects.split(/[?#]/, 1)[0];
+        if (path.startsWith('/chat/district/info/settings')) {
+          this.activeModal.set(null);
+        }
+      });
   }
 
   closeModal() {
@@ -74,6 +93,7 @@ export class ChatDesktop {
     const command = pickCommand(item, ['open-modal', 'navigate']);
 
     if (command.type === 'navigate') {
+      this.activeModal.set(null);
       // Пункт недоступен (например работа без лицензии) — вместо перехода
       // объясняем, чего не хватает, и ведём на экран, где это решается.
       if (item.id === 'nav.profile.work' && item.disabled?.()) {

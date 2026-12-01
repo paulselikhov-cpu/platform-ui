@@ -16,8 +16,9 @@ import {
 import { DefaultList } from '../../default-components/default-list/default-list';
 import { DefaultSteps } from '../../default-components/default-steps/default-steps';
 import { MessageService } from '../../../services/message.service';
+import { DistrictTransactionsTable } from '../../components/district-transactions-table/district-transactions-table';
 
-type Page = 'menu' | 'election' | 'recall' | 'roles';
+type Page = 'menu' | 'election' | 'recall' | 'roles' | 'transactions';
 
 const ELECTION_COLUMNS: DTColumn[] = [
   {
@@ -90,6 +91,7 @@ const RECALL_COLUMNS: DTColumn[] = [
     RouterLink,
     DefaultList,
     DefaultSteps,
+    DistrictTransactionsTable,
   ],
 })
 export class DistrictSettingsMenu {

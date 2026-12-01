@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.district-transactions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: 0;
+  min-height: 0;
+  font-family: var(--font-ui);
+  box-sizing: border-box;
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs);
+  }
+
+  &__filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--spacing-md);
+  }
+
+  &__filter {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__apply {
+    justify-self: start;
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--color-danger);
+  }
+
+  &__summary {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__page-size {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+
+    default-select {
+      width: 80px;
+    }
+  }
+
+  &__page-controls {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    gap: var(--spacing-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+
+    default-button {
+      width: 80px;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .district-transactions {
+    max-width: none;
+
+    &__content {
+      padding: var(--spacing-xs);
+    }
+
+    &__filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__filter--character,
+    &__filter--reason {
+      grid-column: span 2;
+    }
+
+    &__apply {
+      grid-column: span 2;
+      justify-self: stretch;
+    }
+
+    &__pagination {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spacing-sm);
+    }
+
+    &__page-size {
+      justify-content: flex-end;
+    }
+
+    &__page-controls {
+      justify-content: space-between;
+    }
+  }
+}

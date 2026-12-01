@@ -1,0 +1,135 @@
+<section class="district-transactions">
+  <div class="district-transactions__content">
+    <div class="district-transactions__filters">
+      <label class="district-transactions__filter">
+        <span>С даты</span>
+        <app-default-input
+          type="date"
+          [value]="dateFrom()"
+          (valueChange)="dateFrom.set('' + $event)"
+        />
+      </label>
+
+      <label class="district-transactions__filter">
+        <span>По дату</span>
+        <app-default-input
+          type="date"
+          [value]="dateTo()"
+          (valueChange)="dateTo.set('' + $event)"
+        />
+      </label>
+
+      <label class="district-transactions__filter district-transactions__filter--character">
+        <span>Персонаж или аккаунт</span>
+        <app-default-input
+          type="search"
+          placeholder="Поиск"
+          [value]="characterQuery()"
+          (valueChange)="characterQuery.set('' + $event)"
+        />
+      </label>
+
+      <label class="district-transactions__filter">
+        <span>Ресурс</span>
+        <default-select
+          ariaLabel="Фильтр по ресурсу"
+          [options]="resourceOptions"
+          [value]="resourceType()"
+          (valueChange)="setResourceType($event)"
+        />
+      </label>
+
+      <label class="district-transactions__filter district-transactions__filter--reason">
+        <span>Причина</span>
+        <default-select
+          ariaLabel="Фильтр по причине"
+          [options]="reasonOptions"
+          [value]="reason()"
+          (valueChange)="setReason($event)"
+        />
+      </label>
+
+      <label class="district-transactions__filter">
+        <span>Направление</span>
+        <default-select
+          ariaLabel="Фильтр по направлению"
+          [options]="directionOptions"
+          [value]="direction()"
+          (valueChange)="setDirection($event)"
+        />
+      </label>
+
+      <label class="district-transactions__filter district-transactions__filter--entity">
+        <span>ID связанной сущности</span>
+        <app-default-input
+          type="text"
+          placeholder="Любой"
+          [value]="relatedEntityId()"
+          (valueChange)="relatedEntityId.set('' + $event)"
+        />
+      </label>
+
+      <default-button
+        class="district-transactions__apply"
+        type="primary"
+        label="Применить"
+        [disabled]="loading()"
+        (click)="applyFilters()"
+      />
+    </div>
+
+    @if (error()) {
+      <p class="district-transactions__error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="district-transactions__summary">
+      Показано операций: {{ items().length }} из {{ totalElements() }}
+    </div>
+
+    <app-default-table
+      collapsible
+      isSimpleMode
+      trackKey="id"
+      [titleKeys]="['characterName', 'createdAt']"
+      [columns]="columns"
+      [items]="items()"
+      [loading]="loading()"
+      emptyText="Транзакции не найдены"
+    />
+
+    <div class="district-transactions__pagination">
+      <label class="district-transactions__page-size">
+        <span>На странице</span>
+        <default-select
+          size="xs"
+          ariaLabel="Количество операций на странице"
+          [options]="pageSizeOptions"
+          [value]="pageSize()"
+          (valueChange)="setPageSize($event)"
+        />
+      </label>
+
+      <div class="district-transactions__page-controls">
+        <default-button
+          type="secondary"
+          size="xs"
+          label="Назад"
+          [fullWidth]="false"
+          [disabled]="loading() || page() === 0"
+          (click)="previousPage()"
+        />
+        <span>
+          Страница {{ totalPages() === 0 ? 0 : page() + 1 }} из {{ totalPages() }}
+        </span>
+        <default-button
+          type="secondary"
+          size="xs"
+          label="Вперёд"
+          [fullWidth]="false"
+          [disabled]="loading() || page() + 1 >= totalPages()"
+          (click)="nextPage()"
+        />
+      </div>
+    </div>
+  </div>
+</section>

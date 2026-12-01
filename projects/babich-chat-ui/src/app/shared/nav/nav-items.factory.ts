@@ -86,10 +86,7 @@ export function buildNavItems(): NavItem[] {
       icon: '🛠️',
       label: 'Настройки района',
       group: 'district',
-      commands: [
-        { type: 'open-modal', tab: 'district-settings' },
-        { type: 'navigate', commands: ['/chat/district'] },
-      ],
+      commands: [{ type: 'navigate', commands: ['/chat/district/info/settings'] }],
       visible: isStaff,
     },
 

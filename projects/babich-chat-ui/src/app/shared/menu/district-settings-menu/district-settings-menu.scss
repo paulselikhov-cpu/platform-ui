@@ -1,38 +1,86 @@
-.settings-menu__header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.settings-menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-bg-primary);
+
+  &__header {
+    display: flex;
     align-items: center;
     gap: var(--spacing-sm);
-}
+    padding: 0 var(--spacing-md);
+    height: var(--header-height);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
 
-.settings-menu__header app-back-button {
-    justify-self: start;
-}
+    app-back-button {
+      flex-shrink: 0;
+    }
 
-.settings-menu__header-title {
-    grid-column: 2;
+    default-steps {
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+  }
+
+  &__header-title {
+    flex: 1;
     margin: 0;
     color: var(--color-text-primary);
     font-size: var(--font-size-md);
     font-weight: 600;
     text-align: center;
-}
+  }
 
-.settings-menu__header default-steps {
-    grid-column: 3;
-    justify-self: end;
-}
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--spacing-md);
+  }
 
-.settings-menu__footer {
+  &__navigation {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: 0;
+  }
+
+  &__footer {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-sm);
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 900px) {
-    .settings-menu__header {
-        display: none;
+  .settings-menu {
+    &__header {
+      display: none;
     }
+
+    &__content {
+      padding: var(--spacing-sm);
+    }
+
+    &__navigation {
+      max-width: none;
+    }
+  }
 }

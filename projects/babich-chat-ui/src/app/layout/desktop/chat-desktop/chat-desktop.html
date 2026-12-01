@@ -60,6 +60,11 @@
           @case ("work") {
             <app-work-page />
           }
+          @case ("district") {
+            @if (state.districtSettingsOpen()) {
+              <app-district-settings-menu />
+            }
+          }
           @case ("location") {
             @if (state.locationLoading()) {
               @if (state.showLocationLoading()) {
@@ -126,11 +131,6 @@
   @case ("notification") {
     <app-window-modal title="Уведомления" (closeModal)="closeModal()">
       <app-my-notifications-menu (close)="closeModal()" />
-    </app-window-modal>
-  }
-  @case ("district-settings") {
-    <app-window-modal title="Настройки района" (closeModal)="closeModal()">
-      <app-district-settings-menu />
     </app-window-modal>
   }
 }

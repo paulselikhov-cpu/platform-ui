@@ -64,6 +64,10 @@ export class ChatShellState implements OnDestroy {
   /** Фича текущей локации (создаётся здесь — состояние живёт, пока открыта локация). */
   readonly locationFeature = signal<LocationFeature | null>(null);
   readonly panel = signal<ChatPanel>(this.initialPage);
+  readonly districtSettingsOpen = signal(
+    this.initialPage === 'district'
+      && this.route.snapshot.data?.['districtInfoPage'] === 'settings',
+  );
   readonly locationLoading = signal(this.initialPage === 'location');
   private readonly locationLoadAttempt = signal(0);
   private readonly visibleLocationLoadAttempt = signal<number | null>(null);
@@ -357,6 +361,12 @@ export class ChatShellState implements OnDestroy {
       case 'settings':
         this.cancelLocationLoad();
         this.panel.set(page);
+        this.districtSettingsOpen.set(
+          page === 'district' && this.route.snapshot.data?.['districtInfoPage'] === 'settings',
+        );
+        if (page === 'district' && this.districtSettingsOpen()) {
+          this.sidebarMode.set('locations');
+        }
         this.settingsPage.set(
           page === 'settings'
             ? (this.route.snapshot.data?.['settingsPage'] as SettingsMenuPage) ?? 'menu'
@@ -365,6 +375,7 @@ export class ChatShellState implements OnDestroy {
         break;
       default: // 'empty'
         this.panel.set('empty');
+        this.districtSettingsOpen.set(false);
         this.cancelLocationLoad();
         this.sidebarMode.set('locations');
         this.selectedLocation.set(null);
