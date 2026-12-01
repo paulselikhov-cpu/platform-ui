@@ -1,17 +1,17 @@
 import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, EMPTY } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { IosSafariViewportDirective } from '../directives/ios-safari-viewport.directive';
 
-import { ChatShellState, MobileTab } from '../../chat-shell/chat-shell-state';
+import { ChatShellState } from '../../chat-shell/chat-shell-state';
 import { ChatTabRouteStore } from '../../chat-shell/chat-tab-route.store';
 import { resolveLocationIcon } from '../../../features/location/location-icons';
 import { resolveRoomActions } from '../../../features/location/room-view/room-actions.factory';
 import { ContextMenu } from '../../../shared/menu/context-menu/context-menu';
 import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
-import { MobileTabBar } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
+import { MobileTabBar, type MobileTab } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
 import { SwipeBackDirective } from '../directives/swipe-back.directive';
 import { Sidebar } from '../../../features/sidebar/sidebar';
 import { RoomList } from '../../../features/location/room-list/room-list';
@@ -44,10 +44,8 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
  * Мобильная раскладка чата (окно ≤ 900px): полноэкранные экраны, верхняя
  * шапка и нижний таб-бар «Локации / Район / Персонаж».
  *
- * Навигация полностью построена на маршрутах: активная вкладка приходит из
- * `ChatShellState.tab`, поэтому любой экран открывается прямой ссылкой и
- * переживает F5 — то же свойство, которое потом понадобится для deep-link
- * в нативном приложении.
+ * Навигация полностью построена на маршрутах: активная вкладка берётся из
+ * данных маршрута, поэтому любой экран открывается прямой ссылкой и переживает F5.
  *
  * Таб-бар скрыт в комнате: там занимает место шапка с кнопкой «назад» —
  * полноэкранный чат должен выглядеть как мессенджер, а не как экран внутри
@@ -73,6 +71,7 @@ export class ChatMobile {
   readonly locationSize = input<DefaultSize>('l');
 
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly tabRouteStore = inject(ChatTabRouteStore);
   private readonly messageService = inject(MessageService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
@@ -103,6 +102,9 @@ export class ChatMobile {
     ),
     { initialValue: null },
   );
+  private readonly routeData = toSignal(this.route.data, {
+    initialValue: this.route.snapshot.data,
+  });
 
   readonly districtName = signal<string | null>(
     this.districtService.getCachedDistrictName(this.currentChatUserService.selectedDistrictId()),
@@ -161,19 +163,11 @@ export class ChatMobile {
 
   /** Активная вкладка таб-бара; экраны локации относятся к вкладке «Локации». */
   readonly activeTab = computed<MobileTab | null>(() => {
-    switch (this.state.panel()) {
-      case 'empty':
-      case 'create':
-      case 'find':
-      case 'work':
-      case 'district':
-      case 'profile':
-        return this.state.tab();
-      case 'location':
-        return 'locations';
-      case 'settings':
-        return null;
-    }
+    if (this.state.panel() === 'settings') return null;
+    const tab = this.routeData()['tab'];
+    return tab === 'locations' || tab === 'district' || tab === 'profile'
+      ? tab
+      : 'locations';
   });
 
   /**
@@ -305,11 +299,28 @@ export class ChatMobile {
 
   /** Настройки приложения — только на вкладке «Персонаж». */
   showSettings(): boolean {
-    return this.state.tab() === 'profile';
+    return this.activeTab() === 'profile';
   }
 
   onTabSelected(tab: MobileTab): void {
-    this.state.onTabSelected(tab);
+    const currentTab = this.routeData()['tab'];
+    const currentRoute = this.router.url;
+
+    if (currentTab === 'locations') {
+      this.tabRouteStore.rememberLocationRoute(currentRoute);
+    } else if (currentTab === 'district') {
+      this.tabRouteStore.rememberDistrictRoute(currentRoute);
+    } else if (currentTab === 'profile') {
+      this.tabRouteStore.rememberProfileRoute(currentRoute);
+    }
+
+    const target = tab === 'locations'
+      ? this.tabRouteStore.rememberedLocationRoute ?? '/chat'
+      : tab === 'district'
+        ? this.tabRouteStore.rememberedDistrictRoute ?? '/chat/district'
+        : this.tabRouteStore.rememberedProfileRoute ?? '/chat/me';
+
+    this.router.navigateByUrl(target);
   }
 
   onLocationFlowBack(): void {
@@ -343,7 +354,7 @@ export class ChatMobile {
       return;
     }
     if (this.state.panel() === 'location') {
-      this.state.onBackToTab();
+      this.router.navigateByUrl('/chat');
       return;
     }
     this.state.onCancelled();
@@ -371,6 +382,9 @@ export class ChatMobile {
   }
 
   onOpenSettings(): void {
-    this.state.onOpenSettings();
+    this.tabRouteStore.rememberSettingsReturnRoute(
+      this.router.url.split(/[?#]/, 1)[0],
+    );
+    this.router.navigate(['/chat/settings']);
   }
 }

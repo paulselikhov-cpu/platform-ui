@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class ChatTabRouteStore {
+  // Последний URL нижней вкладки — для восстановления экрана после переключения.
   private locationRoute: string | null = null;
   private locationListTab: 'mine' | 'system' = 'mine';
   private districtRoute: string | null = null;

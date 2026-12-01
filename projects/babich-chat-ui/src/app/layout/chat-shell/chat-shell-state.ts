@@ -17,9 +17,6 @@ import type { SettingsMenuPage } from '../../shared/menu/settings-menu/settings-
 /** Что открыто в основной панели: пусто / локация / создание / поиск / работы. */
 export type ChatPanel = 'empty' | 'location' | 'create' | 'find' | 'work' | 'district' | 'profile' | 'settings';
 
-/** Вкладка мобильной навигации; соответствует группе пунктов `NavGroup`. */
-export type MobileTab = 'locations' | 'district' | 'profile';
-
 /** Что показывает левая панель: список локаций или список комнат выбранной локации. */
 export type SidebarMode = 'locations' | 'rooms';
 
@@ -79,12 +76,6 @@ export class ChatShellState implements OnDestroy {
   readonly rooms = signal<IRoom[]>([]);
   readonly roomsRefreshing = signal(false);
 
-  /**
-   * Активная вкладка мобильной навигации — из `data.tab` маршрута.
-   * Хранится в URL, а не в компоненте: вкладка переживает F5 и работает
-   * как deep-link, поэтому мобильный экран открывается по прямой ссылке.
-   */
-  readonly tab = signal<MobileTab>('locations');
   readonly settingsPage = signal<SettingsMenuPage>(
     this.initialPage === 'settings'
       ? (this.route.snapshot.data?.['settingsPage'] as SettingsMenuPage) ?? 'menu'
@@ -254,44 +245,6 @@ export class ChatShellState implements OnDestroy {
     this.router.navigate(['/chat/work']);
   }
 
-  /** Переключение вкладки мобильной навигации — тоже переход по маршруту. */
-  onTabSelected(tab: MobileTab): void {
-    const isLocationFlow = this.panel() === 'create' || this.panel() === 'find';
-
-    if (isLocationFlow && tab !== 'locations') {
-      this.tabRouteStore.rememberLocationRoute(this.router.url.split(/[?#]/, 1)[0]);
-    }
-
-    if (tab === 'locations') {
-      const savedLocationFlow = this.tabRouteStore.rememberedLocationRoute;
-      let target = '/chat';
-      if (!isLocationFlow) {
-        if (savedLocationFlow === '/chat/location/create') {
-          target = '/chat/location/create';
-        } else if (savedLocationFlow === '/chat/location/find') {
-          target = '/chat/location/find';
-        }
-      }
-      if (isLocationFlow) {
-        this.tabRouteStore.clearLocationRoute();
-      } else {
-        this.featureStore.clearRememberedLocationRoute();
-      }
-      this.router.navigateByUrl(target);
-      return;
-    }
-
-    this.router.navigateByUrl(tab === 'district' ? '/chat/district' : '/chat/me');
-  }
-
-  /** Полноэкранный экран настроек (мобильный вариант окна NavRail). */
-  onOpenSettings(): void {
-    this.tabRouteStore.rememberSettingsReturnRoute(
-      this.router.url.split(/[?#]/, 1)[0],
-    );
-    this.router.navigate(['/chat/settings']);
-  }
-
   onSettingsPageSelected(page: SettingsMenuPage): Promise<boolean> {
     if (this.panel() !== 'settings') {
       this.tabRouteStore.rememberSettingsReturnRoute(
@@ -311,24 +264,11 @@ export class ChatShellState implements OnDestroy {
     this.router.navigateByUrl(target);
   }
 
-  /**
-   * Назад на уровень вкладки: с экрана локации/комнаты — к списку локаций,
-   * с полноэкранного экрана — к его вкладке. Аппаратная кнопка «назад»
-   * и свайп вызывают тот же сценарий, что и стрелка в шапке.
-   */
-  onBackToTab(): void {
-    if (this.panel() === 'location') {
-      this.featureStore.clearRememberedLocationRoute();
-    }
-    this.router.navigate([this.tab() === 'locations' ? '/chat' : `/chat/${this.tab()}`]);
-  }
-
   // ─── URL → состояние ─────────────────────────────────────────────────────
 
   /** Перевод текущего URL в состояние панели (URL — источник истины). */
   private applyRoute(params: Params, character: IChatUser | null): void {
     const page = (this.route.snapshot.data?.['page'] as ChatPanel) ?? 'empty';
-    this.tab.set((this.route.snapshot.data?.['tab'] as MobileTab) ?? 'locations');
     // Локация адресуется code, а не числовым id: code уникален в пределах района,
     // район резолвится на беке из персонажа.
     const locationCode = params['code'] != null ? String(params['code']) : null;
@@ -364,8 +304,7 @@ export class ChatShellState implements OnDestroy {
         this.tabRouteStore.clearLocationRoute();
         this.openLocation(locationCode, roomId, featureId, character);
         break;
-      // Экраны мобильных вкладок живут вне локации, поэтому состояние
-      // выбранной локации не трогают.
+      // Разделы вне локации не сбрасывают состояние выбранной локации.
       case 'district':
       case 'profile':
       case 'settings':

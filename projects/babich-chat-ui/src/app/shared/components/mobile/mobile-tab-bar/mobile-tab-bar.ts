@@ -1,9 +1,10 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { UnreadBadge } from '../../unread-badge/unread-badge';
 import { NotificationUnreadService } from '../../../../services/notification-unread.service';
-import { MobileTab } from '../../../../layout/chat-shell/chat-shell-state';
 import { DefaultTabsSet } from '../../../default-components/default-tabs-set/default-tabs-set';
 import type { DefaultTabOption, DefaultTabsSetSize } from '../../../default-components/default-tabs-set/default-tabs-set';
+
+export type MobileTab = 'locations' | 'district' | 'profile';
 
 /**
  * Нижняя навигация мобильной раскладки: «Локации», «Район», «Персонаж».
