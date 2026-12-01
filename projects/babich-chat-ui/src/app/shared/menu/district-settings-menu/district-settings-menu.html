@@ -12,7 +12,7 @@
   <div class="settings-menu__content">
     @switch (page()) {
       @case ("menu") {
-        <app-default-list class="settings-menu__navigation" layout="grid">
+        <app-default-list class="settings-menu__navigation">
           <default-button [size]="buttonSize()" [fullWidth]="true" label="Выборы губернатора" icon="🗳️" [routerLink]="['/chat/district/info/settings/election']"
             [disabled]="form() === null"></default-button>
           <default-button [size]="buttonSize()" [fullWidth]="true" label="Обжаловать губернатора и запустить переизбрание" icon="⚖️"
