@@ -3,11 +3,13 @@
   <div class="mobile__content" [class.mobile__content--chat]="isChatScreen()">
     <header
       class="mobile__header"
-      [class.mobile__header--locations]="state.panel() === 'empty'"
+      [class.mobile__header--locations]="state.panel() === 'empty' && !state.inventoryOpen()"
       [attr.data-size]="headerSize()"
     >
       <div class="mobile__header-side mobile__header-side--start">
-        @if (isChatScreen() && messageSelection.selectionMode()) {
+        @if (state.inventoryOpen()) {
+          <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onBack()" />
+        } @else if (isChatScreen() && messageSelection.selectionMode()) {
           <button class="mobile__selection-close" type="button" aria-label="Отменить выделение"
             (click)="cancelMessageSelection()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -37,7 +39,9 @@
     
       <div class="mobile__header-center"
         [class.mobile__header-center--selection]="isChatScreen() && messageSelection.selectionMode()">
-        @if (isChatScreen() && messageSelection.selectionMode()) {
+        @if (state.inventoryOpen()) {
+          <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
+        } @else if (isChatScreen() && messageSelection.selectionMode()) {
           <h1 class="mobile__header-title">{{ messageSelection.selectedCount() }}</h1>
         } @else if (state.panel() === 'settings') {
           @if (settingsHeaderTitle(); as title) {
@@ -64,7 +68,7 @@
             (copy)="copySelectedMessages()"
             (deleteAction)="deleteSelectedMessages()"
           />
-        } @else {
+        } @else if (!state.inventoryOpen()) {
         @if (showUsersPanelButton()) {
           @if (state.selectedLocation(); as location) {
             <app-location-users-menu
@@ -97,6 +101,12 @@
       </div>
     </header>
 
+    @if (state.inventoryOpen()) {
+      <app-inventory-page
+        [selectedType]="state.inventoryType()"
+        (typeSelected)="state.setInventoryType($event)"
+      />
+    } @else {
     @switch (state.panel()) {
       @case ("empty") {
         <app-sidebar
@@ -163,14 +173,23 @@
       @case ("profile") {
         <div class="mobile__profile">
           <!-- Карточка персонажа без новостей: лента новостей — вкладка «Район». -->
-          <app-character-panel [showNews]="false" />
+          <app-character-panel
+            [showNews]="false"
+            [showInventoryButton]="false"
+          />
           <default-button
-            class="mobile__work"
+            class="mobile__profile-action"
+            label="🎒 Инвентарь"
+            type="secondary"
+            size="s"
+            (buttonClick)="state.openInventory()"
+          />
+          <default-button
+            class="mobile__profile-action"
             label="🧹 Работать"
             type="secondary"
             size="s"
-            [fullWidth]="false"
-            (click)="onWorkClicked(false)"
+            (buttonClick)="onWorkClicked(false)"
           />
         </div>
       }
@@ -201,6 +220,7 @@
       @default {
         <app-location-empty />
       }
+    }
     }
   </div>
 

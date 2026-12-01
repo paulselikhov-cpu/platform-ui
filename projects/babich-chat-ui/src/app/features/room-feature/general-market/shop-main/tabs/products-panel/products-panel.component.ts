@@ -1,14 +1,24 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { ShopCartService } from '../../services/shop-cart.service';
-import { FoodType, MockGood, FOOD_TYPE_LABELS } from '../../mock-goods';
+import { FoodType, ShopGood, FOOD_TYPE_LABELS } from '../../shop.models';
 import { ShopProductCardComponent } from './product-card/product-card.component';
 import { ShopProductsService } from '../../services/shop-products.service';
 import { DefaultTabsSet, DefaultTabOption } from '../../../../../../shared/default-components/default-tabs-set/default-tabs-set';
 import { DefaultSelect, DefaultSelectOption } from '../../../../../../shared/default-components/default-select/default-select';
+import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
+import { PullToRefreshDirective } from '../../../../../../shared/directives/pull-to-refresh.directive';
+import { PullToRefreshIndicator } from '../../../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
 
 @Component({
   selector: 'app-shop-products-panel',
-  imports: [ShopProductCardComponent, DefaultTabsSet, DefaultSelect],
+  imports: [
+    ShopProductCardComponent,
+    DefaultTabsSet,
+    DefaultSelect,
+    DefaultButtonComponent,
+    PullToRefreshDirective,
+    PullToRefreshIndicator,
+  ],
   templateUrl: './products-panel.html',
   styleUrl: './products-panel.scss',
   standalone: true,
@@ -25,6 +35,7 @@ export class ShopProductsPanelComponent {
   readonly foodTypes = this.products.foodTypes;
   readonly foodTypeLabels = FOOD_TYPE_LABELS;
   readonly selectedFoodType = this.products.selectedFoodTypeSignal;
+  readonly pullDistance = signal(0);
   readonly foodTypeOptions = computed<DefaultSelectOption[]>(() => [
     ...this.foodTypes.map((type) => ({ value: type, label: this.foodTypeLabels[type] })),
     { value: 'all', label: 'Все' },
@@ -38,6 +49,7 @@ export class ShopProductsPanelComponent {
       const id = this.characterId();
       if (id !== null) {
         this.cart.bind(id);
+        this.products.load(this.locationId(), id);
       }
     });
   }
@@ -50,7 +62,7 @@ export class ShopProductsPanelComponent {
     }
   }
 
-  onAddToCart(good: MockGood): void {
+  onAddToCart(good: ShopGood): void {
     this.cart.add({
       itemId: good.itemId,
       name: good.name,
@@ -61,7 +73,19 @@ export class ShopProductsPanelComponent {
     });
   }
 
-  onRemoveFromCart(good: MockGood): void {
+  onRemoveFromCart(good: ShopGood): void {
     this.cart.remove(good.itemId);
+  }
+
+  reload(): void {
+    this.products.retry(this.locationId(), this.characterId());
+  }
+
+  onPullDistanceChange(distance: number): void {
+    this.pullDistance.set(distance);
+  }
+
+  onRefreshRequested(): void {
+    if (!this.products.isLoading()) this.reload();
   }
 }

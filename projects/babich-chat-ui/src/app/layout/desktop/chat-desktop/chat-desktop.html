@@ -95,13 +95,21 @@
       </main>
 
       <!-- Character panel (right) -->
-      <app-character-panel />
+      <app-character-panel (inventoryRequested)="state.openInventory()" />
     </div>
   </div>
 </div>
 
 <!-- Модальные окна через switch -->
-@switch (state.panel() === "settings" ? "user-settings" : activeModal()) {
+@switch (state.inventoryOpen() ? "inventory" : state.panel() === "settings" ? "user-settings" : activeModal()) {
+  @case ("inventory") {
+    <app-window-modal title="Инвентарь" (closeModal)="state.closeInventory()">
+      <app-inventory-page
+        [selectedType]="state.inventoryType()"
+        (typeSelected)="state.setInventoryType($event)"
+      />
+    </app-window-modal>
+  }
   @case ("user-settings") {
     <app-window-modal title="Настройки" (closeModal)="closeModal()">
       <app-settings-menu

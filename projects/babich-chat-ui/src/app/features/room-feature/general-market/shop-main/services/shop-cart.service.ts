@@ -1,4 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
+import { ShopGood } from '../shop.models';
 
 export interface CartItem {
   itemId: string | number;
@@ -6,7 +7,7 @@ export interface CartItem {
   price: number;
   qty: number;
   image?: string;
-  energy?: number;
+  energy?: number | null;
 }
 
 /**
@@ -88,6 +89,34 @@ export class ShopCartService {
     this.saveToStorage(id);
   }
 
+  clearForCharacter(characterId: number): void {
+    this.saveToStorage(characterId, []);
+    if (this.characterId() === characterId) {
+      this.items.set([]);
+    }
+  }
+
+  syncGoods(goods: readonly ShopGood[]): void {
+    const characterId = this.characterId();
+    if (characterId === null) return;
+
+    const goodsByCode = new Map(goods.map((good) => [good.itemId, good] as const));
+    const updatedItems = this.items().map((item) => {
+      const good = goodsByCode.get(String(item.itemId));
+      return good
+        ? {
+            ...item,
+            name: good.name,
+            price: good.price,
+            image: good.image,
+            energy: good.energy,
+          }
+        : item;
+    });
+    this.items.set(updatedItems);
+    this.saveToStorage(characterId);
+  }
+
   private key(characterId: number): string {
     return `babich_market_cart_${characterId}`;
   }
@@ -102,9 +131,9 @@ export class ShopCartService {
     }
   }
 
-  private saveToStorage(characterId: number): void {
+  private saveToStorage(characterId: number, items: CartItem[] = this.items()): void {
     try {
-      localStorage.setItem(this.key(characterId), JSON.stringify(this.items()));
+      localStorage.setItem(this.key(characterId), JSON.stringify(items));
     } catch {
       // ignore quota errors
     }

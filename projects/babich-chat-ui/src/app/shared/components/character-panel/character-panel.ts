@@ -1,12 +1,13 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { DistrictNewsFeed } from '../district-news-feed/district-news-feed';
 import { DefaultList } from '../../default-components/default-list/default-list';
 import { DefaultStatCard } from '../../default-components/default-stat-card/default-stat-card';
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 
 @Component({
   selector: 'app-character-panel',
-  imports: [DistrictNewsFeed, DefaultList, DefaultStatCard],
+  imports: [DistrictNewsFeed, DefaultList, DefaultStatCard, DefaultButtonComponent],
   templateUrl: './character-panel.html',
   styleUrl: './character-panel.scss',
   standalone: true,
@@ -20,6 +21,8 @@ export class CharacterPanel {
    * лента дублировалась бы на двух соседних вкладках.
    */
   readonly showNews = input(true);
+  readonly showInventoryButton = input(true);
+  readonly inventoryRequested = output<void>();
 
   user = computed(() => this.currentUserService.currentChatUser());
 

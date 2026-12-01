@@ -24,6 +24,7 @@ import { CreateLocation } from '../../../features/location/create-location/creat
 import { FindLocation } from '../../../features/location/find-location/find-location';
 import { WorkPage } from '../../../features/economy/work-page/work-page';
 import { CharacterPanel } from '../../../shared/components/character-panel/character-panel';
+import { getInventoryTypeLabel, InventoryPage } from '../../../features/inventory/inventory-page';
 import { DistrictTabView } from '../views/district-tab-view/district-tab-view';
 import { SettingsScreen } from '../views/settings-screen/settings-screen';
 import { MessageService } from '../../../services/message.service';
@@ -56,7 +57,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
   imports: [
     MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
-    CharacterPanel, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
+    CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
     MessageSelectionActions,
     DefaultSteps, DefaultInput,
   ],
@@ -81,7 +82,8 @@ export class ChatMobile {
   readonly messageSelection = inject(MessageSelectionService);
   readonly showUsersPanelButton = computed(() => {
     const location = this.state.selectedLocation();
-    return location != null &&
+    return !this.state.inventoryOpen() &&
+      location != null &&
       location.type !== LocationType.SYSTEM &&
       location.memberRole !== 'SYSTEM' &&
       this.state.panel() === 'location' &&
@@ -156,7 +158,9 @@ export class ChatMobile {
    * читается как смена контекста, а не как переключение раздела.
    */
   readonly headerIcon = computed<string>(() =>
-    this.state.panel() === 'location'
+    this.state.inventoryOpen()
+      ? '🎒'
+      : this.state.panel() === 'location'
       ? resolveLocationIcon(this.state.selectedLocation())
       : '🏠',
   );
@@ -175,6 +179,10 @@ export class ChatMobile {
    * скрыты, поэтому название комнаты, локации и раздела берётся здесь.
    */
   readonly headerTitle = computed<string>(() => {
+    if (this.state.inventoryOpen()) {
+      const selectedType = this.state.inventoryType();
+      return selectedType ? getInventoryTypeLabel(selectedType) : 'Инвентарь';
+    }
     switch (this.state.panel()) {
       case 'empty': return 'Локации';
       case 'district': return 'Район';
@@ -199,6 +207,7 @@ export class ChatMobile {
    * На остальных экранах пунктов нет, и кнопка не рисуется.
    */
   readonly overflowItems = computed<RoomMenuItem[]>(() => {
+    if (this.state.inventoryOpen()) return [];
     const panel = this.state.panel();
     if (panel === 'empty') return this.locationListItems;
     if (panel !== 'location') return [];
@@ -211,7 +220,9 @@ export class ChatMobile {
 
   /** Полноэкранный чат: таб-бар скрыт, шапка с «назад». */
   isChatScreen(): boolean {
-    return this.state.panel() === 'location' && this.state.selectedRoom() != null;
+    return !this.state.inventoryOpen() &&
+      this.state.panel() === 'location' &&
+      this.state.selectedRoom() != null;
   }
 
   cancelMessageSelection(): void {
@@ -232,6 +243,7 @@ export class ChatMobile {
 
   /** Показывать кнопку «назад»: вне корневого экрана вкладки она нужна. */
   showBack(): boolean {
+    if (this.state.inventoryOpen()) return true;
     const panel = this.state.panel();
     return panel !== 'empty' && panel !== 'district' && panel !== 'profile';
   }
@@ -304,7 +316,7 @@ export class ChatMobile {
 
   onTabSelected(tab: MobileTab): void {
     const currentTab = this.routeData()['tab'];
-    const currentRoute = this.router.url;
+    const currentRoute = this.routeWithoutInventoryOverlay();
 
     if (currentTab === 'locations') {
       this.tabRouteStore.rememberLocationRoute(currentRoute);
@@ -336,6 +348,10 @@ export class ChatMobile {
    * на экран локации (главное меню и список комнат нарисованы на одном экране).
    */
   onBack(): void {
+    if (this.state.inventoryOpen()) {
+      this.state.onInventoryBack();
+      return;
+    }
     if (this.state.panel() === 'settings') {
       this.onSettingsBack();
       return;
@@ -390,5 +406,12 @@ export class ChatMobile {
       this.router.url.split(/[?#]/, 1)[0],
     );
     this.router.navigate(['/chat/settings']);
+  }
+
+  private routeWithoutInventoryOverlay(): string {
+    const route = this.router.parseUrl(this.router.url);
+    delete route.queryParams['inventory'];
+    delete route.queryParams['inventoryType'];
+    return this.router.serializeUrl(route);
   }
 }

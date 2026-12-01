@@ -57,6 +57,8 @@ export class ChatShellState implements OnDestroy {
 
   readonly selectedLocation = signal<ILocation | null>(this.initialLocation);
   readonly selectedRoom = signal<IRoom | null>(this.initialRoom);
+  readonly inventoryOpen = signal(false);
+  readonly inventoryType = signal<string | null>(null);
   /** id активного раздела фичи локации (роут `.../feature/:featureId`); null — не в разделе. */
   readonly selectedFeatureId = signal<string | null>(null);
   /** Фича текущей локации (создаётся здесь — состояние живёт, пока открыта локация). */
@@ -125,6 +127,7 @@ export class ChatShellState implements OnDestroy {
   /** id персонажа, для которого загружена текущая локация (чтобы не перезагружать без нужды). */
   private loadedCharacterId: number | null = null;
   private routeSub: Subscription | null = null;
+  private queryParamsSub: Subscription | null = null;
   private roomsRefreshRequestId = 0;
   private roomsRefreshTimeout: ReturnType<typeof setTimeout> | null = null;
   /** Последние параметры маршрута — чтобы переотработать их при смене персонажа. */
@@ -139,6 +142,15 @@ export class ChatShellState implements OnDestroy {
       this.lastParams = params;
       this.applyRoute(params, this.currentChatUserService.currentChatUser());
     });
+    this.queryParamsSub = this.route.queryParams.subscribe((queryParams) => {
+      const isInventoryOpen = queryParams['inventory'] === '1';
+      this.inventoryOpen.set(isInventoryOpen);
+      this.inventoryType.set(
+        isInventoryOpen && typeof queryParams['inventoryType'] === 'string'
+          ? queryParams['inventoryType']
+          : null,
+      );
+    });
 
     // Персонаж подтягивается позже роутера: переотрабатываем тот же маршрут,
     // когда он появится (deep-link открывается до загрузки профиля).
@@ -152,6 +164,7 @@ export class ChatShellState implements OnDestroy {
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
+    this.queryParamsSub?.unsubscribe();
     this.invalidateRoomsRefresh();
     // Фичу НЕ освобождаем: переходы между комнатами/разделами пересоздают
     // компонент, а состояние (например авторизация сотрудником мэрии) должно
@@ -271,6 +284,38 @@ export class ChatShellState implements OnDestroy {
     const target = this.tabRouteStore.rememberedSettingsReturnRoute ?? '/chat/me';
     this.tabRouteStore.clearSettingsReturnRoute();
     this.router.navigateByUrl(target);
+  }
+
+  openInventory(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { inventory: '1', inventoryType: null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  setInventoryType(type: string | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { inventory: '1', inventoryType: type },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  closeInventory(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { inventory: null, inventoryType: null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  onInventoryBack(): void {
+    if (this.inventoryType()) {
+      this.setInventoryType(null);
+      return;
+    }
+    this.closeInventory();
   }
 
   // ─── URL → состояние ─────────────────────────────────────────────────────

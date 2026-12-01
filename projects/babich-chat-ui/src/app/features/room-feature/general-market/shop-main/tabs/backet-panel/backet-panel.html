@@ -2,9 +2,33 @@
   <div class="backet-header">
     <h3>Корзина</h3>
     <span class="backet-total">Итого: {{ total() | currency:'₽' }}</span>
+    @if (coinBalance() !== null) {
+      <span class="backet-balance">Баланс: {{ coinBalance() | currency:'₽' }}</span>
+    }
   </div>
 
-  <div class="backet-list">
+  @if (products.error()) {
+    <div class="backet-payment-error" role="alert">
+      {{ products.error() }}
+      <default-button class="backet-retry-button" label="Повторить" size="xs" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
+      <span class="backet-pull-hint">Потяните список вниз, чтобы повторить</span>
+    </div>
+  } @else if (products.isLoading()) {
+    <div class="backet-payment-info">Загружаем данные магазина...</div>
+  }
+
+  <div
+    class="backet-list"
+    appPullToRefresh
+    [appPullToRefreshDisabled]="products.isLoading() || isCheckingBalance() || isPaying()"
+    (pullDistanceChange)="onPullDistanceChange($event)"
+    (refreshRequested)="onRefreshRequested()"
+  >
+    <app-pull-to-refresh-indicator
+      [refreshing]="products.isLoading()"
+      [pullDistance]="pullDistance()"
+      label="Обновление корзины и остатков"
+    />
     @for (item of items(); track item.itemId) {
     <div class="backet-item">
       <span class="backet-item-image">{{ goodById(item.itemId)?.image ?? '❓' }}</span>
@@ -16,11 +40,11 @@
         </span>
       </div>
       <div class="backet-item-controls">
-        <default-button label="-" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty - 1)" [disabled]="item.qty <= 1"></default-button>
+        <default-button label="-" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty - 1)" [disabled]="item.qty <= 1 || isCheckingBalance() || isPaying()"></default-button>
         <span class="backet-item-qty">{{ item.qty }}</span>
-        <default-button label="+" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty + 1, goodById(item.itemId)?.stock)" [disabled]="item.qty >= (goodById(item.itemId)?.stock ?? 999)"></default-button>
+        <default-button label="+" size="xs" type="primary" (click)="cart.setQty(item.itemId, item.qty + 1, goodById(item.itemId)?.stock)" [disabled]="!goodById(item.itemId) || item.qty >= (goodById(item.itemId)?.stock ?? 0) || isCheckingBalance() || isPaying()"></default-button>
       </div>
-      <default-button label="Удалить" size="xs" type="danger" (click)="cart.remove(item.itemId)"></default-button>
+      <default-button label="Удалить" size="xs" type="danger" (click)="cart.remove(item.itemId)" [disabled]="isCheckingBalance() || isPaying()"></default-button>
     </div>
     }
 
@@ -30,8 +54,9 @@
   </div>
 
   <div class="backet-actions">
-    <default-button label="Очистить корзину" type="primary" (click)="onClear()" [disabled]="isEmpty()"></default-button>
-    <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty()"></default-button>
+    <default-button class="backet-refresh-button" label="Обновить" size="xs" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
+    <default-button label="Очистить корзину" type="primary" (click)="onClear()" [disabled]="isEmpty() || isCheckingBalance() || isPaying()"></default-button>
+    <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty() || products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
   </div>
 
   @if (paymentError()) {

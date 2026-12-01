@@ -1,0 +1,75 @@
+<section class="inventory-page">
+  @if (characterId() == null) {
+    <p class="inventory-page__message">Загружаем персонажа...</p>
+  } @else if (isLoading()) {
+    <p class="inventory-page__message" role="status">Загружаем инвентарь...</p>
+  } @else if (loadError(); as error) {
+    <div class="inventory-page__message" role="alert">
+      <p>{{ error }}</p>
+      <default-button label="Повторить" type="secondary" size="s" (buttonClick)="retryLoad()" />
+    </div>
+  } @else if (selectedType(); as type) {
+    <div class="inventory-page__section-heading">
+      <h2>{{ typeLabel(type) }}</h2>
+      <default-button
+        label="Все типы"
+        type="secondary"
+        size="s"
+        [fullWidth]="false"
+        (buttonClick)="typeSelected.emit(null)"
+      />
+    </div>
+
+    @if (selectedItems().length === 0) {
+      <p class="inventory-page__message">Предметов этого типа пока нет.</p>
+    } @else {
+      <div class="inventory-page__grid">
+        @for (item of selectedItems(); track item.catalogItemId) {
+          <default-card
+            [image]="item.image"
+            [title]="item.name"
+            [body]="item.energy == null ? 'Предмет инвентаря' : 'Восстанавливает до ' + item.energy + ' ед. энергии'"
+            [description]="'В наличии: ' + item.quantity + ' шт.'"
+            [showButtons]="item.type === 'food' && item.energy != null"
+          >
+            @if (item.type === 'food' && item.energy != null) {
+              <div card-buttons>
+                <default-button
+                  label="Использовать"
+                  type="primary"
+                  size="s"
+                  [disabled]="usingItemId() === item.catalogItemId"
+                  (buttonClick)="useItem(item)"
+                />
+              </div>
+            }
+          </default-card>
+        }
+      </div>
+    }
+  } @else if (categories().length === 0) {
+    <p class="inventory-page__message">Инвентарь пока пуст.</p>
+  } @else {
+    <div class="inventory-page__grid">
+      @for (category of categories(); track category.type) {
+        <default-card
+          [image]="category.icon"
+          [title]="category.label"
+          [body]="category.itemCount + ' видов предметов'"
+          [description]="'Всего: ' + category.quantity + ' шт.'"
+          [showButtons]="true"
+        >
+          <div card-buttons>
+            <default-button
+              label="Открыть"
+              type="secondary"
+              size="s"
+              (buttonClick)="typeSelected.emit(category.type)"
+            />
+          </div>
+        </default-card>
+      }
+    </div>
+  }
+
+</section>

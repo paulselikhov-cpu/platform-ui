@@ -11,6 +11,7 @@ import { NavRail } from '../../../shared/components/nav-rail/nav-rail';
 import { WindowModal } from '../../../shared/components/modals/window-modal/window-modal';
 import { SettingsMenu, type SettingsMenuPage } from '../../../shared/menu/settings-menu/settings-menu';
 import { CharacterPanel } from '../../../shared/components/character-panel/character-panel';
+import { InventoryPage } from '../../../features/inventory/inventory-page';
 import { RoomList } from '../../../features/location/room-list/room-list';
 import { WorkPage } from '../../../features/economy/work-page/work-page';
 import { DistrictInfoMenu } from '../../../shared/menu/district-info-menu/district-info-menu';
@@ -33,7 +34,7 @@ import { NavItem, NavModalTab, pickCommand } from '../../../shared/nav/nav-item.
   selector: 'app-chat-desktop',
   imports: [
     Sidebar, LocationEmpty, RoomView, LocationMain, LocationFeatureView, CreateLocation, FindLocation,
-    NavRail, CharacterPanel, RoomList, SettingsMenu, WorkPage, DistrictInfoMenu, NotificationSettingsMenu, DistrictSettingsMenu,
+    NavRail, CharacterPanel, InventoryPage, RoomList, SettingsMenu, WorkPage, DistrictInfoMenu, NotificationSettingsMenu, DistrictSettingsMenu,
     WindowModal
   ],
   templateUrl: './chat-desktop.html',

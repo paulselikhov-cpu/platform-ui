@@ -1,6 +1,7 @@
 <div class="products-panel">
   <div class="products-header">
     <h3>Продукты</h3>
+    <default-button class="products-refresh-button" label="Обновить" size="xs" type="primary" (click)="reload()" [disabled]="products.isLoading()"></default-button>
     <default-tabs-set
       class="products-filter"
       [tabs]="foodTypeTabs()"
@@ -18,17 +19,40 @@
     />
   </div>
 
-  <div class="products-grid">
-    @for (good of goods(); track good.itemId) {
-      <app-shop-product-card
-        [good]="good"
-        (addToCart)="onAddToCart($event)"
-        (removeFromCart)="onRemoveFromCart($event)"
-      />
+  @if (products.error()) {
+    <div class="products-status products-status--error" role="alert">
+      <span>{{ products.error() }}</span>
+      <default-button class="products-retry-button" label="Повторить" type="primary" (click)="reload()" [disabled]="products.isLoading()"></default-button>
+      <span class="products-pull-hint">Потяните список вниз, чтобы повторить</span>
+    </div>
+  } @else if (products.isLoading()) {
+    <div class="products-status">Загружаем товары магазина...</div>
+  }
+
+  <div
+    class="products-scroll"
+    appPullToRefresh
+    [appPullToRefreshDisabled]="products.isLoading()"
+    (pullDistanceChange)="onPullDistanceChange($event)"
+    (refreshRequested)="onRefreshRequested()"
+  >
+    <app-pull-to-refresh-indicator
+      [refreshing]="products.isLoading()"
+      [pullDistance]="pullDistance()"
+      label="Обновление товаров"
+    />
+    <div class="products-grid">
+      @for (good of goods(); track good.itemId) {
+        <app-shop-product-card
+          [good]="good"
+          (addToCart)="onAddToCart($event)"
+          (removeFromCart)="onRemoveFromCart($event)"
+        />
+      }
+    </div>
+
+    @if (!products.isLoading() && !products.error() && goods().length === 0) {
+      <div class="products-empty">Товары не найдены</div>
     }
   </div>
-
-  @if (goods().length === 0) {
-    <div class="products-empty">Товары не найдены</div>
-  }
 </div>

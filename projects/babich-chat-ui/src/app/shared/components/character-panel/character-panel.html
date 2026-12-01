@@ -30,6 +30,15 @@
         </div>
       </default-stat-card>
     </app-default-list>
+    @if (showInventoryButton()) {
+      <default-button
+        class="character-panel__inventory"
+        label="🎒 Инвентарь"
+        type="secondary"
+        size="s"
+        (buttonClick)="inventoryRequested.emit()"
+      />
+    }
   </div>
 
   @if (showNews()) {

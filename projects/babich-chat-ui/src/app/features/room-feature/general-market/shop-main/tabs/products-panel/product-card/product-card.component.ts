@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ShopCartService } from '../../../services/shop-cart.service';
-import { MockGood } from '../../../mock-goods';
+import { ShopGood } from '../../../shop.models';
 import { ShopProductsService } from '../../../services/shop-products.service';
 import { DefaultButtonComponent } from '../../../../../../../shared/default-components/default-button/default-button';
 import { DefaultCard } from '../../../../../../../shared/default-components/default-card/default-card';
@@ -17,10 +17,10 @@ export class ShopProductCardComponent {
   readonly products = inject(ShopProductsService);
   readonly cart = inject(ShopCartService);
 
-  readonly good = input.required<MockGood>();
+  readonly good = input.required<ShopGood>();
 
-  readonly addToCart = output<MockGood>();
-  readonly removeFromCart = output<MockGood>();
+  readonly addToCart = output<ShopGood>();
+  readonly removeFromCart = output<ShopGood>();
 
   readonly cartItems = this.cart.itemsList;
 

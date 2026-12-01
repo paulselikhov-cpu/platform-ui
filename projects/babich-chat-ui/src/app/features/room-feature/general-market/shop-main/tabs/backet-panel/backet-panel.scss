@@ -21,6 +21,7 @@
 
 .backet-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -39,12 +40,19 @@
   color: var(--color-accent);
 }
 
+.backet-balance {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
 .backet-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overscroll-behavior-y: contain;
 }
 
 .backet-item {
@@ -154,12 +162,41 @@
 
 .backet-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .backet-payment-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   color: var(--color-danger);
   font-size: 12px;
   line-height: 1.4;
+}
+
+.backet-pull-hint {
+  display: none;
+}
+
+.backet-refresh-button,
+.backet-retry-button {
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.backet-payment-info {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .backet-pull-hint {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
 }
 

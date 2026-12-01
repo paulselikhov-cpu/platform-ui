@@ -2,7 +2,7 @@
   class="product-card"
   [image]="good().image"
   [title]="good().name"
-  [body]="'⚡ +' + good().energy + ' энергии'"
+  [body]="good().energy === null ? 'Товар' : '⚡ +' + good().energy + ' энергии'"
   [description]="(good().price | currency:'₽') + ' · Остаток: ' + good().stock"
   [muted]="!products.isAvailable(good())"
   [showButtons]="true"

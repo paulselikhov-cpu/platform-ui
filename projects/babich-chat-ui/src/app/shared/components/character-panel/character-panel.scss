@@ -134,6 +134,10 @@
   margin: var(--spacing-md) 16px 0;
 }
 
+.character-panel__inventory {
+  margin: var(--spacing-md) 16px;
+}
+
 @media (max-width: 900px) {
   :host {
     background: transparent;
@@ -165,6 +169,10 @@
   }
 
   .character-panel__stats {
+    margin: 0;
+  }
+
+  .character-panel__inventory {
     margin: 0;
   }
 
