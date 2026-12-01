@@ -4,18 +4,20 @@
     <header
       class="mobile__header"
       [class.mobile__header--locations]="state.panel() === 'empty' && !state.inventoryOpen()"
+      [attr.data-mode]="isChatScreen() ? 'ghost' : null"
       [attr.data-size]="headerSize()"
     >
       <div class="mobile__header-side mobile__header-side--start">
         @if (state.inventoryOpen()) {
-          <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onBack()" />
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         } @else if (isChatScreen() && messageSelection.selectionMode()) {
-          <button class="mobile__selection-close" type="button" aria-label="Отменить выделение"
-            (click)="cancelMessageSelection()">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
+          <default-ghost-button
+            icon="close"
+            ariaLabel="Отменить выделение"
+            (buttonClick)="cancelMessageSelection()"
+          />
+        } @else if (isChatScreen()) {
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         } @else if (state.panel() === 'empty') {
           <app-default-input
             type="search"
@@ -25,15 +27,15 @@
             (valueChange)="onSidebarSearchChange($event)"
           />
         } @else if (state.panel() === 'create' || state.panel() === 'find') {
-          <app-back-button class="mobile__header-back-button--compact" size="xs" [fullWidth]="false" (back)="onLocationFlowBack()" />
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onLocationFlowBack()" />
         } @else if (isDistrictInfoSubpage) {
-          <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onDistrictBack()" />
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onDistrictBack()" />
         } @else if (state.panel() === 'settings') {
-          <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onSettingsBack()" />
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onSettingsBack()" />
         } @else if (state.panel() === 'work') {
-          <app-back-button [size]="headerControlSize()" [fullWidth]="false" (back)="onBack()" />
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         } @else if (showBack() && state.selectedLocation()?.id != null) {
-          <app-back-button size="xs" [fullWidth]="false" (back)="onBack()" />
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         }
       </div>
     

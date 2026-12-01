@@ -248,6 +248,19 @@
 }
 }
 
+:host([data-mode='ghost']) .message-input {
+  padding: var(--spacing-sm);
+  background: transparent;
+  border-top: 0;
+}
+
+:host([data-mode='ghost']) .message-input__bar {
+  background: color-mix(in srgb, var(--color-bg-secondary) 97%, transparent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-ghost-surface);
+}
+
 @keyframes panel-appear {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -316,6 +329,10 @@
 @media (max-width: 900px) {
   .message-input {
     padding-bottom: var(--mobile-safe-bottom);
+  }
+
+  :host([data-mode='ghost']) .message-input {
+    padding-bottom: calc(var(--mobile-safe-bottom) + var(--spacing-xs));
   }
 
   .message-input__bar {

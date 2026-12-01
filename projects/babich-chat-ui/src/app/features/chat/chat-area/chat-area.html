@@ -16,6 +16,7 @@
     />
   } @else {
     <app-message-input
+      mode="ghost"
       [roomName]="room().name"
       [roomId]="room().id"
       [replyTo]="messagesService.replyTo()"

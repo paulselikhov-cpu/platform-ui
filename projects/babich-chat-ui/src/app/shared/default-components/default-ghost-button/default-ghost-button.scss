@@ -1,0 +1,37 @@
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.default-ghost-button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--btn-s-min-height-touch) + var(--spacing-sm));
+  height: calc(var(--btn-s-min-height-touch) + var(--spacing-sm));
+  padding: 0;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+
+  &:active:not(:disabled) {
+    background: var(--color-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--btn-focus-ring-width) solid var(--btn-focus-ring-color);
+    outline-offset: var(--btn-focus-ring-offset);
+  }
+}
+
+.default-ghost-button__icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

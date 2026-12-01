@@ -91,7 +91,7 @@
             rows="1"
             [disabled]="disabled()"
             [value]="message()"
-            [attr.placeholder]="'Сообщение в #' + roomName()"
+            placeholder="Сообщение"
             (input)="onContentInput($event)"
             (focus)="onEditorFocus()"
             (blur)="onEditorBlur()"

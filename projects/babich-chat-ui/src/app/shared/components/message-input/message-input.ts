@@ -12,12 +12,16 @@ import { IChatMessage } from '../../../models/messages/message.interface';
 
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+export type MessageInputMode = 'default' | 'ghost';
 
 @Component({
   selector: 'app-message-input',
   imports: [EmojiPanel],
   templateUrl: './message-input.html',
-  styleUrl: './message-input.scss'
+  styleUrl: './message-input.scss',
+  host: {
+    '[attr.data-mode]': 'mode()',
+  },
 })
 export class MessageInput {
   private elRef = inject(ElementRef<HTMLElement>);
@@ -25,6 +29,7 @@ export class MessageInput {
   private chatWebSocketService = inject(ChatWebSocketService);
 
   // inputs
+  readonly mode = input<MessageInputMode>('default');
   readonly roomName = input<string>('');
   readonly roomId = input<number>();
   readonly disabled = input<boolean>(false);

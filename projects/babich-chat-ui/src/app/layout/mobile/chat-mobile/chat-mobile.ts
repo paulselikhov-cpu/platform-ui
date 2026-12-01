@@ -28,8 +28,8 @@ import { getInventoryTypeLabel, InventoryPage } from '../../../features/inventor
 import { DistrictTabView } from '../views/district-tab-view/district-tab-view';
 import { SettingsScreen } from '../views/settings-screen/settings-screen';
 import { MessageService } from '../../../services/message.service';
-import { BackButton } from '../../../shared/components/buttons/back-button/back-button';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
+import { DefaultGhostButton } from '../../../shared/default-components/default-ghost-button/default-ghost-button';
 import { DefaultSteps } from '../../../shared/default-components/default-steps/default-steps';
 import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
@@ -57,7 +57,8 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
   imports: [
     MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
-    CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu, DefaultButtonComponent, BackButton,
+    CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
+    DefaultButtonComponent, DefaultGhostButton,
     MessageSelectionActions,
     DefaultSteps, DefaultInput,
   ],
