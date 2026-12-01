@@ -37,4 +37,5 @@ export class LocationHeader {
   readonly statusText = input<string | null>(null);
   /** Статус подключения активен. */
   readonly statusOnline = input(false);
+  readonly showBottomBorder = input(true);
 }

@@ -55,6 +55,13 @@
   }
 }
 
+@mixin ghost-input-surface {
+  background: color-mix(in srgb, var(--color-bg-secondary) 97%, transparent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-ghost-surface);
+}
+
 @mixin btn-primary {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-color);

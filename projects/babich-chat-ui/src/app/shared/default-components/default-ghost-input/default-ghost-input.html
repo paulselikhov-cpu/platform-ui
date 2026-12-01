@@ -1,0 +1,16 @@
+<label class="default-ghost-input">
+  <svg class="default-ghost-input__icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <path d="m16 16 4 4" />
+  </svg>
+  <input
+    class="default-ghost-input__field"
+    type="search"
+    [attr.aria-label]="ariaLabel()"
+    [attr.placeholder]="placeholder() || null"
+    [value]="value()"
+    (input)="onInput($event)"
+    (focus)="focusChange.emit(true)"
+    (blur)="focusChange.emit(false)"
+  />
+</label>

@@ -1,3 +1,5 @@
+@use '../../../tokens/mixins' as *;
+
 .message-input {
   position: relative;
   background: var(--color-bg-primary);
@@ -255,10 +257,7 @@
 }
 
 :host([data-mode='ghost']) .message-input__bar {
-  background: color-mix(in srgb, var(--color-bg-secondary) 97%, transparent);
-  border: 0;
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-ghost-surface);
+  @include ghost-input-surface;
 }
 
 @keyframes panel-appear {

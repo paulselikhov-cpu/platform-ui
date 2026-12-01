@@ -2,7 +2,9 @@
   <header
     class="mobile__header"
     [class.mobile__header--locations]="state.panel() === 'empty' && !state.inventoryOpen()"
-    [attr.data-mode]="isChatScreen() ? 'ghost' : null"
+    [class.mobile__header--district]="state.panel() === 'district' && !state.inventoryOpen()"
+    [class.mobile__header--chat-screen]="isChatScreen()"
+    [attr.data-mode]="isChatScreen() || isRoomListScreen() ? 'ghost' : null"
     [attr.data-size]="headerSize()"
   >
       <div class="mobile__header-side mobile__header-side--start">
@@ -17,12 +19,13 @@
         } @else if (isChatScreen()) {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         } @else if (state.panel() === 'empty') {
-          <app-default-input
-            type="search"
+          <default-ghost-input
             [size]="headerControlSize()"
+            ariaLabel="Поиск локаций"
             placeholder="Поиск локаций..."
             [value]="sidebarSearchValue()"
             (valueChange)="onSidebarSearchChange($event)"
+            (focusChange)="locationSearchFocused.set($event)"
           />
         } @else if (state.panel() === 'create' || state.panel() === 'find') {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onLocationFlowBack()" />
@@ -225,7 +228,7 @@
     }
   </div>
 
-  @if (!isChatScreen()) {
+  @if (showMobileTabBar()) {
     <app-mobile-tab-bar
       size="l"
       [active]="activeTab()"

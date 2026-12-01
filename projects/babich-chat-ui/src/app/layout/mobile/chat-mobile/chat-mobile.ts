@@ -31,7 +31,7 @@ import { MessageService } from '../../../services/message.service';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultGhostButton } from '../../../shared/default-components/default-ghost-button/default-ghost-button';
 import { DefaultSteps } from '../../../shared/default-components/default-steps/default-steps';
-import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
+import { DefaultGhostInput } from '../../../shared/default-components/default-ghost-input/default-ghost-input';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
 import { MessageSelectionActions } from '../../../shared/components/message-selection-actions/message-selection-actions';
@@ -60,7 +60,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
     CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
     DefaultButtonComponent, DefaultGhostButton,
     MessageSelectionActions,
-    DefaultSteps, DefaultInput,
+    DefaultSteps, DefaultGhostInput,
   ],
   templateUrl: './chat-mobile.html',
   styleUrl: './chat-mobile.scss',
@@ -119,6 +119,11 @@ export class ChatMobile {
   readonly sidebarLocationTab = signal<'mine' | 'system'>(
     this.tabRouteStore.rememberedLocationListTab,
   );
+  readonly locationSearchFocused = signal(false);
+  readonly showMobileTabBar = computed(() =>
+    !this.isChatScreen() &&
+    !(this.state.panel() === 'empty' && this.locationSearchFocused()),
+  );
   readonly sidebarMyLocationsSearch = signal('');
   readonly sidebarSystemLocationsSearch = signal('');
   readonly createLocationPage = viewChild(CreateLocation);
@@ -130,6 +135,10 @@ export class ChatMobile {
   );
 
   constructor() {
+    effect(() => {
+      if (this.state.panel() !== 'empty') this.locationSearchFocused.set(false);
+    });
+
     effect((onCleanup) => {
       const districtId = this.currentChatUserService.selectedDistrictId();
       this.districtName.set(this.districtService.getCachedDistrictName(districtId));
@@ -224,6 +233,14 @@ export class ChatMobile {
     return !this.state.inventoryOpen() &&
       this.state.panel() === 'location' &&
       this.state.selectedRoom() != null;
+  }
+
+  isRoomListScreen(): boolean {
+    return !this.state.inventoryOpen() &&
+      this.state.panel() === 'location' &&
+      this.state.selectedLocation() != null &&
+      this.state.selectedRoom() === null &&
+      this.state.selectedFeatureId() === null;
   }
 
   cancelMessageSelection(): void {

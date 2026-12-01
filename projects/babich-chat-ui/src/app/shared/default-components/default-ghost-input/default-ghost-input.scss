@@ -1,0 +1,84 @@
+@use '../../../tokens/mixins' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  --_font-size: var(--btn-m-font-size);
+  --_min-height: var(--btn-m-min-height);
+}
+
+:host([data-size='xs']) {
+  --_font-size: var(--btn-xs-font-size);
+  --_min-height: var(--btn-xs-min-height);
+}
+
+:host([data-size='s']) {
+  --_font-size: var(--btn-s-font-size);
+  --_min-height: var(--btn-s-min-height);
+}
+
+:host([data-size='l']) {
+  --_font-size: var(--btn-l-font-size);
+  --_min-height: var(--btn-l-min-height);
+}
+
+@media (pointer: coarse) {
+  :host([data-size='xs']) {
+    --_min-height: var(--btn-xs-min-height-touch);
+  }
+
+  :host([data-size='s']) {
+    --_min-height: var(--btn-s-min-height-touch);
+  }
+}
+
+.default-ghost-input {
+  @include ghost-input-surface;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--_min-height);
+  gap: var(--spacing-sm);
+  padding: 0 var(--spacing-md);
+  color: var(--color-text-muted);
+
+  &:focus-within {
+    outline: var(--btn-focus-ring-width) solid var(--btn-focus-ring-color);
+    outline-offset: var(--btn-focus-ring-offset);
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &__field {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: inherit;
+    padding: 0;
+    color: var(--color-text-primary);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font-family: var(--font-ui);
+    font-size: var(--_font-size);
+
+    &::placeholder {
+      color: var(--color-text-muted);
+      opacity: 1;
+    }
+
+    &::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+  }
+}
