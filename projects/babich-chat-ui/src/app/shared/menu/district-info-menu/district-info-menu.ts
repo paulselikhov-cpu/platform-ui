@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
@@ -11,6 +11,7 @@ import { DistrictSettingsMenu } from '../district-settings-menu/district-setting
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { BackButton } from '../../components/buttons/back-button/back-button';
 import { DefaultList } from '../../default-components/default-list/default-list';
+import type { DefaultSize } from '../../default-components/default-base';
 
 @Component({
   selector: 'app-district-info-menu',
@@ -20,6 +21,8 @@ import { DefaultList } from '../../default-components/default-list/default-list'
   imports: [DistrictSettingsMenu, DefaultButtonComponent, BackButton, RouterLink, DefaultList],
 })
 export class DistrictInfoMenu {
+  readonly buttonSize = input<DefaultSize>('m');
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

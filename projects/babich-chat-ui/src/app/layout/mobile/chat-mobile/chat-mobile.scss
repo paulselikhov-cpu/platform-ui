@@ -70,20 +70,11 @@
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
 
-  &[data-size='xs'] {
-    --_header-height: var(--btn-xs-min-height);
-  }
-
-  &[data-size='s'] {
-    --_header-height: var(--btn-s-min-height);
-  }
-
-  &[data-size='m'] {
-    --_header-height: var(--btn-m-min-height);
-  }
-
+  &[data-size='xs'],
+  &[data-size='s'],
+  &[data-size='m'],
   &[data-size='l'] {
-    --_header-height: var(--btn-l-min-height);
+    --_header-height: var(--mobile-header-height);
   }
 }
 

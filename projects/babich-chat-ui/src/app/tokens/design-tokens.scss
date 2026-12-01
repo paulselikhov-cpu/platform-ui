@@ -747,7 +747,7 @@
 
   // Мобильная раскладка (≤900px). safe-area учитывается, чтобы шапка и
   // таб-бар не залезали под вырез камеры и системную панель жестов.
-  --mobile-header-height: 2.75rem;
+  --mobile-header-height: 3.5rem;
   --mobile-tab-bar-height: 3.5rem;
   --mobile-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --mobile-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
@@ -814,6 +814,35 @@
   --btn-l-icon-size: 1.75rem;
   --btn-l-font-size: var(--interactive-font-size-min);
   --btn-l-min-height: 3.5rem;
+
+  // На мобильных экранах все размеры контролов приводятся к размеру S:
+  // это тот же размер, который используются у кнопок «Инвентарь» и «Работать».
+  @media (max-width: 900px) {
+    --btn-xs-padding: var(--btn-s-padding);
+    --btn-xs-gap: var(--btn-s-gap);
+    --btn-xs-icon-size: var(--btn-s-icon-size);
+    --btn-xs-font-size: var(--btn-s-font-size);
+    --btn-xs-min-height: var(--btn-s-min-height);
+    --btn-xs-min-height-touch: var(--btn-s-min-height-touch);
+
+    --btn-m-padding: var(--btn-s-padding);
+    --btn-m-gap: var(--btn-s-gap);
+    --btn-m-icon-size: var(--btn-s-icon-size);
+    --btn-m-font-size: var(--btn-s-font-size);
+    --btn-m-min-height: var(--btn-s-min-height);
+
+    --btn-l-padding: var(--btn-s-padding);
+    --btn-l-gap: var(--btn-s-gap);
+    --btn-l-icon-size: var(--btn-s-icon-size);
+    --btn-l-font-size: var(--btn-s-font-size);
+    --btn-l-min-height: var(--btn-s-min-height);
+
+    @media (pointer: coarse) {
+      --btn-xs-min-height: var(--btn-s-min-height-touch);
+      --btn-m-min-height: var(--btn-s-min-height-touch);
+      --btn-l-min-height: var(--btn-s-min-height-touch);
+    }
+  }
 }
 
 // ============================================

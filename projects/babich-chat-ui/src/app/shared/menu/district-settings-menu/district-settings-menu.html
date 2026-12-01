@@ -13,16 +13,16 @@
     @switch (page()) {
       @case ("menu") {
         <app-default-list class="settings-menu__navigation" layout="grid">
-          <default-button [fullWidth]="true" label="Выборы губернатора" icon="🗳️" [routerLink]="['/chat/district/info/settings/election']"
+          <default-button [size]="buttonSize()" [fullWidth]="true" label="Выборы губернатора" icon="🗳️" [routerLink]="['/chat/district/info/settings/election']"
             [disabled]="form() === null"></default-button>
-          <default-button [fullWidth]="true" label="Обжаловать губернатора и запустить переизбрание" icon="⚖️"
+          <default-button [size]="buttonSize()" [fullWidth]="true" label="Обжаловать губернатора и запустить переизбрание" icon="⚖️"
             [routerLink]="['/chat/district/info/settings/recall']"
             [disabled]="form() === null"></default-button>
           @if (isAdmin() && districtId() != null) {
-            <default-button [fullWidth]="true" label="Персонажи района" icon="👥"
+            <default-button [size]="buttonSize()" [fullWidth]="true" label="Персонажи района" icon="👥"
               [routerLink]="['/chat/district/info/settings/roles']"></default-button>
           }
-          <default-button [fullWidth]="true" label="Транзакции" icon="💰"
+          <default-button [size]="buttonSize()" [fullWidth]="true" label="Транзакции" icon="💰"
             [routerLink]="['/chat/district/info/settings/transactions']"></default-button>
         </app-default-list>
       }
@@ -37,6 +37,7 @@
         />
         <div class="settings-menu__footer">
           <default-button
+            [size]="buttonSize()"
             type="success"
             [fullWidth]="false"
             [disabled]="saving()"
@@ -56,6 +57,7 @@
         />
         <div class="settings-menu__footer">
           <default-button
+            [size]="buttonSize()"
             type="success"
             [fullWidth]="false"
             [disabled]="saving()"

@@ -2,7 +2,7 @@
   class="segments"
   [tabs]="tabs"
   [activeTab]="segment()"
-  size="l"
+  size="m"
   [nowrap]="true"
   ariaLabel="Разделы района"
   (activeTabChange)="onSegmentChange($event)"
@@ -32,7 +32,7 @@
       <app-my-notifications-menu [scrollInParent]="true" />
     }
     @case ('info') {
-      <app-district-info-menu />
+      <app-district-info-menu buttonSize="s" />
     }
   }
 </div>

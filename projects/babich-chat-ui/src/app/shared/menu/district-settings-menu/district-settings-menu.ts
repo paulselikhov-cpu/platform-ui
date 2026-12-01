@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DistrictService } from '../../../services/backend-services/http/district.service';
@@ -17,6 +17,7 @@ import { DefaultList } from '../../default-components/default-list/default-list'
 import { DefaultSteps } from '../../default-components/default-steps/default-steps';
 import { MessageService } from '../../../services/message.service';
 import { DistrictTransactionsTable } from '../../components/district-transactions-table/district-transactions-table';
+import type { DefaultSize } from '../../default-components/default-base';
 
 type Page = 'menu' | 'election' | 'recall' | 'roles' | 'transactions';
 
@@ -95,6 +96,8 @@ const RECALL_COLUMNS: DTColumn[] = [
   ],
 })
 export class DistrictSettingsMenu {
+  readonly buttonSize = input<DefaultSize>('m');
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
