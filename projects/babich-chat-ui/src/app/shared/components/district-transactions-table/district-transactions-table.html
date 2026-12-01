@@ -29,7 +29,7 @@
         />
       </label>
 
-      <label class="district-transactions__filter">
+      <label class="district-transactions__filter district-transactions__filter--resource">
         <span>Ресурс</span>
         <default-select
           ariaLabel="Фильтр по ресурсу"
@@ -78,12 +78,17 @@
       />
     </div>
 
+    <hr class="default-divider" />
+
     @if (error()) {
       <p class="district-transactions__error" role="alert">{{ error() }}</p>
     }
 
     <div class="district-transactions__summary">
-      Показано операций: {{ items().length }} из {{ totalElements() }}
+      <span>Показано операций: {{ items().length }} из {{ totalElements() }}</span>
+      <span class="district-transactions__summary-page">
+        Страница {{ totalPages() === 0 ? 0 : page() + 1 }} из {{ totalPages() }}
+      </span>
     </div>
 
     <app-default-table
@@ -93,24 +98,25 @@
       [titleKeys]="['characterName', 'createdAt']"
       [columns]="columns"
       [items]="items()"
-      [loading]="loading()"
+      [loading]="loading() && items().length === 0"
       emptyText="Транзакции не найдены"
     />
 
-    <div class="district-transactions__pagination">
-      <label class="district-transactions__page-size">
-        <span>На странице</span>
-        <default-select
-          size="xs"
-          ariaLabel="Количество операций на странице"
-          [options]="pageSizeOptions"
-          [value]="pageSize()"
-          (valueChange)="setPageSize($event)"
-        />
-      </label>
+    <div class="district-transactions__pagination-sticky">
+      <hr class="default-divider" />
+      <div class="district-transactions__pagination">
+        <label class="district-transactions__page-size">
+          <default-select
+            size="xs"
+            ariaLabel="Количество операций на странице"
+            [options]="pageSizeOptions"
+            [value]="pageSize()"
+            (valueChange)="setPageSize($event)"
+          />
+        </label>
 
-      <div class="district-transactions__page-controls">
         <default-button
+          class="district-transactions__previous"
           type="secondary"
           size="xs"
           label="Назад"
@@ -118,10 +124,11 @@
           [disabled]="loading() || page() === 0"
           (click)="previousPage()"
         />
-        <span>
+        <span class="district-transactions__page-count">
           Страница {{ totalPages() === 0 ? 0 : page() + 1 }} из {{ totalPages() }}
         </span>
         <default-button
+          class="district-transactions__next"
           type="secondary"
           size="xs"
           label="Вперёд"

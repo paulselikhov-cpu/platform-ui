@@ -21,6 +21,13 @@ body {
   font-size: var(--interactive-font-size-min);
 }
 
+.default-divider {
+  width: 100%;
+  margin-block: var(--spacing-xs);
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
 // Скроллбар в духе тёмной темы
 ::-webkit-scrollbar {
   width: 4px;
