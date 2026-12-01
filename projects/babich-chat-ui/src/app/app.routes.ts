@@ -47,11 +47,8 @@ export const routes: Routes = [
   {
     path: 'chat',
     canActivate: [authGuard],
-    loadComponent: () => import('./layout/chat-layout/chat-layout').then(m => m.ChatLayout),
+    loadComponent: () => import('./layout/chat-wrapper').then(m => m.ChatWrapper),
     children: [
-      // Мобильные экраны не локации: отдельные маршруты, чтобы состояние
-      // вкладки переживало F5 и работало как deep-link. Активная вкладка
-      // определяется по маршруту, а не хранится в компоненте.
       { path: 'district', data: { page: 'district', tab: 'district', districtSegment: 'news' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'district/notifications', data: { page: 'district', tab: 'district', districtSegment: 'notifications' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'district/info', data: { page: 'district', tab: 'district', districtSegment: 'info', districtInfoPage: 'menu' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
@@ -70,8 +67,6 @@ export const routes: Routes = [
       { path: 'location/create', data: { page: 'create', tab: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'location/find', data: { page: 'find', tab: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'work', data: { page: 'work', tab: 'profile' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      // Локация адресуется code, а не id: code уникален в пределах района,
-      // район резолвится на бэке из персонажа. Района в URL нет намеренно.
       // Локация адресуется code, а не id: code уникален в пределах района,
       // район резолвится на бэке из персонажа. Список комнат отдельного
       // маршрута не имеет: на мобиле он рисуется на том же экране, что и

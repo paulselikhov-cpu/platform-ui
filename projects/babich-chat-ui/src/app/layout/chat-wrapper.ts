@@ -1,7 +1,7 @@
 import { Component, inject, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterOutlet } from '@angular/router';
-import { CurrentChatUserService } from '../../services/current-chat-user.service';
+import { CurrentChatUserService } from '../services/current-chat-user.service';
 
 /**
  * Обёртка всех маршрутов `/chat`: проверяет, что персонаж в выбранном районе
@@ -16,11 +16,11 @@ import { CurrentChatUserService } from '../../services/current-chat-user.service
  * определённый `false`: `null` — состояние ещё не проверено, `true` — персонаж есть.
  */
 @Component({
-  selector: 'app-chat-layout',
+  selector: 'app-chat-wrapper',
   imports: [RouterOutlet],
-  templateUrl: './chat-layout.html'
+  templateUrl: './chat-wrapper.html'
 })
-export class ChatLayout {
+export class ChatWrapper {
   private currentChatUserService = inject(CurrentChatUserService);
   private router = inject(Router);
 

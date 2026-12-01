@@ -29,7 +29,7 @@ export class CurrentChatUserService implements OnDestroy {
    * Есть ли у текущего аккаунта персонаж в выбранном районе.
    * null — состояние ещё не проверено (запрос в полёте / пользователь не авторизован),
    * false — района нет или персонаж в нём не создан, true — персонаж есть.
-   * Только `false` — повод не держать пользователя в /chat (см. ChatLayout).
+   * Только `false` — повод не держать пользователя в /chat (см. ChatWrapper).
    */
   hasCharacter = signal<boolean | null>(null);
   selectedDistrictId = signal<number | null>(this.loadDistrictId());
@@ -83,7 +83,7 @@ export class CurrentChatUserService implements OnDestroy {
   }
 
   private loadChatUser(userId: number, districtId: number): void {
-    // Пока идёт запрос — состояние неизвестно, иначе ChatLayout успел бы
+    // Пока идёт запрос — состояние неизвестно, иначе ChatWrapper успел бы
     // увести пользователя с /chat до получения ответа.
     this.hasCharacter.set(null);
     this.chatUserService.getChatUserByUserIdAndDistrict(userId, districtId).subscribe({
