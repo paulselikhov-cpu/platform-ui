@@ -99,13 +99,11 @@
         </textarea>
         <!-- кнопка отправки или голоса -->
         <button
-            type="button"
+            [attr.type]="showSendBtn ? 'submit' : 'button'"
             class="message-input__btn"
             [class.message-input__btn--send]="showSendBtn"
             [class.message-input__btn--voice]="!showSendBtn"
             [title]="showSendBtn ? 'Отправить' : 'Зажмите для записи'"
-            (click)="onActionClick($event)"
-            (pointerup)="onActionPointerUp($event)"
             (mousedown)="onVoiceMouseDown($event)"
             (mouseup)="onVoiceMouseUp()"
             (mouseleave)="onVoiceMouseUp()"

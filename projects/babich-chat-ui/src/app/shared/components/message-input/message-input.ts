@@ -140,14 +140,6 @@ export class MessageInput {
     this.onSend();
   }
 
-  onActionClick(event: MouseEvent): void {
-    if (event.detail === 0 && this.showSendBtn) this.onSend();
-  }
-
-  onActionPointerUp(event: PointerEvent): void {
-    if (this.showSendBtn) this.onSend();
-  }
-
   // ─── emoji ────────────────────────────────────────────────────────────────
 
   togglePanel(panel: InputPanelType) {

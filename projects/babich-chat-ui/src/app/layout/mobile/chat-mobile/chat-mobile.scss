@@ -17,6 +17,7 @@
   position: fixed;
   inset: 0;
   height: auto; // иначе height: 100% из .mobile перебьёт нижний inset
+  --ios-chat-header-height: calc(var(--mobile-header-height) + var(--mobile-safe-top) + var(--spacing-sm));
 }
 
 .mobile[data-ios-safari][data-keyboard] {
@@ -42,11 +43,24 @@
     max-width: 100%;
   }
 
-  // В комнате контент занимает весь экран под шапкой. Сама шапка из
-  // правила исключена: иначе `flex: 1` растянул бы её на весь экран.
-  &--chat > *:not(.mobile__header) {
+  // В комнате контент занимает всё пространство под шапкой.
+  &--chat > * {
     flex: 1;
     min-height: 0;
+  }
+}
+
+.mobile[data-ios-safari][data-keyboard] {
+  .mobile__header[data-mode='ghost'] {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: var(--ios-chat-header-height);
+  }
+
+  .mobile__content--chat {
+    box-sizing: border-box;
+    padding-top: var(--ios-chat-header-height);
   }
 }
 
