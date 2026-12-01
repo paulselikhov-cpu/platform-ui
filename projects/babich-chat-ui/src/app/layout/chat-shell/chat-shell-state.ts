@@ -242,7 +242,15 @@ export class ChatShellState implements OnDestroy {
   }
 
   onWork(): void {
+    const currentRoute = this.router.url.split(/[?#]/, 1)[0];
+    if (currentRoute !== '/chat/work') {
+      this.tabRouteStore.rememberWorkReturnRoute(currentRoute);
+    }
     this.router.navigate(['/chat/work']);
+  }
+
+  onWorkBack(): void {
+    this.router.navigateByUrl(this.tabRouteStore.consumeWorkReturnRoute() ?? '/chat/me');
   }
 
   onSettingsPageSelected(page: SettingsMenuPage): Promise<boolean> {
