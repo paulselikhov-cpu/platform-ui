@@ -1,13 +1,9 @@
 <!-- лента сообщений -->
 <div class="chat-messages" chatMessagesScroll appPullToRefresh
-  [appPullToRefreshDisabled]="historyService.refreshing()"
+  [refreshing]="historyService.refreshing()"
+  label="Обновление истории"
   (nearTop)="onNearTop()"
-  (pullDistanceChange)="onPullDistanceChange($event)" (refreshRequested)="onRefreshRequested()">
-  <app-pull-to-refresh-indicator
-    [refreshing]="historyService.refreshing()"
-    [pullDistance]="pullDistance()"
-    label="Обновление истории"
-  />
+  (refresh)="onRefreshRequested()">
   @if (historyService.refreshError() && !historyService.refreshing()) {
     <div class="chat-refresh-error" role="status">Не удалось обновить историю</div>
   }

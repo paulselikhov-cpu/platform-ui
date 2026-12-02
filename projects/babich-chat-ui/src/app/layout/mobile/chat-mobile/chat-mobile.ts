@@ -14,7 +14,7 @@ import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.i
 import { MobileTabBar, type MobileTab } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
 import { MobileTabBarActionService } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar-action.service';
 import { SwipeBackDirective } from '../directives/swipe-back.directive';
-import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refresh.directive';
+import { PullToRefresh } from '../../../shared/components/pull-to-refresh/pull-to-refresh';
 import { Sidebar } from '../../../features/sidebar/sidebar';
 import { RoomList } from '../../../features/location/room-list/room-list';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
@@ -61,7 +61,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
 @Component({
   selector: 'app-chat-mobile',
   imports: [
-    MobileTabBar, SwipeBackDirective, PullToRefreshDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
+    MobileTabBar, SwipeBackDirective, PullToRefresh, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
     DefaultButtonComponent, DefaultList, DefaultGhostButton,

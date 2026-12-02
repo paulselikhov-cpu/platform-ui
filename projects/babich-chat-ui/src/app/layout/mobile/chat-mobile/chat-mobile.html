@@ -194,7 +194,8 @@
         <div
           class="mobile__profile"
           appPullToRefresh
-          [appPullToRefreshRefreshEnabled]="false"
+          [refreshEnabled]="false"
+          [showIndicator]="false"
           [class.mobile__profile--pulling]="profilePulling()"
           [style.transform]="profilePullTransform()"
           [style.--profile-avatar-scale]="profileAvatarScale()"

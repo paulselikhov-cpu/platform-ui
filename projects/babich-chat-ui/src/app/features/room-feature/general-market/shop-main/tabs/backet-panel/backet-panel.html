@@ -1,10 +1,4 @@
 <div class="backet-panel">
-  <app-pull-to-refresh-indicator
-    [refreshing]="pullRefreshing() || (products.isLoading() && !isCheckingBalance())"
-    [pullDistance]="pullDistance()"
-    label="Обновление корзины и остатков"
-  />
-
   @if (products.error()) {
     <div class="backet-payment-error" role="alert">
       {{ products.error() }}
@@ -16,9 +10,10 @@
   <div
     class="backet-list"
     appPullToRefresh
-    [appPullToRefreshDisabled]="products.isLoading() || pullRefreshing() || isCheckingBalance() || isPaying()"
-    (pullDistanceChange)="onPullDistanceChange($event)"
-    (refreshRequested)="onRefreshRequested()"
+    [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"
+    [refreshing]="pullRefreshing() || (products.isLoading() && !isCheckingBalance())"
+    label="Обновление корзины и остатков"
+    (refresh)="onRefreshRequested()"
   >
     @for (item of items(); track item.itemId) {
     <div class="backet-item">

@@ -12,18 +12,12 @@
   class="district-tab__body"
   appPullToRefresh
   appSwipeTabs
-  [appPullToRefreshDisabled]="segment() === 'info' || refreshing()"
-  (pullDistanceChange)="onPullDistanceChange($event)"
-  (refreshRequested)="onRefreshRequested()"
+  [disabled]="segment() === 'info'"
+  [refreshing]="refreshing()"
+  label="Обновление содержимого района"
+  (refresh)="onRefreshRequested()"
   (swipeTabs)="onTabsSwipe($event)"
 >
-  @if (segment() !== 'info') {
-    <app-pull-to-refresh-indicator
-      [refreshing]="refreshing()"
-      [pullDistance]="pullDistance()"
-      label="Обновление содержимого района"
-    />
-  }
   @switch (segment()) {
     @case ('news') {
       <app-district-news-feed />

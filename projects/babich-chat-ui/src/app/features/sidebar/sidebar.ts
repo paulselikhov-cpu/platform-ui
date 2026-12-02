@@ -17,16 +17,15 @@ import { CurrentChatUserService } from '../../services/current-chat-user.service
 import { DefaultInput } from '../../shared/default-components/default-input/default-input.component';
 import { DefaultTabsSet, DefaultTabOption } from '../../shared/default-components/default-tabs-set/default-tabs-set';
 import type { DefaultSize } from '../../shared/default-components/default-base';
-import { PullToRefreshDirective } from '../../shared/directives/pull-to-refresh.directive';
 import { SwipeTabsDirective } from '../../shared/directives/swipe-tabs.directive';
-import { PullToRefreshIndicator } from '../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { PullToRefresh } from '../../shared/components/pull-to-refresh/pull-to-refresh';
 import { MessageService } from '../../services/message.service';
 
 @Component({
   selector: 'app-sidebar',
   imports: [
     LocationItem, ConfirmModal, DefaultInput, DefaultTabsSet,
-    PullToRefreshDirective, SwipeTabsDirective, PullToRefreshIndicator,
+    PullToRefresh, SwipeTabsDirective,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss'
@@ -51,7 +50,6 @@ export class Sidebar implements OnInit {
   loading = signal(true);
   showLoading = signal(false);
   refreshing = signal(false);
-  pullDistance = signal(0);
   districtsLoading = signal(true);
   selectedLocationTab = model<'mine' | 'system'>('mine');
   readonly locationTabs: DefaultTabOption[] = [
@@ -238,10 +236,6 @@ export class Sidebar implements OnInit {
         this.messageService.error('Не удалось обновить список локаций');
       },
     });
-  }
-
-  onPullDistanceChange(distance: number): void {
-    this.pullDistance.set(distance);
   }
 
   onRefreshRequested(): void {

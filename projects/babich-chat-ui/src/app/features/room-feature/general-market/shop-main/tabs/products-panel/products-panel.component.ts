@@ -17,8 +17,7 @@ import { ShopProductsService } from '../../services/shop-products.service';
 import { DefaultTabsSet, DefaultTabOption } from '../../../../../../shared/default-components/default-tabs-set/default-tabs-set';
 import { DefaultSelect, DefaultSelectOption } from '../../../../../../shared/default-components/default-select/default-select';
 import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
-import { PullToRefreshDirective } from '../../../../../../shared/directives/pull-to-refresh.directive';
-import { PullToRefreshIndicator } from '../../../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { PullToRefresh } from '../../../../../../shared/components/pull-to-refresh/pull-to-refresh';
 
 @Component({
   selector: 'app-shop-products-panel',
@@ -27,8 +26,7 @@ import { PullToRefreshIndicator } from '../../../../../../shared/components/pull
     DefaultTabsSet,
     DefaultSelect,
     DefaultButtonComponent,
-    PullToRefreshDirective,
-    PullToRefreshIndicator,
+    PullToRefresh,
   ],
   templateUrl: './products-panel.html',
   styleUrl: './products-panel.scss',
@@ -50,7 +48,6 @@ export class ShopProductsPanelComponent implements AfterViewInit, OnDestroy {
   readonly foodTypes = this.products.foodTypes;
   readonly foodTypeLabels = FOOD_TYPE_LABELS;
   readonly selectedFoodType = this.products.selectedFoodTypeSignal;
-  readonly pullDistance = signal(0);
   readonly pullRefreshing = signal(false);
   readonly isInitialLoading = computed(() =>
     this.products.isLoading() && this.products.goods().length === 0,
@@ -116,10 +113,6 @@ export class ShopProductsPanelComponent implements AfterViewInit, OnDestroy {
 
   reload(): void {
     this.products.retry(this.locationId(), this.characterId());
-  }
-
-  onPullDistanceChange(distance: number): void {
-    this.pullDistance.set(distance);
   }
 
   onRefreshRequested(): void {

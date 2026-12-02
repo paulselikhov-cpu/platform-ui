@@ -1,18 +1,17 @@
-import { Component, input, output, inject, effect, computed, signal } from '@angular/core';
+import { Component, input, output, inject, effect, computed } from '@angular/core';
 import { IRoom } from '../../../models/location/location.interface';
 import { UnreadTrackingSidebarService } from '../../sidebar/service/unread-tracking-sidebar.service';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { UnreadBadge } from '../../../shared/components/unread-badge/unread-badge';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
-import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refresh.directive';
-import { PullToRefreshIndicator } from '../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { PullToRefresh } from '../../../shared/components/pull-to-refresh/pull-to-refresh';
 
 @Component({
   selector: 'app-room-list',
   templateUrl: './room-list.html',
   styleUrl: './room-list.scss',
   standalone: true,
-  imports: [UnreadBadge, PullToRefreshDirective, PullToRefreshIndicator],
+  imports: [UnreadBadge, PullToRefresh],
   host: {
     '[attr.data-size]': 'size()',
   },
@@ -40,7 +39,6 @@ export class RoomList {
 
   private readonly unreadTrackingSidebarService = inject(UnreadTrackingSidebarService);
   private readonly auth = inject(AuthService);
-  readonly pullDistance = signal(0);
 
   /** unread по комнатам текущей локации — один сигнал на весь список. */
   readonly roomUnread = computed(
@@ -59,10 +57,6 @@ export class RoomList {
 
   unreadFor(roomId: number): number {
     return this.roomUnread().get(roomId) ?? 0;
-  }
-
-  onPullDistanceChange(distance: number): void {
-    this.pullDistance.set(distance);
   }
 
   onRefreshRequested(): void {

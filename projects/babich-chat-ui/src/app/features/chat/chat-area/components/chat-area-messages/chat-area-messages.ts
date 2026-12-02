@@ -9,8 +9,7 @@ import { MessageUnreadTrackerService } from '../../services/message-unread-track
 import { UnreadDivider } from '../unread-divider/unread-divider';
 import { JumpToUnreadButton } from '../jump-to-unread-button/jump-to-unread-button';
 import { ChatMessagesScrollDirective } from '../../directives/chat-messages-scroll.directive';
-import { PullToRefreshDirective } from '../../../../../shared/directives/pull-to-refresh.directive';
-import { PullToRefreshIndicator } from '../../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { PullToRefresh } from '../../../../../shared/components/pull-to-refresh/pull-to-refresh';
 import { ChatRoomHistoryService } from '../../services/chat-room-history.service';
 import { ChatMessagesService } from '../../services/chat-messages.service';
 import { MessageArea } from '../message-area/message-area';
@@ -45,7 +44,7 @@ export type TimelineRow =
   imports: [
     MessageArea, UnreadDivider, JumpToUnreadButton,
     MessageContextMenu, ChatMessagesScrollDirective, DayDivider,
-    PullToRefreshDirective, PullToRefreshIndicator,
+    PullToRefresh,
   ],
   templateUrl: './chat-area-messages.html',
   styleUrl: './chat-area-messages.scss',
@@ -76,7 +75,6 @@ export class ChatAreaMessages {
   readonly historyHasMore = this.historyService.hasMore;
   readonly firstUnreadMessageId = this.historyService.firstUnreadMessageId;
   readonly historyError = this.historyService.error;
-  readonly pullDistance = signal(0);
   readonly chatHistory = this.messagesService.chatHistory;
   readonly chatMessages = this.messagesService.chatMessages;
   private readonly readyHistoryRoomId = signal<number | null>(null);
@@ -253,10 +251,6 @@ export class ChatAreaMessages {
       // ждём, пока Angular применит новые элементы к DOM, потом компенсируем scrollTop
       afterNextRender(() => restoreScroll(), { injector: this.injector });
     });
-  }
-
-  onPullDistanceChange(distance: number): void {
-    this.pullDistance.set(distance);
   }
 
   onRefreshRequested(): void {

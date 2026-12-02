@@ -7,8 +7,7 @@ import { DefaultButtonComponent } from '../../../../../../shared/default-compone
 import { ShopApiService, getShopErrorMessage } from '../../../../../../services/backend-services/http/shop-api.service';
 import { MessageService } from '../../../../../../services/message.service';
 import { IShopPurchaseRequest } from '../../../../../../models/shop/shop.interface';
-import { PullToRefreshDirective } from '../../../../../../shared/directives/pull-to-refresh.directive';
-import { PullToRefreshIndicator } from '../../../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { PullToRefresh } from '../../../../../../shared/components/pull-to-refresh/pull-to-refresh';
 import { finalize } from 'rxjs';
 
 @Component({
@@ -17,8 +16,7 @@ import { finalize } from 'rxjs';
     ConfirmModal,
     CurrencyPipe,
     DefaultButtonComponent,
-    PullToRefreshDirective,
-    PullToRefreshIndicator,
+    PullToRefresh,
   ],
   templateUrl: './backet-panel.html',
   styleUrl: './backet-panel.scss',
@@ -41,7 +39,6 @@ export class BacketPanelComponent implements OnDestroy {
   readonly isCheckingBalance = signal(false);
   readonly isPaying = signal(false);
   readonly pullRefreshing = signal(false);
-  readonly pullDistance = signal(0);
   readonly coinBalance = this.products.balance;
   readonly isInitialLoading = computed(() =>
     this.products.isLoading() && this.products.goods().length === 0 && this.products.balance() === null,
@@ -167,10 +164,6 @@ export class BacketPanelComponent implements OnDestroy {
 
   retryLoad(): void {
     this.products.retry(this.locationId(), this.characterId());
-  }
-
-  onPullDistanceChange(distance: number): void {
-    this.pullDistance.set(distance);
   }
 
   onRefreshRequested(): void {

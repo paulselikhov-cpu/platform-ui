@@ -5,9 +5,8 @@ import { DistrictNewsFeed } from '../../../../shared/components/district-news-fe
 import { NotificationSettingsMenu } from '../../../../shared/menu/my-notifications-menu/my-notifications-menu';
 import { DistrictInfoMenu } from '../../../../shared/menu/district-info-menu/district-info-menu';
 import { DefaultTabsSet, DefaultTabOption } from '../../../../shared/default-components/default-tabs-set/default-tabs-set';
-import { PullToRefreshDirective } from '../../../../shared/directives/pull-to-refresh.directive';
 import { SwipeTabsDirective } from '../../../../shared/directives/swipe-tabs.directive';
-import { PullToRefreshIndicator } from '../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
+import { PullToRefresh } from '../../../../shared/components/pull-to-refresh/pull-to-refresh';
 
 const DISTRICT_INFO_ROUTES = new Set([
   '/chat/district/info',
@@ -27,9 +26,8 @@ const DISTRICT_INFO_ROUTES = new Set([
     NotificationSettingsMenu,
     DistrictInfoMenu,
     DefaultTabsSet,
-    PullToRefreshDirective,
+    PullToRefresh,
     SwipeTabsDirective,
-    PullToRefreshIndicator,
   ],
   templateUrl: './district-tab-view.html',
   styleUrl: './district-tab-view.scss',
@@ -51,7 +49,6 @@ export class DistrictTabView {
   );
   readonly infoRoute = signal(this.initialInfoRoute());
   readonly refreshing = signal(false);
-  readonly pullDistance = signal(0);
   readonly infoRouteQueryParams = computed(() => ({
     districtInfoRoute: this.infoRoute(),
   }));
@@ -107,10 +104,6 @@ export class DistrictTabView {
     const nextIndex = index + (direction === 'left' ? 1 : -1);
     const nextSegment = segments[nextIndex];
     if (nextSegment) this.onSegmentChange(nextSegment);
-  }
-
-  onPullDistanceChange(distance: number): void {
-    this.pullDistance.set(distance);
   }
 
   onRefreshRequested(): void {
