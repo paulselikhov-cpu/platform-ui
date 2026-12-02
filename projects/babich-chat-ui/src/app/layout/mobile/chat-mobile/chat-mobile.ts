@@ -12,6 +12,7 @@ import { resolveRoomActions } from '../../../features/location/room-view/room-ac
 import { ContextMenu } from '../../../shared/menu/context-menu/context-menu';
 import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 import { MobileTabBar, type MobileTab } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
+import { MobileTabBarActionService } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar-action.service';
 import { SwipeBackDirective } from '../directives/swipe-back.directive';
 import { Sidebar } from '../../../features/sidebar/sidebar';
 import { RoomList } from '../../../features/location/room-list/room-list';
@@ -76,6 +77,7 @@ export class ChatMobile {
   private readonly route = inject(ActivatedRoute);
   private readonly tabRouteStore = inject(ChatTabRouteStore);
   private readonly messageService = inject(MessageService);
+  readonly mobileTabBarAction = inject(MobileTabBarActionService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly districtService = inject(DistrictService);
   private readonly onlineTrackingService = inject(OnlineTrackingService);
@@ -120,9 +122,11 @@ export class ChatMobile {
     this.tabRouteStore.rememberedLocationListTab,
   );
   readonly locationSearchFocused = signal(false);
+  readonly contentFormControlFocused = signal(false);
   readonly showMobileTabBar = computed(() =>
     !this.isChatScreen() &&
-    !(this.state.panel() === 'empty' && this.locationSearchFocused()),
+    !(this.state.panel() === 'empty' && this.locationSearchFocused()) &&
+    (!this.contentFormControlFocused() || this.mobileTabBarAction.action() !== null),
   );
   readonly sidebarMyLocationsSearch = signal('');
   readonly sidebarSystemLocationsSearch = signal('');
@@ -305,6 +309,25 @@ export class ChatMobile {
     } else {
       this.sidebarSystemLocationsSearch.set(query);
     }
+  }
+
+  onContentFocusIn(event: FocusEvent): void {
+    if (this.isFormControl(event.target)) {
+      this.contentFormControlFocused.set(true);
+    }
+  }
+
+  onContentFocusOut(event: FocusEvent): void {
+    this.contentFormControlFocused.set(this.isFormControl(event.relatedTarget));
+  }
+
+  private isFormControl(target: EventTarget | null): boolean {
+    return (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      (target instanceof HTMLElement && target.isContentEditable)
+    );
   }
 
   onSidebarLocationTabChange(tab: 'mine' | 'system'): void {

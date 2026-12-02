@@ -5,6 +5,7 @@ import { AsyncPipe } from '@angular/common';
 import { ChatDesktop } from '../desktop/chat-desktop/chat-desktop';
 import { ChatMobile } from '../mobile/chat-mobile/chat-mobile';
 import { ChatShellState } from './chat-shell-state';
+import { MobileTabBarActionService } from '../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar-action.service';
 
 /**
  * Общий родитель десктопной и мобильной раскладок: держит состояние сессии
@@ -24,7 +25,7 @@ import { ChatShellState } from './chat-shell-state';
 @Component({
   selector: 'app-chat-shell',
   imports: [AsyncPipe, ChatDesktop, ChatMobile],
-  providers: [ChatShellState],
+  providers: [ChatShellState, MobileTabBarActionService],
   templateUrl: './chat-shell.html',
   styleUrl: './chat-shell.scss',
 })

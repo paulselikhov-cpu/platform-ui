@@ -111,7 +111,13 @@
       </div>
   </header>
 
-  <div class="mobile__content" [class.mobile__content--chat]="isChatScreen()">
+  <div
+    class="mobile__content"
+    [class.mobile__content--chat]="isChatScreen()"
+    [class.mobile__content--with-tab-bar]="showMobileTabBar()"
+    (focusin)="onContentFocusIn($event)"
+    (focusout)="onContentFocusOut($event)"
+  >
     @if (state.inventoryOpen()) {
       <app-inventory-page
         [selectedType]="state.inventoryType()"
@@ -240,6 +246,7 @@
     <app-mobile-tab-bar
       size="l"
       [active]="activeTab()"
+      [action]="mobileTabBarAction.action()"
       (tabSelected)="onTabSelected($event)"
     />
   }

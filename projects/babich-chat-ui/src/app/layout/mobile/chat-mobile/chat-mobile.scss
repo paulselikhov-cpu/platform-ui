@@ -29,10 +29,15 @@
 
 .mobile__content {
   display: flex;
+  box-sizing: border-box;
   flex-direction: column;
   flex: 1;
   min-height: 0;
   overflow: hidden;
+
+  &--with-tab-bar {
+    padding-bottom: calc(var(--mobile-tab-bar-height-total) + var(--spacing-sm));
+  }
 
   // Каждый экран вкладки занимает всю ширину окна. Без этого компоненты с
   // собственными flex-основаниями (сайдбар локаций, панель персонажа) в
@@ -247,7 +252,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--spacing-lg);
+  padding: var(--spacing-sm);
   background: var(--color-bg-primary);
 }
 

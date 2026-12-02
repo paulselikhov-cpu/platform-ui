@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -14,6 +15,7 @@ import { CurrentChatUserService } from '../../../services/current-chat-user.serv
 import { MessageService } from '../../../services/message.service';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { DefaultTable,DTCellChange } from '../../default-components/default-table/default-table.component';
+import { MobileTabBarActionService } from '../mobile/mobile-tab-bar/mobile-tab-bar-action.service';
 import { Editable, EditableKey, userTableColumns } from './district-users-table.const';
 
 /**
@@ -32,6 +34,8 @@ export class DistrictUsersTable {
   private readonly chatUserService = inject(ChatUserService);
   private readonly currentUserService = inject(CurrentChatUserService);
   private readonly messageService = inject(MessageService);
+  private readonly mobileTabBarAction = inject(MobileTabBarActionService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly characters = signal<IChatUser[]>([]);
   readonly query = signal('');
@@ -41,7 +45,7 @@ export class DistrictUsersTable {
   readonly columns = userTableColumns;
 
   /** Снимок исходных значений при загрузке — для определения изменений. */
-  private originals = new Map<number, Editable>();
+  private readonly originals = signal(new Map<number, Editable>());
   private loadedDistrict: number | null = null;
 
   readonly filtered = computed(() => {
@@ -63,6 +67,20 @@ export class DistrictUsersTable {
 
   constructor() {
     effect(() => {
+      if (!this.hasChanges()) {
+        this.mobileTabBarAction.clearAction();
+        return;
+      }
+
+      this.mobileTabBarAction.setAction({
+        label: 'Сохранить',
+        disabled: this.saving(),
+        execute: () => this.save(),
+      });
+    });
+    this.destroyRef.onDestroy(() => this.mobileTabBarAction.clearAction());
+
+    effect(() => {
       const id = this.districtId();
       if (id != null && id !== this.loadedDistrict) {
         this.loadedDistrict = id;
@@ -76,7 +94,7 @@ export class DistrictUsersTable {
     this.chatUserService.getDistrictCharacters(this.districtId()).subscribe({
       next: (list) => {
         this.characters.set(list);
-        this.originals = new Map(list.map((c) => [c.id, this.pickEditable(c)]));
+        this.originals.set(new Map(list.map((c) => [c.id, this.pickEditable(c)])));
         this.loading.set(false);
       },
       error: () => {
@@ -99,7 +117,7 @@ export class DistrictUsersTable {
   }
 
   private isChanged(c: IChatUser): boolean {
-    const orig = this.originals.get(c.id);
+    const orig = this.originals().get(c.id);
     if (!orig) return false;
     const cur = this.pickEditable(c);
     return (
@@ -139,7 +157,9 @@ export class DistrictUsersTable {
   private applyNext(chars: IChatUser[], index: number): void {
     if (index >= chars.length) {
       this.saving.set(false);
-      this.originals = new Map(chars.map((c) => [c.id, this.pickEditable(c)]));
+      this.originals.set(
+        new Map(this.characters().map((c) => [c.id, this.pickEditable(c)])),
+      );
       this.messageService.success('Успешно сохранено');
       this.refreshOwnIfNeeded(chars);
       this.load();

@@ -1,18 +1,31 @@
-<nav class="tab-bar" aria-label="Основная навигация">
-  <default-tabs-set
-    class="tab-bar__tabs"
-    [tabs]="tabs()"
-    [activeTab]="active() ?? ''"
-    [size]="size()"
-    mode="ghost"
-    ariaLabel="Основная навигация"
-    (activeTabChange)="onTabSelected($event)"
-  />
-  @if (unreadNotifications() > 0) {
-    <app-unread-badge
-      class="tab-bar__unread-badge"
-      [count]="unreadNotifications()"
-      size="sm"
-    />
+<div class="tab-bar">
+  @if (action(); as action) {
+    <div class="tab-bar__action">
+      <default-button
+        type="success"
+        [size]="size()"
+        [label]="action.label"
+        [disabled]="action.disabled"
+        (buttonClick)="action.execute()"
+      />
+    </div>
+  } @else {
+    <nav class="tab-bar__tabs" aria-label="Основная навигация">
+      <default-tabs-set
+        [tabs]="tabs()"
+        [activeTab]="active() ?? ''"
+        [size]="size()"
+        mode="ghost"
+        ariaLabel="Основная навигация"
+        (activeTabChange)="onTabSelected($event)"
+      />
+    </nav>
+    @if (unreadNotifications() > 0) {
+      <app-unread-badge
+        class="tab-bar__unread-badge"
+        [count]="unreadNotifications()"
+        size="sm"
+      />
+    }
   }
-</nav>
+</div>

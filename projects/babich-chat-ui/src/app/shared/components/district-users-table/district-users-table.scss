@@ -24,23 +24,9 @@
   .district-users {
     max-height: none;
     overflow: visible;
-    padding-bottom: calc(
-      var(--btn-m-min-height) + var(--spacing-sm) + var(--spacing-sm) + 2px
-    );
   }
 
   .district-users__footer {
-    position: fixed;
-    right: var(--spacing-xl);
-    bottom: calc(var(--mobile-tab-bar-height-total) + var(--spacing-md));
-    left: var(--spacing-xl);
-    max-width: 32rem;
-    margin-inline: auto;
-    z-index: 10;
-  }
-
-  .district-users__footer default-button {
-    --btn-disabled-opacity: 1;
-    width: 100%;
+    display: none;
   }
 }
