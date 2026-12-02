@@ -22,7 +22,7 @@
 @if (currentPage() === 'theme') {
   <div class="sub-page">
     <header class="sub-page__header">
-      <app-back-button class="sub-page__back" [fullWidth]="false" (back)="goBack()" />
+      <default-ghost-button class="sub-page__back" ariaLabel="Назад" (buttonClick)="goBack()" />
       <div class="sub-page__heading">
         <h3 class="sub-page__title">{{ pageTitles.theme }}</h3>
       </div>
@@ -46,7 +46,7 @@
 @if (currentPage() === 'language') {
   <div class="sub-page">
     <header class="sub-page__header">
-      <app-back-button class="sub-page__back" [fullWidth]="false" (back)="goBack()" />
+      <default-ghost-button class="sub-page__back" ariaLabel="Назад" (buttonClick)="goBack()" />
       <div class="sub-page__heading">
         <h3 class="sub-page__title">{{ pageTitles.language }}</h3>
       </div>

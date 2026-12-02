@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ThemeService, type Theme } from '../../../services/theme.service';
-import { BackButton } from '../../../shared/components/buttons/back-button/back-button';
+import { DefaultGhostButton } from '../../../shared/default-components/default-ghost-button/default-ghost-button';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultList } from '../../../shared/default-components/default-list/default-list';
 import {
@@ -13,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-public-settings-page',
-  imports: [BackButton, DefaultButtonComponent, DefaultList],
+  imports: [DefaultGhostButton, DefaultButtonComponent, DefaultList],
   templateUrl: './public-settings-page.html',
   styleUrl: './public-settings-page.scss',
   standalone: true,

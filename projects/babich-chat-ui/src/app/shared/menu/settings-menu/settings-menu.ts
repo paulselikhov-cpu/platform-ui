@@ -2,7 +2,7 @@ import { Component, inject, model } from '@angular/core';
 import { Router } from '@angular/router';
 import { ThemeService, Theme } from '../../../services/theme.service';
 import { AuthService } from '../../../services/backend-services/base/auth.service';
-import { BackButton } from '../../components/buttons/back-button/back-button';
+import { DefaultGhostButton } from '../../default-components/default-ghost-button/default-ghost-button';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { DefaultCard } from '../../default-components/default-card/default-card';
 import { DefaultList } from '../../default-components/default-list/default-list';
@@ -29,7 +29,7 @@ export const LANGUAGE_OPTIONS: readonly { id: 'ru' | 'en'; label: string }[] = [
 
 @Component({
   selector: 'app-settings-menu',
-  imports: [BackButton, DefaultButtonComponent, DefaultCard, DefaultList],
+  imports: [DefaultGhostButton, DefaultButtonComponent, DefaultCard, DefaultList],
   templateUrl: './settings-menu.html',
   styleUrl: './settings-menu.scss',
   standalone: true,

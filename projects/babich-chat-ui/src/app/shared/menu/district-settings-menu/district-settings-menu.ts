@@ -7,7 +7,7 @@ import { DistrictSettings } from '../../../models/district/district-settings.int
 import { DistrictUsersTable } from '../../components/district-users-table/district-users-table';
 import { ChatRole } from '../../../models/chatUser/chatUser.interface';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
-import { BackButton } from '../../components/buttons/back-button/back-button';
+import { DefaultGhostButton } from '../../default-components/default-ghost-button/default-ghost-button';
 import {
   DefaultTable,
   DTCellChange,
@@ -88,7 +88,7 @@ const RECALL_COLUMNS: DTColumn[] = [
   imports: [
     DistrictUsersTable,
     DefaultButtonComponent,
-    BackButton,
+    DefaultGhostButton,
     DefaultTable,
     RouterLink,
     DefaultList,

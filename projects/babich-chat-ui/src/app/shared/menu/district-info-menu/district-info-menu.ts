@@ -7,7 +7,7 @@ import { LocationUsersService } from '../../../services/backend-services/http/lo
 import { ILocationSystemRole, SystemRoleType } from '../../../models/system-role/system-role.interface';
 import { SystemLocationCode } from '../../../models/location/location-type.enum';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
-import { BackButton } from '../../components/buttons/back-button/back-button';
+import { DefaultGhostButton } from '../../default-components/default-ghost-button/default-ghost-button';
 import { DefaultList } from '../../default-components/default-list/default-list';
 import type { DefaultSize } from '../../default-components/default-base';
 
@@ -16,7 +16,7 @@ import type { DefaultSize } from '../../default-components/default-base';
   templateUrl: './district-info-menu.html',
   styleUrl: './district-info-menu.scss',
   standalone: true,
-  imports: [DefaultButtonComponent, BackButton, RouterLink, DefaultList],
+  imports: [DefaultButtonComponent, DefaultGhostButton, RouterLink, DefaultList],
 })
 export class DistrictInfoMenu {
   readonly buttonSize = input<DefaultSize>('m');
