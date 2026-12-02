@@ -57,6 +57,10 @@
   &--info {
     border-left-color: var(--color-accent);
   }
+
+  &--repeat {
+    animation: toast-shake 420ms ease-in-out;
+  }
 }
 
 @keyframes toast-in {
@@ -71,11 +75,31 @@
   }
 }
 
+@keyframes toast-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+
 // На мобильном тосты не должны перекрываться таб-баром и уходить за правый край.
 @media (max-width: 900px) {
   .toast-container {
     left: var(--spacing-sm);
     right: var(--spacing-sm);
     max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
   }
 }
