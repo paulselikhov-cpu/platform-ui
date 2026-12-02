@@ -26,7 +26,7 @@ import type { DefaultSize } from '../../default-components/default-base';
   },
 })
 export class ContextMenu {
-  readonly size = input<DefaultSize>('m');
+  readonly size = input<DefaultSize>('xs');
 
   /** Все пункты меню (с учётом visible()). */
   readonly menuItems = input.required<RoomMenuItem[]>();

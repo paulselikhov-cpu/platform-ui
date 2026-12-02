@@ -30,14 +30,14 @@
 
     <app-default-list class="theme-list">
       @for (t of themes; track t.id) {
-        <button
-          class="theme-card"
-          [class.theme-card--active]="themeService.theme() === t.id"
-          (click)="selectTheme(t.id)"
-        >
-          <span class="theme-card-label">{{ t.label }}</span>
-          <span class="theme-card-desc">{{ t.desc }}</span>
-        </button>
+        <default-button
+          [label]="t.label"
+          [description]="t.desc"
+          [ariaLabel]="t.label + ': ' + t.desc"
+          [isActive]="themeService.theme() === t.id"
+          [fullWidth]="true"
+          (buttonClick)="selectTheme(t.id)"
+        />
       }
     </app-default-list>
   </div>
@@ -54,9 +54,7 @@
 
     <app-default-list class="theme-list">
       @for (lang of languages; track lang.id) {
-        <button class="theme-card theme-card--disabled" disabled>
-          <span class="theme-card-label">{{ lang.label }}</span>
-        </button>
+        <default-button [label]="lang.label" [disabled]="true" [fullWidth]="true" />
       }
     </app-default-list>
   </div>

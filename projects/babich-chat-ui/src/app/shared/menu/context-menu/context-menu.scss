@@ -218,6 +218,20 @@
   }
 }
 
+:host([data-size='m']) {
+  .chat-actions__item {
+    gap: var(--btn-m-gap);
+    min-height: var(--btn-m-min-height);
+    padding: var(--btn-m-padding);
+    font-size: var(--btn-m-font-size);
+  }
+
+  .chat-actions__item-icon {
+    width: var(--btn-m-icon-size);
+    font-size: var(--btn-m-icon-size);
+  }
+}
+
 // ---------- Анимации ----------
 @keyframes chat-actions-fade {
   from {
