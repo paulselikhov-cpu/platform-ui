@@ -39,3 +39,15 @@ body {
   background: var(--color-border);
   border-radius: var(--radius-full);
 }
+
+@media (max-width: 900px) {
+  * {
+    scrollbar-width: none !important;
+  }
+
+  *::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none;
+  }
+}
