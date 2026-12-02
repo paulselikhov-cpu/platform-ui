@@ -9,7 +9,7 @@
   @if (products.error()) {
     <div class="backet-payment-error" role="alert">
       {{ products.error() }}
-      <default-button class="backet-retry-button" label="Повторить" size="xs" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
+      <default-button class="backet-retry-button" label="Повторить" size="xs" type="primary" (click)="retryLoad()" [disabled]="isInitialLoading() || isCheckingBalance() || isPaying()"></default-button>
       <span class="backet-pull-hint">Потяните список вниз, чтобы повторить</span>
     </div>
   }
@@ -51,9 +51,9 @@
   </div>
 
   <div class="backet-actions">
-    <default-button class="backet-refresh-button" label="Обновить" size="m" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
+    <default-button class="backet-refresh-button" label="Обновить" size="m" type="primary" (click)="retryLoad()" [disabled]="isInitialLoading() || isCheckingBalance() || isPaying()"></default-button>
     <default-button label="Очистить корзину" type="primary" (click)="onClear()" [disabled]="isEmpty() || isCheckingBalance() || isPaying()"></default-button>
-    <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty() || products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
+    <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty() || isInitialLoading() || isCheckingBalance() || isPaying()"></default-button>
   </div>
 
   @if (isConfirmOpen()) {

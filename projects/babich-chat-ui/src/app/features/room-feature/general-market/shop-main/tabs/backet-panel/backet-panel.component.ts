@@ -43,6 +43,9 @@ export class BacketPanelComponent implements OnDestroy {
   readonly pullRefreshing = signal(false);
   readonly pullDistance = signal(0);
   readonly coinBalance = this.products.balance;
+  readonly isInitialLoading = computed(() =>
+    this.products.isLoading() && this.products.goods().length === 0 && this.products.balance() === null,
+  );
   private pullRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   readonly paymentConfirmConfig = computed<ConfirmModalConfig>(() => ({
     title: 'Оплата покупки',

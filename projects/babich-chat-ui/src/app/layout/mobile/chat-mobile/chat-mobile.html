@@ -191,7 +191,16 @@
         <app-district-settings-menu />
       }
       @case ("profile") {
-        <div class="mobile__profile">
+        <div
+          class="mobile__profile"
+          appPullToRefresh
+          [appPullToRefreshRefreshEnabled]="false"
+          [class.mobile__profile--pulling]="profilePulling()"
+          [style.transform]="profilePullTransform()"
+          [style.--profile-avatar-scale]="profileAvatarScale()"
+          (pullingChange)="onProfilePullingChange($event)"
+          (pullDistanceChange)="onProfilePullDistanceChange($event)"
+        >
           <!-- Карточка персонажа без новостей: лента новостей — вкладка «Район». -->
           <app-character-panel
             [showNews]="false"

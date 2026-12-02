@@ -21,7 +21,11 @@
             (activeTabChange)="activeTab.set($event)"
         />
 
-        <div class="room-tab-content">
+        <div
+            class="room-tab-content"
+            appSwipeTabs
+            (swipeTabs)="onTabsSwipe($event)"
+        >
             <section class="room-main" [class.room-tab-hidden]="activeTab() !== 'chat'">
                 <app-chat-area [room]="selectedRoom()" [location]="location()" [onlineIds]="onlineIds()" />
             </section>

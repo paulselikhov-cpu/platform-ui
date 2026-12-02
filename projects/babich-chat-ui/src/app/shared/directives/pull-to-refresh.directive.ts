@@ -15,6 +15,7 @@ export class PullToRefreshDirective {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly appPullToRefreshDisabled = input(false, { transform: booleanAttribute });
+  readonly appPullToRefreshRefreshEnabled = input(true, { transform: booleanAttribute });
   readonly refreshRequested = output<void>();
   readonly pullDistanceChange = output<number>();
   readonly pullingChange = output<boolean>();
@@ -66,6 +67,7 @@ export class PullToRefreshDirective {
   private finishPull(): void {
     const shouldRefresh =
       !this.appPullToRefreshDisabled() &&
+      this.appPullToRefreshRefreshEnabled() &&
       this.pullDistanceValue >= this.PULL_REFRESH_THRESHOLD;
     this.pullStartY = null;
     this.pullingChange.emit(false);

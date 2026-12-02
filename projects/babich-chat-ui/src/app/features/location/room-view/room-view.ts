@@ -13,6 +13,7 @@ import { RoomFeatureStore } from '../../room-feature/room-feature.store';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { DefaultTabsSet } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
 import type { DefaultTabsSetSize } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
+import { SwipeTabsDirective } from '../../../shared/directives/swipe-tabs.directive';
 
 /**
  * Чат комнаты: шапка комнаты (имя, «печатает…», меню «⚡ Действия», статус
@@ -22,7 +23,7 @@ import type { DefaultTabsSetSize } from '../../../shared/default-components/defa
  */
 @Component({
   selector: 'app-room-view',
-  imports: [ChatArea, LocationHeader, NgComponentOutlet, DefaultTabsSet],
+  imports: [ChatArea, LocationHeader, NgComponentOutlet, DefaultTabsSet, SwipeTabsDirective],
   templateUrl: './room-view.html',
   styleUrl: './room-view.scss',
   standalone: true,
@@ -145,5 +146,14 @@ export class RoomView {
   );
 
   readonly onlineIds = computed(() => this.onlineState()?.onlineIds ?? new Set<number>());
+
+  onTabsSwipe(direction: 'left' | 'right'): void {
+    const tabs = this.allTabs();
+    const currentIndex = tabs.findIndex((tab) => tab.id === this.activeTab());
+    if (currentIndex < 0) return;
+
+    const nextTab = tabs[currentIndex + (direction === 'left' ? 1 : -1)];
+    if (nextTab) this.activeTab.set(nextTab.id);
+  }
 
 }

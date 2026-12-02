@@ -51,7 +51,12 @@ export class ShopProductsPanelComponent implements AfterViewInit, OnDestroy {
   readonly foodTypeLabels = FOOD_TYPE_LABELS;
   readonly selectedFoodType = this.products.selectedFoodTypeSignal;
   readonly pullDistance = signal(0);
+  readonly pullRefreshing = signal(false);
+  readonly isInitialLoading = computed(() =>
+    this.products.isLoading() && this.products.goods().length === 0,
+  );
   private filterResizeObserver: ResizeObserver | null = null;
+  private pullRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   readonly foodTypeOptions = computed<DefaultSelectOption[]>(() => [
     ...this.foodTypes.map((type) => ({ value: type, label: this.foodTypeLabels[type] })),
     { value: 'all', label: 'Все' },
@@ -80,6 +85,10 @@ export class ShopProductsPanelComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.filterResizeObserver?.disconnect();
+    if (this.pullRefreshTimer !== null) {
+      clearTimeout(this.pullRefreshTimer);
+      this.pullRefreshTimer = null;
+    }
   }
 
   onFilter(type: string): void {
@@ -114,7 +123,20 @@ export class ShopProductsPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   onRefreshRequested(): void {
-    if (!this.products.isLoading()) this.reload();
+    if (this.products.isLoading() || this.pullRefreshing()) return;
+
+    const startedAt = Date.now();
+    this.pullRefreshing.set(true);
+    this.reload();
+    this.finishPullRefresh(startedAt);
+  }
+
+  private finishPullRefresh(startedAt: number): void {
+    const remaining = Math.max(0, 700 - (Date.now() - startedAt));
+    this.pullRefreshTimer = setTimeout(() => {
+      this.pullRefreshTimer = null;
+      this.pullRefreshing.set(false);
+    }, remaining);
   }
 
   private updateFilterLayout(): void {

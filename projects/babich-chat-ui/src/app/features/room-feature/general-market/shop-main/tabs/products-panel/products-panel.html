@@ -4,7 +4,7 @@
     class="products-header"
     [class.products-header--compact]="useCompactFilter()"
   >
-    <default-button class="products-refresh-button" label="Обновить" size="m" type="primary" (click)="reload()" [disabled]="products.isLoading()"></default-button>
+    <default-button class="products-refresh-button" label="Обновить" size="m" type="primary" (click)="reload()" [disabled]="isInitialLoading()"></default-button>
     <div
       #productsFilter
       class="products-filter"
@@ -30,22 +30,20 @@
   @if (products.error()) {
     <div class="products-status products-status--error" role="alert">
       <span>{{ products.error() }}</span>
-      <default-button class="products-retry-button" label="Повторить" type="primary" (click)="reload()" [disabled]="products.isLoading()"></default-button>
+      <default-button class="products-retry-button" label="Повторить" type="primary" (click)="reload()" [disabled]="isInitialLoading()"></default-button>
       <span class="products-pull-hint">Потяните список вниз, чтобы повторить</span>
     </div>
-  } @else if (products.isLoading()) {
-    <div class="products-status">Загружаем товары магазина...</div>
   }
 
   <div
     class="products-scroll"
     appPullToRefresh
-    [appPullToRefreshDisabled]="products.isLoading()"
+    [appPullToRefreshDisabled]="products.isLoading() || pullRefreshing()"
     (pullDistanceChange)="onPullDistanceChange($event)"
     (refreshRequested)="onRefreshRequested()"
   >
     <app-pull-to-refresh-indicator
-      [refreshing]="products.isLoading()"
+      [refreshing]="pullRefreshing() || (products.isLoading() && !isInitialLoading())"
       [pullDistance]="pullDistance()"
       label="Обновление товаров"
     />

@@ -41,7 +41,7 @@ export class ShopProductsService {
   }
 
   retry(locationId: number, characterId: number): void {
-    this.fetch(locationId, characterId, this.key(locationId, characterId));
+    this.fetch(locationId, characterId, this.key(locationId, characterId), true);
   }
 
   refreshForPayment(locationId: number, characterId: number): Observable<number> {
@@ -92,8 +92,13 @@ export class ShopProductsService {
     this.updateBalance(locationId, characterId, response.coinBalance);
   }
 
-  private fetch(locationId: number, characterId: number, key: string): void {
-    const requestId = this.beginFetch(key);
+  private fetch(
+    locationId: number,
+    characterId: number,
+    key: string,
+    preserveSnapshot = false,
+  ): void {
+    const requestId = this.beginFetch(key, preserveSnapshot);
     this.request = this.getSnapshot(locationId, characterId).pipe(
       finalize(() => this.finishFetch(requestId)),
     ).subscribe({

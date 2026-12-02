@@ -14,6 +14,7 @@ import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.i
 import { MobileTabBar, type MobileTab } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar';
 import { MobileTabBarActionService } from '../../../shared/components/mobile/mobile-tab-bar/mobile-tab-bar-action.service';
 import { SwipeBackDirective } from '../directives/swipe-back.directive';
+import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refresh.directive';
 import { Sidebar } from '../../../features/sidebar/sidebar';
 import { RoomList } from '../../../features/location/room-list/room-list';
 import { LocationEmpty } from '../../../features/location/location-empty/location-empty';
@@ -60,7 +61,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
 @Component({
   selector: 'app-chat-mobile',
   imports: [
-    MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
+    MobileTabBar, SwipeBackDirective, PullToRefreshDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
     DefaultButtonComponent, DefaultList, DefaultGhostButton,
@@ -139,6 +140,15 @@ export class ChatMobile {
   );
   readonly sidebarMyLocationsSearch = signal('');
   readonly sidebarSystemLocationsSearch = signal('');
+  readonly profilePullDistance = signal(0);
+  readonly profilePulling = signal(false);
+  readonly profilePullTransform = computed(() => {
+    const distance = this.profilePullDistance();
+    return distance > 0 ? `translateY(${distance * 0.5}px)` : 'none';
+  });
+  readonly profileAvatarScale = computed(() =>
+    String(1 + this.profilePullDistance() / 400),
+  );
   readonly createLocationPage = viewChild(CreateLocation);
   readonly createLocationStep = computed(() => this.createLocationPage()?.step() ?? 1);
   readonly sidebarSearchValue = computed(() =>
@@ -333,6 +343,14 @@ export class ChatMobile {
   onSidebarLocationTabChange(tab: 'mine' | 'system'): void {
     this.sidebarLocationTab.set(tab);
     this.tabRouteStore.rememberLocationListTab(tab);
+  }
+
+  onProfilePullDistanceChange(distance: number): void {
+    this.profilePullDistance.set(distance);
+  }
+
+  onProfilePullingChange(pulling: boolean): void {
+    this.profilePulling.set(pulling);
   }
 
   onSettingsBack(): void {
