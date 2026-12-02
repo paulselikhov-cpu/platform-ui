@@ -18,6 +18,7 @@ import { DefaultSteps } from '../../default-components/default-steps/default-ste
 import { MessageService } from '../../../services/message.service';
 import { DistrictTransactionsTable } from '../../components/district-transactions-table/district-transactions-table';
 import type { DefaultSize } from '../../default-components/default-base';
+import { ChatTabRouteStore } from '../../nav/chat-tab-route.store';
 
 type Page = 'menu' | 'election' | 'recall' | 'roles' | 'transactions';
 
@@ -103,13 +104,14 @@ export class DistrictSettingsMenu {
   private readonly destroyRef = inject(DestroyRef);
   private readonly districtService = inject(DistrictService);
   private readonly currentUserService = inject(CurrentChatUserService);
+  private readonly tabRouteStore = inject(ChatTabRouteStore);
   private readonly toast = inject(MessageService);
 
   /** Текущий экран: главное меню или один из разделов. */
   readonly page = signal<Page>(
     this.route.snapshot.data['districtSettingsPage'] ?? 'menu',
   );
-  readonly activeStep = computed(() => this.page() === 'menu' ? 2 : 3);
+  readonly activeStep = computed(() => this.page() === 'menu' ? 1 : 2);
 
   readonly electionColumns = ELECTION_COLUMNS;
   readonly recallColumns = RECALL_COLUMNS;
@@ -168,7 +170,7 @@ export class DistrictSettingsMenu {
   backToMenu(): void {
     this.message.set(null);
     const target = this.page() === 'menu'
-      ? '/chat/district/info'
+      ? this.tabRouteStore.consumeDistrictSettingsReturnRoute() ?? '/chat/me'
       : '/chat/district/info/settings';
     this.router.navigateByUrl(target);
   }

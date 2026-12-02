@@ -6,8 +6,6 @@ import { DistrictService } from '../../../services/backend-services/http/distric
 import { LocationUsersService } from '../../../services/backend-services/http/location-users.service';
 import { ILocationSystemRole, SystemRoleType } from '../../../models/system-role/system-role.interface';
 import { SystemLocationCode } from '../../../models/location/location-type.enum';
-import { ChatRole } from '../../../models/chatUser/chatUser.interface';
-import { DistrictSettingsMenu } from '../district-settings-menu/district-settings-menu';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { BackButton } from '../../components/buttons/back-button/back-button';
 import { DefaultList } from '../../default-components/default-list/default-list';
@@ -18,7 +16,7 @@ import type { DefaultSize } from '../../default-components/default-base';
   templateUrl: './district-info-menu.html',
   styleUrl: './district-info-menu.scss',
   standalone: true,
-  imports: [DistrictSettingsMenu, DefaultButtonComponent, BackButton, RouterLink, DefaultList],
+  imports: [DefaultButtonComponent, BackButton, RouterLink, DefaultList],
 })
 export class DistrictInfoMenu {
   readonly buttonSize = input<DefaultSize>('m');
@@ -30,7 +28,7 @@ export class DistrictInfoMenu {
   private readonly districtService = inject(DistrictService);
   private readonly locationUsersService = inject(LocationUsersService);
 
-  readonly currentPage = signal<'menu' | 'rules' | 'police' | 'city-hall' | 'settings'>(
+  readonly currentPage = signal<'menu' | 'rules' | 'police' | 'city-hall'>(
     this.routePage(),
   );
 
@@ -44,7 +42,7 @@ export class DistrictInfoMenu {
     this.loadCityHallPosts();
   }
 
-  private routePage(): 'menu' | 'rules' | 'police' | 'city-hall' | 'settings' {
+  private routePage(): 'menu' | 'rules' | 'police' | 'city-hall' {
     return this.route.snapshot.data['districtInfoPage'] ?? 'menu';
   }
 
@@ -87,11 +85,6 @@ export class DistrictInfoMenu {
       .filter((p) => p.systemRole === SystemRoleType.DEPUTY)
       .map((p) => p.characterName),
   );
-
-  readonly isStaff = computed(() => {
-    const role = this.currentUserService.currentChatUser()?.role;
-    return role === ChatRole.ADMIN || role === ChatRole.MODERATOR;
-  });
 
   goBack(): void {
     this.router.navigateByUrl('/chat/district/info');

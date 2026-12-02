@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
 export class ChatTabRouteStore {
   private locationListTab: 'mine' | 'system' = 'mine';
   private settingsReturnRoute: string | null = null;
+  private districtSettingsReturnRoute: string | null = null;
   private workReturnRoute: string | null = null;
 
   rememberLocationListTab(tab: 'mine' | 'system'): void {
@@ -24,6 +25,20 @@ export class ChatTabRouteStore {
 
   clearSettingsReturnRoute(): void {
     this.settingsReturnRoute = null;
+  }
+
+  rememberDistrictSettingsReturnRoute(route: string): void {
+    this.districtSettingsReturnRoute = route;
+  }
+
+  consumeDistrictSettingsReturnRoute(): string | null {
+    const route = this.districtSettingsReturnRoute;
+    this.districtSettingsReturnRoute = null;
+    return route;
+  }
+
+  clearDistrictSettingsReturnRoute(): void {
+    this.districtSettingsReturnRoute = null;
   }
 
   rememberWorkReturnRoute(route: string): void {

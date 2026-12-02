@@ -14,11 +14,6 @@ const DISTRICT_INFO_ROUTES = new Set([
   '/chat/district/info/rules',
   '/chat/district/info/city-hall',
   '/chat/district/info/police',
-  '/chat/district/info/settings',
-  '/chat/district/info/settings/election',
-  '/chat/district/info/settings/recall',
-  '/chat/district/info/settings/roles',
-  '/chat/district/info/settings/transactions',
 ]);
 
 /**

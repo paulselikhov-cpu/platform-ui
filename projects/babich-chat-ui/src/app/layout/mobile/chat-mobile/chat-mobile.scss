@@ -127,6 +127,10 @@
   border-bottom: 0;
 }
 
+.mobile__header--hidden {
+  display: none;
+}
+
 .mobile__header--locations {
   grid-template-columns: minmax(0, 1fr) auto;
 

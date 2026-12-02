@@ -1,6 +1,7 @@
 <div class="mobile" appSwipeBack appIosSafariViewport (swipeBack)="onBack()">
   <header
     class="mobile__header"
+    [class.mobile__header--hidden]="state.panel() === 'district-settings'"
     [class.mobile__header--locations]="state.panel() === 'empty' && !state.inventoryOpen()"
     [class.mobile__header--district]="state.panel() === 'district' && !state.inventoryOpen()"
     [class.mobile__header--chat-screen]="isChatScreen()"
@@ -35,6 +36,8 @@
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onSettingsBack()" />
         } @else if (state.panel() === 'work') {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
+        } @else if (state.panel() === 'profile' && showDistrictSettingsButton()) {
+          <app-district-settings-button (buttonClick)="onOpenDistrictSettings()" />
         } @else if (showBack() && state.selectedLocation()?.id != null) {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         }
@@ -84,9 +87,6 @@
         }
         @if (state.panel() === 'create') {
           <default-steps [totalSteps]="2" [activeStep]="createLocationStep()" />
-        }
-        @if (districtSettingsStep; as activeStep) {
-          <default-steps [totalSteps]="3" [activeStep]="activeStep" />
         }
         @if (state.panel() === 'settings') {
           <default-steps
@@ -186,6 +186,9 @@
       }
       @case ("district") {
         <app-district-tab-view />
+      }
+      @case ("district-settings") {
+        <app-district-settings-menu />
       }
       @case ("profile") {
         <div class="mobile__profile">

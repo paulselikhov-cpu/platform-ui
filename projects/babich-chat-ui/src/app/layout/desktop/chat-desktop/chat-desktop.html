@@ -61,9 +61,9 @@
             <app-work-page />
           }
           @case ("district") {
-            @if (state.districtSettingsOpen()) {
-              <app-district-settings-menu />
-            }
+          }
+          @case ("district-settings") {
+            <app-district-settings-menu />
           }
           @case ("location") {
             @if (state.locationLoading()) {

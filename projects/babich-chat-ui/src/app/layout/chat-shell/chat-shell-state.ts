@@ -11,11 +11,20 @@ import { CurrentChatUserService } from '../../services/current-chat-user.service
 import { IChatUser } from '../../models/chatUser/chatUser.interface';
 import { ILocation, IRoom } from '../../models/location/location.interface';
 import { RoomMenuItem } from '../../shared/menu/context-menu/room-menu-item.interface';
-import { ChatTabRouteStore } from './chat-tab-route.store';
+import { ChatTabRouteStore } from '../../shared/nav/chat-tab-route.store';
 import type { SettingsMenuPage } from '../../shared/menu/settings-menu/settings-menu';
 
-/** Что открыто в основной панели: пусто / локация / создание / поиск / работы. */
-export type ChatPanel = 'empty' | 'location' | 'create' | 'find' | 'work' | 'district' | 'profile' | 'settings';
+/** Что открыто в основной панели. */
+export type ChatPanel =
+  | 'empty'
+  | 'location'
+  | 'create'
+  | 'find'
+  | 'work'
+  | 'district'
+  | 'district-settings'
+  | 'profile'
+  | 'settings';
 
 /** Что показывает левая панель: список локаций или список комнат выбранной локации. */
 export type SidebarMode = 'locations' | 'rooms';
@@ -64,10 +73,6 @@ export class ChatShellState implements OnDestroy {
   /** Фича текущей локации (создаётся здесь — состояние живёт, пока открыта локация). */
   readonly locationFeature = signal<LocationFeature | null>(null);
   readonly panel = signal<ChatPanel>(this.initialPage);
-  readonly districtSettingsOpen = signal(
-    this.initialPage === 'district'
-      && this.route.snapshot.data?.['districtInfoPage'] === 'settings',
-  );
   readonly locationLoading = signal(this.initialPage === 'location');
   private readonly locationLoadAttempt = signal(0);
   private readonly visibleLocationLoadAttempt = signal<number | null>(null);
@@ -357,14 +362,12 @@ export class ChatShellState implements OnDestroy {
         break;
       // Разделы вне локации не сбрасывают состояние выбранной локации.
       case 'district':
+      case 'district-settings':
       case 'profile':
       case 'settings':
         this.cancelLocationLoad();
         this.panel.set(page);
-        this.districtSettingsOpen.set(
-          page === 'district' && this.route.snapshot.data?.['districtInfoPage'] === 'settings',
-        );
-        if (page === 'district' && this.districtSettingsOpen()) {
+        if (page === 'district-settings') {
           this.sidebarMode.set('locations');
         }
         this.settingsPage.set(
@@ -375,7 +378,6 @@ export class ChatShellState implements OnDestroy {
         break;
       default: // 'empty'
         this.panel.set('empty');
-        this.districtSettingsOpen.set(false);
         this.cancelLocationLoad();
         this.sidebarMode.set('locations');
         this.selectedLocation.set(null);

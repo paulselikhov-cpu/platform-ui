@@ -35,11 +35,15 @@
 
   &__header-title {
     flex: 1;
+    min-width: 0;
     margin: 0;
     color: var(--color-text-primary);
     font-size: var(--font-size-md);
     font-weight: 600;
     text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__content {
@@ -72,7 +76,9 @@
 @media (max-width: 900px) {
   .settings-menu {
     &__header {
-      display: none;
+      box-sizing: border-box;
+      height: calc(var(--mobile-header-height) + var(--mobile-safe-top));
+      padding: var(--mobile-safe-top) var(--spacing-sm) 0;
     }
 
     &__content {

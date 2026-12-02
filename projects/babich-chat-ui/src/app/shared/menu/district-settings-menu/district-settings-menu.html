@@ -1,12 +1,16 @@
 <div class="settings-menu">
   <div class="settings-menu__header">
     <app-back-button [fullWidth]="false" (back)="backToMenu()"></app-back-button>
-    @if (page() === 'roles' || page() === 'transactions') {
+    @if (page() === 'menu' || page() === 'roles' || page() === 'transactions') {
       <h2 class="settings-menu__header-title">
-        {{ page() === 'roles' ? 'Персонажи района' : 'Транзакции' }}
+        {{ page() === 'menu'
+          ? 'Настройки района'
+          : page() === 'roles'
+            ? 'Персонажи района'
+            : 'Транзакции' }}
       </h2>
     }
-    <default-steps [totalSteps]="3" [activeStep]="activeStep()" />
+    <default-steps [totalSteps]="2" [activeStep]="activeStep()" />
   </div>
 
   <div class="settings-menu__content">

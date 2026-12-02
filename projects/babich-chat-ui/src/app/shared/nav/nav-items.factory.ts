@@ -13,7 +13,7 @@ import { ChatRole } from '../../models/chatUser/chatUser.interface';
  *
  * Группы соответствуют экранам мобильной навигации:
  * `locations` (список локаций, создание и поиск), `district` (уведомления,
- * информация и настройки района), `profile` (настройки приложения, работы).
+ * информация о районе), `profile` (настройки приложения и района, работы).
  *
  * Действия фичи локации (меню `⋮`) сюда не входят: их источник — сама фича
  * (`LocationFeature.menuItems`), они привязаны к открытой локации, а не к
@@ -85,7 +85,7 @@ export function buildNavItems(): NavItem[] {
       id: 'nav.district.settings',
       icon: '🛠️',
       label: 'Настройки района',
-      group: 'district',
+      group: 'profile',
       commands: [{ type: 'navigate', commands: ['/chat/district/info/settings'] }],
       visible: isStaff,
     },
