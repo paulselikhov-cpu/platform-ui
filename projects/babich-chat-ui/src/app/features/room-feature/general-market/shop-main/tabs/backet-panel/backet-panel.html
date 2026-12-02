@@ -1,6 +1,5 @@
 <div class="backet-panel">
   <div class="backet-header">
-    <h3>Корзина</h3>
     <span class="backet-total">Итого: {{ total() | currency:'₽' }}</span>
     @if (coinBalance() !== null) {
       <span class="backet-balance">Баланс: {{ coinBalance() | currency:'₽' }}</span>
@@ -13,7 +12,7 @@
       <default-button class="backet-retry-button" label="Повторить" size="xs" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
       <span class="backet-pull-hint">Потяните список вниз, чтобы повторить</span>
     </div>
-  } @else if (products.isLoading()) {
+  } @else if (products.isLoading() && !isCheckingBalance()) {
     <div class="backet-payment-info">Загружаем данные магазина...</div>
   }
 
@@ -25,7 +24,7 @@
     (refreshRequested)="onRefreshRequested()"
   >
     <app-pull-to-refresh-indicator
-      [refreshing]="products.isLoading()"
+      [refreshing]="products.isLoading() && !isCheckingBalance()"
       [pullDistance]="pullDistance()"
       label="Обновление корзины и остатков"
     />
@@ -54,7 +53,7 @@
   </div>
 
   <div class="backet-actions">
-    <default-button class="backet-refresh-button" label="Обновить" size="xs" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
+    <default-button class="backet-refresh-button" label="Обновить" size="m" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
     <default-button label="Очистить корзину" type="primary" (click)="onClear()" [disabled]="isEmpty() || isCheckingBalance() || isPaying()"></default-button>
     <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty() || products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
   </div>

@@ -27,13 +27,6 @@
   gap: 12px;
 }
 
-.backet-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
 .backet-total {
   font-size: 15px;
   font-weight: 700;
@@ -180,19 +173,17 @@
   display: none;
 }
 
-.backet-refresh-button,
-.backet-retry-button {
-  @media (max-width: 900px) {
-    display: none;
-  }
-}
-
 .backet-payment-info {
   color: var(--color-text-secondary);
   font-size: 12px;
 }
 
 @media (max-width: 900px) {
+  .backet-panel .backet-actions .backet-refresh-button,
+  .backet-panel .backet-payment-error .backet-retry-button {
+    display: none;
+  }
+
   .backet-pull-hint {
     display: block;
     width: 100%;

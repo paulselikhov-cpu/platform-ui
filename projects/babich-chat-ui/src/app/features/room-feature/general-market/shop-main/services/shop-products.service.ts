@@ -46,7 +46,7 @@ export class ShopProductsService {
 
   refreshForPayment(locationId: number, characterId: number): Observable<number> {
     const key = this.key(locationId, characterId);
-    const requestId = this.beginFetch(key);
+    const requestId = this.beginFetch(key, true);
     return this.getSnapshot(locationId, characterId).pipe(
       tap({
         next: (snapshot) => this.applySnapshot(key, characterId, requestId, snapshot),
@@ -117,14 +117,17 @@ export class ShopProductsService {
     );
   }
 
-  private beginFetch(key: string): number {
+  private beginFetch(key: string, preserveSnapshot = false): number {
     const requestId = ++this.requestId;
+    const canPreserveSnapshot = preserveSnapshot && this.activeKey === key;
     this.request?.unsubscribe();
     this.request = null;
     this.activeKey = key;
     this.loadedKey = null;
-    this.goods.set([]);
-    this.balance.set(null);
+    if (!canPreserveSnapshot) {
+      this.goods.set([]);
+      this.balance.set(null);
+    }
     this.error.set(null);
     this.isLoading.set(true);
     return requestId;

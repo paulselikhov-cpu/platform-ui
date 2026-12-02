@@ -16,7 +16,7 @@
       </div>
     }
     @if (!inCart()) {
-      <default-button label="В корзину" type="success" size="xs" (click)="onAdd()" [disabled]="!products.isAvailable(good())"></default-button>
+      <default-button label="В корзину" type="success" size="xs" [nowrap]="true" (click)="onAdd()" [disabled]="!products.isAvailable(good())"></default-button>
     }
   </div>
 </default-card>

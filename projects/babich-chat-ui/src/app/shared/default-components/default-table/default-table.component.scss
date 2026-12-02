@@ -230,6 +230,11 @@
 
   .form-block--simple-mode .form-block__card--open .form-block__card-head {
     background: transparent;
+    border-bottom: 1px solid var(--color-border-muted);
+  }
+
+  .form-block--simple-mode .form-block__card--open .form-block__card-body {
+    border-top: 0;
   }
 
   .form-block--simple-mode .form-block__card-body {

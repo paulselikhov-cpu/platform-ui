@@ -1,15 +1,23 @@
 <div class="products-panel">
-  <div class="products-header">
-    <h3>Продукты</h3>
-    <default-button class="products-refresh-button" label="Обновить" size="xs" type="primary" (click)="reload()" [disabled]="products.isLoading()"></default-button>
-    <default-tabs-set
+  <div
+    #productsHeader
+    class="products-header"
+    [class.products-header--compact]="useCompactFilter()"
+  >
+    <default-button class="products-refresh-button" label="Обновить" size="m" type="primary" (click)="reload()" [disabled]="products.isLoading()"></default-button>
+    <div
+      #productsFilter
       class="products-filter"
-      [tabs]="foodTypeTabs()"
-      [activeTab]="selectedFoodType()"
-      [isGap]="true"
-      ariaLabel="Категории продуктов"
-      (activeTabChange)="onFilter($event)"
-    />
+      [class.products-filter--measuring]="useCompactFilter()"
+    >
+      <default-tabs-set
+        [tabs]="foodTypeTabs()"
+        [activeTab]="selectedFoodType()"
+        [isGap]="true"
+        ariaLabel="Категории продуктов"
+        (activeTabChange)="onFilter($event)"
+      />
+    </div>
     <default-select
       class="products-mobile-filter"
       [options]="foodTypeOptions()"

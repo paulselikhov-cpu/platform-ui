@@ -1,9 +1,23 @@
 :host {
+  position: relative;
   display: block;
   min-width: 0;
   --_padding: var(--btn-m-padding);
   --_font-size: var(--btn-m-font-size);
   --_min-height: var(--btn-m-min-height);
+}
+
+:host::after {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--spacing-sm) + var(--spacing-xs));
+  width: 7px;
+  height: 7px;
+  border-right: var(--border-w) solid var(--color-text-muted);
+  border-bottom: var(--border-w) solid var(--color-text-muted);
+  content: '';
+  pointer-events: none;
+  transform: translateY(-70%) rotate(45deg);
 }
 
 :host([data-size='xs']) {
@@ -35,11 +49,14 @@
 }
 
 .select {
+  display: block;
   box-sizing: border-box;
+  appearance: none;
   width: 100%;
   min-width: 0;
   min-height: var(--_min-height);
   padding: var(--_padding);
+  padding-right: calc(var(--spacing-lg) + var(--spacing-sm));
   color: var(--color-text-primary);
   background: var(--color-bg-tertiary);
   border: var(--border-w) solid var(--color-border);

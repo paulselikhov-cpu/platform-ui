@@ -1,4 +1,15 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ShopCartService } from '../../services/shop-cart.service';
 import { FoodType, ShopGood, FOOD_TYPE_LABELS } from '../../shop.models';
 import { ShopProductCardComponent } from './product-card/product-card.component';
@@ -23,19 +34,24 @@ import { PullToRefreshIndicator } from '../../../../../../shared/components/pull
   styleUrl: './products-panel.scss',
   standalone: true,
 })
-export class ShopProductsPanelComponent {
+export class ShopProductsPanelComponent implements AfterViewInit, OnDestroy {
   readonly products = inject(ShopProductsService);
   readonly cart = inject(ShopCartService);
+
+  private readonly productsHeader = viewChild.required<ElementRef<HTMLElement>>('productsHeader');
+  private readonly productsFilter = viewChild.required<ElementRef<HTMLElement>>('productsFilter');
 
   readonly roomId = input.required<number>();
   readonly locationId = input.required<number>();
   readonly characterId = input.required<number>();
 
+  readonly useCompactFilter = signal(false);
   readonly goods = this.products.filteredGoods;
   readonly foodTypes = this.products.foodTypes;
   readonly foodTypeLabels = FOOD_TYPE_LABELS;
   readonly selectedFoodType = this.products.selectedFoodTypeSignal;
   readonly pullDistance = signal(0);
+  private filterResizeObserver: ResizeObserver | null = null;
   readonly foodTypeOptions = computed<DefaultSelectOption[]>(() => [
     ...this.foodTypes.map((type) => ({ value: type, label: this.foodTypeLabels[type] })),
     { value: 'all', label: 'Все' },
@@ -52,6 +68,18 @@ export class ShopProductsPanelComponent {
         this.products.load(this.locationId(), id);
       }
     });
+  }
+
+  ngAfterViewInit(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+
+    this.filterResizeObserver = new ResizeObserver(() => this.updateFilterLayout());
+    this.filterResizeObserver.observe(this.productsHeader().nativeElement);
+    this.filterResizeObserver.observe(this.productsFilter().nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.filterResizeObserver?.disconnect();
   }
 
   onFilter(type: string): void {
@@ -87,5 +115,37 @@ export class ShopProductsPanelComponent {
 
   onRefreshRequested(): void {
     if (!this.products.isLoading()) this.reload();
+  }
+
+  private updateFilterLayout(): void {
+    const header = this.productsHeader().nativeElement;
+    const filter = this.productsFilter().nativeElement;
+    if (filter.getClientRects().length === 0) return;
+
+    if (this.useCompactFilter()) {
+      const flowChildren = Array.from(header.children)
+        .filter((child) => child !== filter && child.getClientRects().length > 0);
+      const fixedWidth = flowChildren
+        .filter((child) => !child.matches('.products-mobile-filter'))
+        .reduce((width, child) => width + child.getBoundingClientRect().width, 0);
+      const gap = Number.parseFloat(getComputedStyle(header).columnGap) || 0;
+      const gapCount = Math.max(flowChildren.length - 1, 0);
+      const availableWidth = header.clientWidth - fixedWidth - gap * gapCount;
+      const requiredWidth = filter.getBoundingClientRect().width;
+
+      if (availableWidth >= requiredWidth + 1) this.useCompactFilter.set(false);
+      return;
+    }
+
+    const tabs = filter.querySelectorAll<HTMLElement>('[role="tab"]');
+    const firstTabTop = tabs[0]?.getBoundingClientRect().top;
+    const firstTabHeight = tabs[0]?.getBoundingClientRect().height;
+    if (firstTabTop === undefined || firstTabHeight === undefined) return;
+
+    const wraps = Array.from(tabs).some((tab) => {
+      const bounds = tab.getBoundingClientRect();
+      return bounds.top > firstTabTop + 1 || bounds.height > firstTabHeight + 1;
+    });
+    if (wraps) this.useCompactFilter.set(true);
   }
 }
