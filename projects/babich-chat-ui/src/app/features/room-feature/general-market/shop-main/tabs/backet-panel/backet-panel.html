@@ -12,19 +12,17 @@
       <default-button class="backet-retry-button" label="Повторить" size="xs" type="primary" (click)="retryLoad()" [disabled]="products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
       <span class="backet-pull-hint">Потяните список вниз, чтобы повторить</span>
     </div>
-  } @else if (products.isLoading() && !isCheckingBalance()) {
-    <div class="backet-payment-info">Загружаем данные магазина...</div>
   }
 
   <div
     class="backet-list"
     appPullToRefresh
-    [appPullToRefreshDisabled]="products.isLoading() || isCheckingBalance() || isPaying()"
+    [appPullToRefreshDisabled]="products.isLoading() || pullRefreshing() || isCheckingBalance() || isPaying()"
     (pullDistanceChange)="onPullDistanceChange($event)"
     (refreshRequested)="onRefreshRequested()"
   >
     <app-pull-to-refresh-indicator
-      [refreshing]="products.isLoading() && !isCheckingBalance()"
+      [refreshing]="pullRefreshing() || (products.isLoading() && !isCheckingBalance())"
       [pullDistance]="pullDistance()"
       label="Обновление корзины и остатков"
     />

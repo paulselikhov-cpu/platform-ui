@@ -17,6 +17,7 @@ export class PullToRefreshDirective {
   readonly appPullToRefreshDisabled = input(false, { transform: booleanAttribute });
   readonly refreshRequested = output<void>();
   readonly pullDistanceChange = output<number>();
+  readonly pullingChange = output<boolean>();
 
   private pullStartY: number | null = null;
   private pullDistanceValue = 0;
@@ -30,6 +31,7 @@ export class PullToRefreshDirective {
     this.pullStartY =
       touch && this.elementRef.nativeElement.scrollTop <= 0 ? touch.clientY : null;
     this.setPullDistance(0);
+    this.pullingChange.emit(this.pullStartY != null);
   }
 
   @HostListener('touchmove', ['$event'])
@@ -42,10 +44,12 @@ export class PullToRefreshDirective {
     const distance = touch.clientY - this.pullStartY;
     if (distance <= 0) {
       this.pullStartY = null;
+      this.pullingChange.emit(false);
       this.setPullDistance(0);
       return;
     }
 
+    event.preventDefault();
     this.setPullDistance(Math.min(distance, 80));
   }
 
@@ -64,6 +68,7 @@ export class PullToRefreshDirective {
       !this.appPullToRefreshDisabled() &&
       this.pullDistanceValue >= this.PULL_REFRESH_THRESHOLD;
     this.pullStartY = null;
+    this.pullingChange.emit(false);
     this.setPullDistance(0);
     if (shouldRefresh) this.refreshRequested.emit();
   }

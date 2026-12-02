@@ -173,11 +173,6 @@
   display: none;
 }
 
-.backet-payment-info {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
 @media (max-width: 900px) {
   .backet-panel .backet-actions .backet-refresh-button,
   .backet-panel .backet-payment-error .backet-retry-button {

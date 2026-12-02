@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnDestroy, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ShopCartService, CartItem } from '../../services/shop-cart.service';
 import { ShopProductsService } from '../../services/shop-products.service';
@@ -24,7 +24,7 @@ import { finalize } from 'rxjs';
   styleUrl: './backet-panel.scss',
   standalone: true,
 })
-export class BacketPanelComponent {
+export class BacketPanelComponent implements OnDestroy {
   readonly cart = inject(ShopCartService);
   readonly products = inject(ShopProductsService);
   private readonly shopApi = inject(ShopApiService);
@@ -40,8 +40,10 @@ export class BacketPanelComponent {
   readonly isConfirmOpen = signal(false);
   readonly isCheckingBalance = signal(false);
   readonly isPaying = signal(false);
+  readonly pullRefreshing = signal(false);
   readonly pullDistance = signal(0);
   readonly coinBalance = this.products.balance;
+  private pullRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   readonly paymentConfirmConfig = computed<ConfirmModalConfig>(() => ({
     title: 'Оплата покупки',
     message: `Вы уверены, что хотите оплатить покупку на сумму <b>${this.total()} ₽</b>?`,
@@ -58,6 +60,13 @@ export class BacketPanelComponent {
         this.products.load(this.locationId(), id);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.pullRefreshTimer !== null) {
+      clearTimeout(this.pullRefreshTimer);
+      this.pullRefreshTimer = null;
+    }
   }
 
   /** Найти товар по стабильному коду, включая корзины из прежних сессий. */
@@ -162,9 +171,20 @@ export class BacketPanelComponent {
   }
 
   onRefreshRequested(): void {
-    if (!this.products.isLoading() && !this.isCheckingBalance() && !this.isPaying()) {
-      this.retryLoad();
-    }
+    if (this.products.isLoading() || this.pullRefreshing() || this.isCheckingBalance() || this.isPaying()) return;
+
+    const startedAt = Date.now();
+    this.pullRefreshing.set(true);
+    this.retryLoad();
+    this.finishPullRefresh(startedAt);
+  }
+
+  private finishPullRefresh(startedAt: number): void {
+    const remaining = Math.max(0, 700 - (Date.now() - startedAt));
+    this.pullRefreshTimer = setTimeout(() => {
+      this.pullRefreshTimer = null;
+      this.pullRefreshing.set(false);
+    }, remaining);
   }
 
   private getCartValidationError(allowDuringRefresh = false): string | null {
