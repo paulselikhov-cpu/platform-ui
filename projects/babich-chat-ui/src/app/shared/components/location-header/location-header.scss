@@ -39,7 +39,7 @@
         min-width: 0;
 
         .location-header__name {
-            font-size: 12px;
+            font-size: var(--font-size-xs);
             font-weight: bold;
             color: var(--color-text-primary);
             font-family: var(--font-ui);
@@ -52,7 +52,7 @@
             display: flex;
             align-items: center;
             gap: 5px;
-            font-size: 10px;
+            font-size: var(--font-size-xs);
             color: var(--color-accent);
             font-family: var(--font-ui);
             font-style: italic;
@@ -75,7 +75,7 @@
         }
 
         .location-header__desc {
-            font-size: 10px;
+            font-size: var(--font-size-xs);
             color: var(--color-text-muted);
             font-family: var(--font-ui);
             white-space: nowrap;
@@ -85,7 +85,7 @@
     }
 
     .location-header__status {
-        font-size: 11px;
+        font-size: var(--font-size-xs);
         font-family: var(--font-ui);
         color: var(--color-text-muted);
         flex-shrink: 0;

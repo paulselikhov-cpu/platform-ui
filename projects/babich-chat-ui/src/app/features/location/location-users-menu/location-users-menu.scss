@@ -53,7 +53,7 @@
     min-height: 64px;
     text-align: center;
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     letter-spacing: 0.5px;
     padding: 16px 8px;
     text-transform: uppercase;
@@ -70,7 +70,7 @@
     &-inline {
         min-height: 0;
         padding: 8px;
-        font-size: 10px;
+        font-size: var(--font-size-xs);
     }
 }
 
@@ -169,7 +169,7 @@
     border: 1px solid var(--color-border);
     background: var(--color-bg-secondary);
     color: var(--color-text-primary);
-    font-size: 10px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     text-transform: uppercase;
 
@@ -183,7 +183,7 @@
 .user-name {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -191,7 +191,7 @@
 }
 
 .last-seen {
-    font-size: 9px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     letter-spacing: 0.3px;
 }

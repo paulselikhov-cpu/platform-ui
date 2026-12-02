@@ -68,7 +68,7 @@ app-message-input {
 }
 
 .system-icon {
-  font-size: var(--font-size-xs, 11px);
+  font-size: var(--font-size-xs);
 }
 
 .chat-loading {
@@ -155,7 +155,7 @@ app-message-input {
   margin: 0 6px;
   padding: 4px 8px;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   border: var(--border-w) inset var(--color-border);
 
   &--error {

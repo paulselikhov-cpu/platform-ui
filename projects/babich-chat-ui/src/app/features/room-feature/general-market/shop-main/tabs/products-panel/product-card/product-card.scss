@@ -12,6 +12,6 @@
 .product-qty {
   min-width: 18px;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-primary);
 }

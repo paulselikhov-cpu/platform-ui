@@ -54,7 +54,7 @@ app-context-menu.auth-card__settings {
 }
 
 .auth-title {
-  font-size: 24px;
+  font-size: var(--font-size-2xl);
   font-weight: 700;
   color: var(--color-text-primary);
   margin-top: var(--spacing-sm);

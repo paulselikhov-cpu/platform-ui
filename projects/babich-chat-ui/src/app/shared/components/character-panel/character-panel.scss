@@ -62,14 +62,14 @@
   }
 
   &__name {
-    font-size: 15px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     color: var(--color-text-primary);
     font-family: var(--font-mono);
   }
 
   &__username {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     font-family: var(--font-mono);
   }
@@ -101,7 +101,7 @@
   }
 
   &__section-title {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -119,13 +119,13 @@
   }
 
   &__app-title {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-primary);
     font-family: var(--font-mono);
   }
 
   &__app-content {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     margin-top: 2px;
     font-family: var(--font-mono);

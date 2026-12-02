@@ -37,7 +37,7 @@
 
 .window-titlebar-text {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: var(--color-title-bar-text);
   letter-spacing: 0.5px;
   text-transform: uppercase;

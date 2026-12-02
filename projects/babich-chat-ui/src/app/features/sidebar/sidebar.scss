@@ -28,14 +28,14 @@
   justify-content: center;
   background: var(--color-accent);
   color: #fff;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: bold;
   border-radius: 4px;
   font-family: var(--font-mono);
 }
 
 .sidebar-user-name {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: var(--color-text-primary);
   max-width: 100px;
   overflow: hidden;

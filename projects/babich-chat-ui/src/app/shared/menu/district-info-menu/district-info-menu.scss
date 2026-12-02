@@ -33,7 +33,7 @@
 
     &__title {
         margin: 0;
-        font-size: 16px;
+        font-size: var(--font-size-md);
         font-weight: bold;
         color: var(--color-text-primary);
     }
