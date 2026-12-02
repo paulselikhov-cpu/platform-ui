@@ -5,6 +5,7 @@ import { ShopProductsService } from '../../services/shop-products.service';
 import { ConfirmModal, ConfirmModalConfig } from '../../../../../../shared/components/modals/confirm-modal/confirm-modal';
 import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
 import { ShopApiService, getShopErrorMessage } from '../../../../../../services/backend-services/http/shop-api.service';
+import { MessageService } from '../../../../../../services/message.service';
 import { IShopPurchaseRequest } from '../../../../../../models/shop/shop.interface';
 import { PullToRefreshDirective } from '../../../../../../shared/directives/pull-to-refresh.directive';
 import { PullToRefreshIndicator } from '../../../../../../shared/components/pull-to-refresh-indicator/pull-to-refresh-indicator';
@@ -27,6 +28,7 @@ export class BacketPanelComponent {
   readonly cart = inject(ShopCartService);
   readonly products = inject(ShopProductsService);
   private readonly shopApi = inject(ShopApiService);
+  private readonly toast = inject(MessageService);
 
   readonly roomId = input.required<number>();
   readonly locationId = input.required<number>();
@@ -39,7 +41,6 @@ export class BacketPanelComponent {
   readonly isCheckingBalance = signal(false);
   readonly isPaying = signal(false);
   readonly pullDistance = signal(0);
-  readonly paymentError = signal<string | null>(null);
   readonly coinBalance = this.products.balance;
   readonly paymentConfirmConfig = computed<ConfirmModalConfig>(() => ({
     title: 'Оплата покупки',
@@ -70,10 +71,9 @@ export class BacketPanelComponent {
 
   onPay(): void {
     if (this.isCheckingBalance() || this.isPaying()) return;
-    this.paymentError.set(null);
     const validationError = this.getCartValidationError();
     if (validationError) {
-      this.paymentError.set(validationError);
+      this.toast.error(validationError);
       return;
     }
 
@@ -87,18 +87,18 @@ export class BacketPanelComponent {
         if (this.locationId() !== locationId || this.characterId() !== characterId) return;
         const refreshedCartError = this.getCartValidationError(true);
         if (refreshedCartError) {
-          this.paymentError.set(refreshedCartError);
+          this.toast.error(refreshedCartError);
           return;
         }
         if (this.total() > balance) {
-          this.paymentError.set(`Недостаточно монет: нужно ${this.total()}, доступно ${balance}`);
+          this.toast.error(`Недостаточно монет: нужно ${this.total()}, доступно ${balance}`);
           return;
         }
         this.isConfirmOpen.set(true);
       },
       error: (error: unknown) => {
         if (this.locationId() === locationId && this.characterId() === characterId) {
-          this.paymentError.set(getShopErrorMessage(error));
+          this.toast.error(getShopErrorMessage(error));
         }
       },
     });
@@ -110,12 +110,12 @@ export class BacketPanelComponent {
     const validationError = this.getCartValidationError();
     if (validationError) {
       this.isConfirmOpen.set(false);
-      this.paymentError.set(validationError);
+      this.toast.error(validationError);
       return;
     }
     if (this.coinBalance() === null) {
       this.isConfirmOpen.set(false);
-      this.paymentError.set('Не удалось получить баланс персонажа');
+      this.toast.error('Не удалось получить баланс персонажа');
       return;
     }
 
@@ -124,14 +124,13 @@ export class BacketPanelComponent {
       const good = this.goodById(item.itemId);
       if (!good) {
         this.isConfirmOpen.set(false);
-        this.paymentError.set(`Товар «${item.name}» больше не доступен в магазине`);
+        this.toast.error(`Товар «${item.name}» больше не доступен в магазине`);
         return;
       }
       request.items.push({ itemId: good.stockItemId, quantity: item.qty });
     }
 
     this.isConfirmOpen.set(false);
-    this.paymentError.set(null);
     this.isPaying.set(true);
     const locationId = this.locationId();
     const characterId = this.characterId();
@@ -144,7 +143,7 @@ export class BacketPanelComponent {
       },
       error: (error: unknown) => {
         if (this.locationId() === locationId && this.characterId() === characterId) {
-          this.paymentError.set(getShopErrorMessage(error));
+          this.toast.error(getShopErrorMessage(error));
         }
       },
     });

@@ -58,10 +58,6 @@
     <default-button label="Оплатить" type="success" (click)="onPay()" [disabled]="isEmpty() || products.isLoading() || isCheckingBalance() || isPaying()"></default-button>
   </div>
 
-  @if (paymentError()) {
-    <div class="backet-payment-error">{{ paymentError() }}</div>
-  }
-
   @if (isConfirmOpen()) {
     <app-confirm-modal
       [config]="paymentConfirmConfig()"
