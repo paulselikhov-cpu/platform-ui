@@ -30,6 +30,7 @@ import { DistrictTabView } from '../views/district-tab-view/district-tab-view';
 import { SettingsScreen } from '../views/settings-screen/settings-screen';
 import { MessageService } from '../../../services/message.service';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
+import { DefaultList } from '../../../shared/default-components/default-list/default-list';
 import { DefaultGhostButton } from '../../../shared/default-components/default-ghost-button/default-ghost-button';
 import { DefaultSteps } from '../../../shared/default-components/default-steps/default-steps';
 import { DefaultGhostInput } from '../../../shared/default-components/default-ghost-input/default-ghost-input';
@@ -59,7 +60,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
     MobileTabBar, SwipeBackDirective, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
     CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
-    DefaultButtonComponent, DefaultGhostButton,
+    DefaultButtonComponent, DefaultList, DefaultGhostButton,
     MessageSelectionActions,
     DefaultSteps, DefaultGhostInput,
   ],

@@ -195,20 +195,20 @@
             [showInventoryButton]="false"
             [showDistrictMenu]="false"
           />
-          <default-button
-            class="mobile__profile-action"
-            label="🎒 Инвентарь"
-            type="secondary"
-            size="s"
-            (buttonClick)="state.openInventory()"
-          />
-          <default-button
-            class="mobile__profile-action"
-            label="🧹 Работать"
-            type="secondary"
-            size="s"
-            (buttonClick)="onWorkClicked(false)"
-          />
+          <app-default-list class="mobile__profile-actions">
+            <default-button
+              label="🎒 Инвентарь"
+              type="secondary"
+              size="s"
+              (buttonClick)="state.openInventory()"
+            />
+            <default-button
+              label="🧹 Работать"
+              type="secondary"
+              size="s"
+              (buttonClick)="onWorkClicked(false)"
+            />
+          </app-default-list>
         </div>
       }
       @case ("settings") {
