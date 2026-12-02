@@ -2,7 +2,15 @@
   <div class="district-select-card">
     <div class="district-select-header">
       <h1 class="district-select-title">Выберите район.</h1>
-      <app-context-menu [menuItems]="menuItems" />
+      <div class="district-select-actions">
+        <app-context-menu
+          [menuItems]="settingsMenuItems"
+          triggerIcon="⚙️"
+          triggerLabel="Настройки"
+          [plainTrigger]="true"
+        />
+        <app-context-menu [menuItems]="menuItems" />
+      </div>
     </div>
     <p class="district-select-subtitle">Определите, в каком районе города вы хотите начать свою жизнь</p>
 
@@ -11,15 +19,10 @@
     } @else {
       <div class="district-list">
         @for (district of districts(); track district.id) {
-          @let isSelected = selectedDistrict()?.id === district.id;
-          @let character = isSelected ? characterForSelected() : null;
+          @let character = charactersByDistrict()[district.id];
+          @let isCheckingCharacter = checkingDistrictIds().has(district.id);
 
-          <div
-            class="district-card"
-            [class.district-card--selected]="isSelected"
-            [class.district-card--selection-locked]="characterLookupComplete() && !isChangingDistrict"
-            (click)="selectDistrict(district)"
-          >
+          <div class="district-card">
             <!-- Заголовок и описание района -->
             <h3 class="district-card-name">{{ district.name }}</h3>
             @if (district.description) {
@@ -38,44 +41,41 @@
               </div>
             }
 
-            <!-- Блок с персонажем для выбранного района -->
-            @if (isSelected) {
-              <div class="district-card-character">
-                @if (checkingCharacter()) {
-                  <div class="district-card-character-loading">Проверка персонажа...</div>
-                } @else if (character) {
-                  <div class="character-profile">
-                    <div class="character-profile-avatar">
-                      @if (character.avatarUrl) {
-                        <img [src]="character.avatarUrl" [alt]="character.characterName" class="character-profile-avatar-img" />
-                      } @else {
-                        <div class="character-profile-avatar-placeholder">
-                          {{ character.characterName.charAt(0) || '?' }}
-                        </div>
+            <div class="district-card-character">
+              @if (isCheckingCharacter) {
+                <div class="district-card-character-loading">Проверка персонажа...</div>
+              } @else if (character) {
+                <div class="character-profile">
+                  <div class="character-profile-avatar">
+                    @if (character.avatarUrl) {
+                      <img [src]="character.avatarUrl" [alt]="character.characterName" class="character-profile-avatar-img" />
+                    } @else {
+                      <div class="character-profile-avatar-placeholder">
+                        {{ character.characterName.charAt(0) || '?' }}
+                      </div>
+                    }
+                  </div>
+                  <div class="character-profile-info">
+                    <span class="character-profile-name">{{ character.characterName }}</span>
+                    <div class="character-profile-stats">
+                      <span class="character-profile-stat" title="Рейтинг">⭐ {{ character.rating || 0 }}</span>
+                      <span class="character-profile-stat" title="Монеты">🪙 {{ character.coinBalance || 0 }}</span>
+                      @if (character.gameStatus) {
+                        <span class="character-profile-stat" title="Статус">
+                          📋 {{ character.gameStatus === 'HOMELESS' ? 'Без жилья' : 'Житель' }}
+                        </span>
                       }
                     </div>
-                    <div class="character-profile-info">
-                      <span class="character-profile-name">{{ character.characterName }}</span>
-                      <div class="character-profile-stats">
-                        <span class="character-profile-stat" title="Рейтинг">⭐ {{ character.rating || 0 }}</span>
-                        <span class="character-profile-stat" title="Монеты">🪙 {{ character.coinBalance || 0 }}</span>
-                        @if (character.gameStatus) {
-                          <span class="character-profile-stat" title="Статус">
-                            📋 {{ character.gameStatus === 'HOMELESS' ? 'Без жилья' : 'Житель' }}
-                          </span>
-                        }
-                      </div>
-                    </div>
-                    <default-button class="entry-button" label="Войти в район" type="secondary" [stopClickPropagation]="true" (buttonClick)="enterDistrict()"></default-button>
                   </div>
-                } @else {
-                  <div class="district-card-character-empty">
-                    <p class="district-card-character-empty-text">У вас ещё нет персонажа в этом районе</p>
-                    <default-button label="Создать персонажа" [stopClickPropagation]="true" (buttonClick)="createCharacter()"></default-button>
-                  </div>
-                }
-              </div>
-            }
+                  <default-button class="entry-button" label="Войти в район" type="secondary" (buttonClick)="enterDistrict(district)"></default-button>
+                </div>
+              } @else {
+                <div class="district-card-character-empty">
+                  <p class="district-card-character-empty-text">У вас ещё нет персонажа в этом районе</p>
+                  <default-button label="Создать персонажа" (buttonClick)="createCharacter(district)"></default-button>
+                </div>
+              }
+            </div>
           </div>
         }
       </div>

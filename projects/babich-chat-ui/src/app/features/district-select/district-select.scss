@@ -20,11 +20,14 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     margin-bottom: var(--spacing-xs);
+  }
 
-    app-context-menu {
-      grid-column: 3;
-      justify-self: end;
-    }
+  &-actions {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: var(--spacing-xs);
   }
 
   &-title {
@@ -62,27 +65,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--spacing-md);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-
-  &:hover:not(.district-card--selected) {
-    border-color: var(--color-accent);
-    background: rgba(var(--color-accent-rgb), 0.05);
-  }
-
-  &--selection-locked {
-    cursor: default;
-    pointer-events: none;
-
-    default-button {
-      pointer-events: auto;
-    }
-
-    &:hover:not(.district-card--selected) {
-      border-color: var(--color-border);
-      background: var(--color-bg-tertiary);
-    }
-  }
 
   &-name {
     font-size: var(--font-size-md);
@@ -117,13 +99,6 @@
     padding: 2px var(--spacing-xs);
     border-radius: var(--radius-full);
     border: 1px solid var(--color-border);
-  }
-
-  /* Выбранный район */
-  &--selected {
-    border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-secondary));
-    box-shadow: 0 0 0 1px var(--color-accent);
   }
 
   /* Блок персонажа внутри карточки района */
@@ -267,12 +242,6 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
-
-    &--selected {
-      border-color: var(--color-accent);
-      background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-secondary));
-      box-shadow: 0 0 0 1px var(--color-accent);
-    }
   }
 
   .character-profile {
