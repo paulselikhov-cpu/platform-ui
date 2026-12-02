@@ -1,7 +1,7 @@
 // Всплывающие уведомления. Позиция — токенами темы, цвета — только var(--...).
 .toast-container {
   position: fixed;
-  top: calc(var(--mobile-safe-top) + var(--spacing-md));
+  top: calc(var(--mobile-safe-top) + var(--spacing-sm));
   right: var(--spacing-md);
   z-index: 2000;
   display: flex;
@@ -36,6 +36,9 @@
   text-align: left;
   cursor: pointer;
   pointer-events: auto;
+  touch-action: pan-y;
+  translate: 0 0;
+  transition: translate 180ms ease-out;
   animation: toast-in var(--transition-normal);
 
   &--success {
@@ -60,6 +63,10 @@
 
   &--repeat {
     animation: toast-shake 420ms ease-in-out;
+  }
+
+  &--swiping {
+    transition: none;
   }
 }
 

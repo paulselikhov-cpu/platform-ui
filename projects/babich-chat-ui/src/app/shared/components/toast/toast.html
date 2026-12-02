@@ -8,6 +8,12 @@
     [class.toast--info]="t.kind === 'info'"
     [class.toast--warning]="t.kind === 'warning'"
     [class.toast--repeat]="t.repeated"
+    [class.toast--swiping]="swipingToastId() === t.id"
+    [style.translate]="swipingToastId() === t.id ? swipeOffsetX() + 'px' : null"
+    (pointerdown)="startSwipe($event, t.id)"
+    (pointermove)="moveSwipe($event)"
+    (pointerup)="endSwipe($event)"
+    (pointercancel)="cancelSwipe($event)"
     (click)="messageService.remove(t.id)"
   >
     {{ t.text }}
