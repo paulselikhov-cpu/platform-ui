@@ -1,10 +1,9 @@
 <div class="backet-panel">
-  <div class="backet-header">
-    <span class="backet-total">Итого: {{ total() | currency:'₽' }}</span>
-    @if (coinBalance() !== null) {
-      <span class="backet-balance">Баланс: {{ coinBalance() | currency:'₽' }}</span>
-    }
-  </div>
+  <app-pull-to-refresh-indicator
+    [refreshing]="pullRefreshing() || (products.isLoading() && !isCheckingBalance())"
+    [pullDistance]="pullDistance()"
+    label="Обновление корзины и остатков"
+  />
 
   @if (products.error()) {
     <div class="backet-payment-error" role="alert">
@@ -21,11 +20,6 @@
     (pullDistanceChange)="onPullDistanceChange($event)"
     (refreshRequested)="onRefreshRequested()"
   >
-    <app-pull-to-refresh-indicator
-      [refreshing]="pullRefreshing() || (products.isLoading() && !isCheckingBalance())"
-      [pullDistance]="pullDistance()"
-      label="Обновление корзины и остатков"
-    />
     @for (item of items(); track item.itemId) {
     <div class="backet-item">
       <span class="backet-item-image">{{ goodById(item.itemId)?.image ?? '❓' }}</span>
@@ -49,6 +43,14 @@
       <div class="backet-empty">Корзина пуста</div>
     }
   </div>
+
+  <div class="backet-header">
+    <span class="backet-total">Итого: {{ total() | currency:'₽' }}</span>
+    @if (coinBalance() !== null) {
+      <span class="backet-balance">Баланс: {{ coinBalance() | currency:'₽' }}</span>
+    }
+  </div>
+  <hr class="default-divider" />
 
   <div class="backet-actions">
     <default-button class="backet-refresh-button" label="Обновить" size="m" type="primary" (click)="retryLoad()" [disabled]="isInitialLoading() || isCheckingBalance() || isPaying()"></default-button>

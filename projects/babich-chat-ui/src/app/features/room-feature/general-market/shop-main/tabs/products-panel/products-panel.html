@@ -1,4 +1,10 @@
 <div class="products-panel">
+  <app-pull-to-refresh-indicator
+    [refreshing]="pullRefreshing() || (products.isLoading() && !isInitialLoading())"
+    [pullDistance]="pullDistance()"
+    label="Обновление товаров"
+  />
+
   <div
     #productsHeader
     class="products-header"
@@ -42,11 +48,6 @@
     (pullDistanceChange)="onPullDistanceChange($event)"
     (refreshRequested)="onRefreshRequested()"
   >
-    <app-pull-to-refresh-indicator
-      [refreshing]="pullRefreshing() || (products.isLoading() && !isInitialLoading())"
-      [pullDistance]="pullDistance()"
-      label="Обновление товаров"
-    />
     <div class="products-grid">
       @for (good of goods(); track good.itemId) {
         <app-shop-product-card
