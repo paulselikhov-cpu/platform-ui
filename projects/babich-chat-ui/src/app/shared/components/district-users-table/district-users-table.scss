@@ -31,15 +31,16 @@
 
   .district-users__footer {
     position: fixed;
-    right: var(--spacing-md);
-    bottom: calc(var(--mobile-tab-bar-height-total) + var(--spacing-sm));
-    left: var(--spacing-md);
+    right: var(--spacing-xl);
+    bottom: calc(var(--mobile-tab-bar-height-total) + var(--spacing-md));
+    left: var(--spacing-xl);
+    max-width: 32rem;
+    margin-inline: auto;
     z-index: 10;
-    padding: var(--spacing-sm) 0;
-    background: var(--color-bg-primary);
   }
 
   .district-users__footer default-button {
+    --btn-disabled-opacity: 1;
     width: 100%;
   }
 }
