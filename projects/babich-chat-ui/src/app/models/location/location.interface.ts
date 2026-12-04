@@ -33,6 +33,10 @@ export interface ILocation {
   inviteCode?: string;
   isPublic?: boolean;
   template?: ILocationTemplate;
+  templateImageUrl?: string | null;
+  xpLocation?: number;
+  locationLevel?: number;
+  xpThreshold?: number;
   memberRole?: 'OWNER' | 'MODERATOR' | 'MEMBER' | 'SYSTEM';
 }
 

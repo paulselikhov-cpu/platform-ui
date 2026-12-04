@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ILocation, ILocationTemplate, ICreateLocationRequest, IRoom } from '../../../models/location/location.interface';
+import type { IDistrictLocationAdmin } from '../../../models/location/district-location-admin.interface';
 
 @Injectable({ providedIn: 'root' })
 export class LocationService {
@@ -58,6 +59,21 @@ export class LocationService {
     return this.http.get<ILocation>(`${this.baseUrl()}/${locationId}`, {
       params: { characterId: characterId.toString() }
     });
+  }
+
+  getDistrictLocations(districtId: number): Observable<IDistrictLocationAdmin[]> {
+    return this.http.get<IDistrictLocationAdmin[]>(`${this.baseUrl()}/district/${districtId}`);
+  }
+
+  updateDistrictLocationXp(
+    districtId: number,
+    locationId: number,
+    xpLocation: number,
+  ): Observable<IDistrictLocationAdmin> {
+    return this.http.put<IDistrictLocationAdmin>(
+      `${this.baseUrl()}/district/${districtId}/${locationId}/xp`,
+      { xpLocation },
+    );
   }
 
   leaveLocation(locationId: number, characterId: number): Observable<void> {

@@ -1,22 +1,13 @@
-<div class="district-users">
-  <app-default-table
-    collapsible
-    isSimpleMode
-    trackKey="id"
-    [columns]="columns"
-    [items]="filtered()"
-    [loading]="loading()"
-    [disabled]="saving()"
-    [hideSearchWhenExpanded]="true"
-    emptyText="Персонажей не найдено"
-    searchLabel="Поиск: имя персонажа или аккаунт"
-    [searchValue]="query()"
-    (searchChange)="query.set($event)"
-    (cellChange)="onCellChange($event)"
-  />
-
-  <div class="district-users__footer">
-    <default-button type="success" label="Сохранить" [disabled]="saving() || !hasChanges()"
-      (click)="save()"></default-button>
-  </div>
-</div>
+<app-district-admin-table
+  [columns]="columns"
+  [items]="filtered()"
+  [loading]="loading()"
+  [saving]="saving()"
+  [hasChanges]="hasChanges()"
+  emptyText="Персонажей не найдено"
+  searchLabel="Поиск: имя персонажа или аккаунт"
+  [searchValue]="query()"
+  (searchChange)="query.set($event)"
+  (cellChange)="onCellChange($event)"
+  (save)="save()"
+/>

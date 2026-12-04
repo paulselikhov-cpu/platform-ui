@@ -64,6 +64,7 @@ export const routes: Routes = [
       { path: 'district/info/settings/election', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'election' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'district/info/settings/recall', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'recall' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'district/info/settings/roles', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'roles' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'district/info/settings/locations', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'district/info/settings/transactions', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'transactions' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'me', data: { page: 'profile', tab: 'profile' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'settings/theme', data: { page: 'settings', tab: 'profile', settingsPage: 'theme' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },

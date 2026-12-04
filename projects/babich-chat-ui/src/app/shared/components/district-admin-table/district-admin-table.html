@@ -1,0 +1,26 @@
+<div class="district-admin-table">
+  <app-default-table
+    collapsible
+    isSimpleMode
+    [trackKey]="trackKey()"
+    [columns]="columns()"
+    [items]="items()"
+    [loading]="loading()"
+    [disabled]="saving()"
+    [hideSearchWhenExpanded]="true"
+    [emptyText]="emptyText()"
+    [searchLabel]="searchLabel()"
+    [searchValue]="searchValue()"
+    (searchChange)="searchChange.emit($event)"
+    (cellChange)="cellChange.emit($event)"
+  />
+
+  <div class="district-admin-table__footer">
+    <default-button
+      type="success"
+      label="Сохранить"
+      [disabled]="saving() || !hasChanges()"
+      (click)="save.emit()"
+    />
+  </div>
+</div>

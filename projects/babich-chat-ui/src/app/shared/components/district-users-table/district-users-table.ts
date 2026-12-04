@@ -7,26 +7,23 @@ import {
   input,
   signal,
 } from '@angular/core';
-import {
-  IChatUser,
-} from '../../../models/chatUser/chatUser.interface';
+import type { IChatUser } from '../../../models/chatUser/chatUser.interface';
 import { ChatUserService } from '../../../services/backend-services/http/chat-user.service';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageService } from '../../../services/message.service';
-import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
-import { DefaultTable,DTCellChange } from '../../default-components/default-table/default-table.component';
+import type { DTCellChange } from '../../default-components/default-table/default-table.component';
+import { DistrictAdminTable } from '../district-admin-table/district-admin-table';
 import { MobileTabBarActionService } from '../mobile/mobile-tab-bar/mobile-tab-bar-action.service';
 import { Editable, EditableKey, userTableColumns } from './district-users-table.const';
 
 /**
- * Универсальная админская таблица персонажей района
+ * Админская таблица персонажей района.
  */
 @Component({
   selector: 'app-district-users-table',
   standalone: true,
   templateUrl: './district-users-table.html',
-  styleUrl: './district-users-table.scss',
-  imports: [DefaultButtonComponent, DefaultTable, DefaultTable],
+  imports: [DistrictAdminTable],
 })
 export class DistrictUsersTable {
   readonly districtId = input.required<number>();

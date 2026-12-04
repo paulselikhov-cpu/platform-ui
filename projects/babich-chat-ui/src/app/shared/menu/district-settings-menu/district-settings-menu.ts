@@ -5,6 +5,7 @@ import { DistrictService } from '../../../services/backend-services/http/distric
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { DistrictSettings } from '../../../models/district/district-settings.interface';
 import { DistrictUsersTable } from '../../components/district-users-table/district-users-table';
+import { DistrictLocationsTable } from '../../components/district-locations-table/district-locations-table';
 import { ChatRole } from '../../../models/chatUser/chatUser.interface';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { DefaultGhostButton } from '../../default-components/default-ghost-button/default-ghost-button';
@@ -20,7 +21,7 @@ import { DistrictTransactionsTable } from '../../components/district-transaction
 import type { DefaultSize } from '../../default-components/default-base';
 import { ChatTabRouteStore } from '../../nav/chat-tab-route.store';
 
-type Page = 'menu' | 'election' | 'recall' | 'roles' | 'transactions';
+type Page = 'menu' | 'election' | 'recall' | 'roles' | 'locations' | 'transactions';
 
 const ELECTION_COLUMNS: DTColumn[] = [
   {
@@ -87,6 +88,7 @@ const RECALL_COLUMNS: DTColumn[] = [
   standalone: true,
   imports: [
     DistrictUsersTable,
+    DistrictLocationsTable,
     DefaultButtonComponent,
     DefaultGhostButton,
     DefaultTable,

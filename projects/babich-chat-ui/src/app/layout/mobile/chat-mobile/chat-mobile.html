@@ -141,8 +141,11 @@
         >
           <app-location-info-panel
             [location]="location"
-            [avatarUrl]="location.template?.imageUrl ?? null"
+            [avatarUrl]="location.templateImageUrl ?? location.template?.imageUrl ?? null"
             [icon]="headerIcon()"
+            [level]="location.locationLevel ?? null"
+            [xp]="location.xpLocation ?? null"
+            [xpToNextLevel]="location.xpThreshold ?? null"
             (close)="closeLocationInfo()"
           />
         </section>

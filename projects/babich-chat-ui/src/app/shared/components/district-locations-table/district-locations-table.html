@@ -1,0 +1,13 @@
+<app-district-admin-table
+  [columns]="columns"
+  [items]="filtered()"
+  [loading]="loading()"
+  [saving]="saving()"
+  [hasChanges]="hasChanges()"
+  [emptyText]="'Локации не найдены'"
+  [searchLabel]="'Поиск: название или код локации'"
+  [searchValue]="query()"
+  (searchChange)="query.set($event)"
+  (cellChange)="onCellChange($event)"
+  (save)="save()"
+/>

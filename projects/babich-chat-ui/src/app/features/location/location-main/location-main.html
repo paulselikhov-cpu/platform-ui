@@ -18,8 +18,11 @@
         <app-location-info-panel
             class="location-main__info"
             [location]="location()"
-            [avatarUrl]="location().template?.imageUrl ?? null"
+            [avatarUrl]="location().templateImageUrl ?? location().template?.imageUrl ?? null"
             [icon]="icon()"
+            [level]="location().locationLevel ?? null"
+            [xp]="location().xpLocation ?? null"
+            [xpToNextLevel]="location().xpThreshold ?? null"
             [showCloseButton]="false"
         />
         @if (screens().length > 0) {
