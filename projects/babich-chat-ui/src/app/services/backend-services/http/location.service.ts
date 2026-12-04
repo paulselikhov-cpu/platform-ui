@@ -76,6 +76,17 @@ export class LocationService {
     );
   }
 
+  updateDistrictLocationWalletBalance(
+    districtId: number,
+    locationId: number,
+    walletBalance: number,
+  ): Observable<IDistrictLocationAdmin> {
+    return this.http.put<IDistrictLocationAdmin>(
+      `${this.baseUrl()}/district/${districtId}/${locationId}/wallet-balance`,
+      { walletBalance },
+    );
+  }
+
   leaveLocation(locationId: number, characterId: number): Observable<void> {
     return this.http.delete<void>(
       `${this.baseUrl()}/${locationId}/leave?characterId=${characterId}`

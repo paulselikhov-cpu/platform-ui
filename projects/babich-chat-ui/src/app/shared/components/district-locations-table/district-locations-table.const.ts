@@ -6,6 +6,15 @@ export const locationTableColumns: DTColumn[] = [
   { key: 'type', label: 'Тип' },
   { key: 'locationLevel', label: 'Уровень' },
   {
+    key: 'walletBalance',
+    label: 'Баланс',
+    type: 'input',
+    inputType: 'number',
+    min: 0,
+    max: Number.MAX_SAFE_INTEGER,
+    width: '120px',
+  },
+  {
     key: 'xpLocation',
     label: 'XP',
     type: 'input',

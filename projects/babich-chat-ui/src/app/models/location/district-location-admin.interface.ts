@@ -6,6 +6,7 @@ export interface IDistrictLocationAdmin {
   name: string;
   type: LocationType;
   xpLocation: number;
+  walletBalance: number;
   locationLevel: number;
   xpThreshold: number;
 }

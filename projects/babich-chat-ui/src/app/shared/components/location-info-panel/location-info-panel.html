@@ -23,6 +23,11 @@
 
     <app-default-list class="location-info-panel__stats" layout="grid-compact">
       <default-stat-card label="Уровень" [value]="level() ?? '—'" />
+      <default-stat-card
+        label="💰 Монеты"
+        [value]="location().walletBalance ?? '—'"
+        variant="warning"
+      />
       <default-stat-card label="⭐ XP">
         <div stat-content class="location-info-panel__progress-stat">
           @if (xpProgressPercent() !== null) {

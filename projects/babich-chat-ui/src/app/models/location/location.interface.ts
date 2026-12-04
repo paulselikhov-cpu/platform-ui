@@ -35,6 +35,7 @@ export interface ILocation {
   template?: ILocationTemplate;
   templateImageUrl?: string | null;
   xpLocation?: number;
+  walletBalance?: number;
   locationLevel?: number;
   xpThreshold?: number;
   memberRole?: 'OWNER' | 'MODERATOR' | 'MEMBER' | 'SYSTEM';
