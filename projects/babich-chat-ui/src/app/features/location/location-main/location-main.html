@@ -15,6 +15,13 @@
     </app-location-header>
 
     <section class="location-main__body">
+        <app-location-info-panel
+            class="location-main__info"
+            [location]="location()"
+            [avatarUrl]="location().template?.imageUrl ?? null"
+            [icon]="icon()"
+            [showCloseButton]="false"
+        />
         @if (screens().length > 0) {
             <app-default-list layout="grid">
                 @for (screen of screens(); track screen.id) {

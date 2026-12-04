@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, EMPTY } from 'rxjs';
@@ -26,6 +26,7 @@ import { CreateLocation } from '../../../features/location/create-location/creat
 import { FindLocation } from '../../../features/location/find-location/find-location';
 import { WorkPage } from '../../../features/economy/work-page/work-page';
 import { CharacterPanel } from '../../../shared/components/character-panel/character-panel';
+import { LocationInfoPanel } from '../../../shared/components/location-info-panel/location-info-panel';
 import { getInventoryTypeLabel, InventoryPage } from '../../../features/inventory/inventory-page';
 import { DistrictTabView } from '../views/district-tab-view/district-tab-view';
 import { SettingsScreen } from '../views/settings-screen/settings-screen';
@@ -63,7 +64,7 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
   imports: [
     MobileTabBar, SwipeBackDirective, PullToRefresh, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
-    CharacterPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
+    CharacterPanel, LocationInfoPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
     DefaultButtonComponent, DefaultList, DefaultGhostButton,
     MessageSelectionActions, DistrictSettingsButton, DistrictSettingsMenu,
     DefaultSteps, DefaultGhostInput,
@@ -142,6 +143,15 @@ export class ChatMobile {
   readonly sidebarSystemLocationsSearch = signal('');
   readonly profilePullDistance = signal(0);
   readonly profilePulling = signal(false);
+  readonly locationInfoOpen = signal(false);
+  readonly showLocationInfoTrigger = computed(() =>
+    !this.state.inventoryOpen() &&
+    this.state.panel() === 'location' &&
+    !this.state.locationLoading() &&
+    this.state.selectedLocation() != null &&
+    this.state.selectedRoom() === null &&
+    this.state.selectedFeatureId() === null,
+  );
   readonly profilePullTransform = computed(() => {
     const distance = this.profilePullDistance();
     return distance > 0 ? `translateY(${distance * 0.5}px)` : 'none';
@@ -158,6 +168,10 @@ export class ChatMobile {
   );
 
   constructor() {
+    effect(() => {
+      if (!this.showLocationInfoTrigger()) this.closeLocationInfo();
+    });
+
     effect(() => {
       if (this.state.panel() !== 'empty') this.locationSearchFocused.set(false);
     });
@@ -432,6 +446,19 @@ export class ChatMobile {
 
   onLocationSelected(location: Parameters<ChatShellState['onLocationSelected']>[0]): void {
     this.state.onLocationSelected(location);
+  }
+
+  toggleLocationInfo(): void {
+    this.locationInfoOpen.update((open) => !open);
+  }
+
+  closeLocationInfo(): void {
+    this.locationInfoOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeLocationInfo(): void {
+    if (this.locationInfoOpen()) this.closeLocationInfo();
   }
 
   onRoomSelected(room: Parameters<ChatShellState['onRoomSelected']>[0]): void {

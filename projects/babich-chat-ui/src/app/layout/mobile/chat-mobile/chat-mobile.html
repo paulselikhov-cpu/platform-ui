@@ -43,26 +43,39 @@
         }
       </div>
     
-      <div class="mobile__header-center"
-        [class.mobile__header-center--selection]="isChatScreen() && messageSelection.selectionMode()">
-        @if (state.inventoryOpen()) {
+      @if (showLocationInfoTrigger()) {
+        <button
+          class="mobile__header-center mobile__header-center--location-info"
+          type="button"
+          [attr.aria-label]="'Информация о локации ' + (state.selectedLocation()?.name ?? '')"
+          [attr.aria-expanded]="locationInfoOpen()"
+          (click)="toggleLocationInfo()"
+        >
           <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
-        } @else if (isChatScreen() && messageSelection.selectionMode()) {
-          <h1 class="mobile__header-title">{{ messageSelection.selectedCount() }}</h1>
-        } @else if (state.panel() === 'settings') {
-          @if (settingsHeaderTitle(); as title) {
+          <span class="mobile__header-info-icon" aria-hidden="true">ⓘ</span>
+        </button>
+      } @else {
+        <div class="mobile__header-center"
+          [class.mobile__header-center--selection]="isChatScreen() && messageSelection.selectionMode()">
+          @if (state.inventoryOpen()) {
+            <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
+          } @else if (isChatScreen() && messageSelection.selectionMode()) {
+            <h1 class="mobile__header-title">{{ messageSelection.selectedCount() }}</h1>
+          } @else if (state.panel() === 'settings') {
+            @if (settingsHeaderTitle(); as title) {
+              <h1 class="mobile__header-title">{{ title }}</h1>
+            } @else {
+              <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
+            }
+          } @else if (state.panel() === 'create' || state.panel() === 'find' || state.panel() === 'work') {
+            <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
+          } @else if (districtHeaderTitle; as title) {
             <h1 class="mobile__header-title">{{ title }}</h1>
           } @else {
             <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
           }
-        } @else if (state.panel() === 'create' || state.panel() === 'find' || state.panel() === 'work') {
-          <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
-        } @else if (districtHeaderTitle; as title) {
-          <h1 class="mobile__header-title">{{ title }}</h1>
-        } @else {
-          <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
-        }
-      </div>
+        </div>
+      }
     
       <div class="mobile__header-side mobile__header-side--end">
         @if (isChatScreen() && messageSelection.selectionMode()) {
@@ -110,6 +123,32 @@
         }
       </div>
   </header>
+
+  @if (locationInfoOpen()) {
+    @if (state.selectedLocation(); as location) {
+      <div class="mobile__location-info-layer">
+        <button
+          class="mobile__location-info-backdrop"
+          type="button"
+          aria-label="Закрыть информацию о локации"
+          (click)="closeLocationInfo()"
+        ></button>
+        <section
+          class="mobile__location-info-dialog"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-label]="'Информация о локации ' + location.name"
+        >
+          <app-location-info-panel
+            [location]="location"
+            [avatarUrl]="location.template?.imageUrl ?? null"
+            [icon]="headerIcon()"
+            (close)="closeLocationInfo()"
+          />
+        </section>
+      </div>
+    }
+  }
 
   <div
     class="mobile__content"

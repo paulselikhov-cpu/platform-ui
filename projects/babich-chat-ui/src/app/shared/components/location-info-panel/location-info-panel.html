@@ -1,0 +1,47 @@
+<div class="location-info-panel">
+  <div class="location-info-panel__profile-card">
+    <div class="location-info-panel__avatar-section">
+      @if (showCloseButton()) {
+        <button
+          class="location-info-panel__close"
+          type="button"
+          aria-label="Закрыть информацию о локации"
+          (click)="close.emit()"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      }
+      <div class="location-info-panel__avatar">
+        @if (avatarUrl()) {
+          <img [src]="avatarUrl()" [alt]="location().name" />
+        } @else {
+          <span aria-hidden="true">{{ icon() }}</span>
+        }
+      </div>
+      <div class="location-info-panel__name">{{ location().name }}</div>
+    </div>
+
+    <app-default-list class="location-info-panel__stats" layout="grid-compact">
+      <default-stat-card label="Уровень" [value]="level() ?? '—'" />
+      <default-stat-card label="⭐ XP">
+        <div stat-content class="location-info-panel__progress-stat">
+          @if (xpProgressPercent() !== null) {
+            <div class="location-info-panel__progress-bar">
+              <div
+                class="location-info-panel__progress-fill"
+                [style.width.%]="xpProgressPercent() ?? 0"
+              ></div>
+            </div>
+          }
+          <span>
+            @if (xp() !== null) {
+              {{ xp() }}@if (xpToNextLevel() !== null) {<span>/{{ xpToNextLevel() }}</span>}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+      </default-stat-card>
+    </app-default-list>
+  </div>
+</div>

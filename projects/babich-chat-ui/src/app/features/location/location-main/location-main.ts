@@ -6,6 +6,7 @@ import { switchMap } from 'rxjs/operators';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
 import { LocationFeature, LocationFeatureScreen } from '../../location-feature/location-feature.interface';
 import { LocationHeader } from '../../../shared/components/location-header/location-header';
+import { LocationInfoPanel } from '../../../shared/components/location-info-panel/location-info-panel';
 import { resolveLocationIcon } from '../location-icons';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultList } from '../../../shared/default-components/default-list/default-list';
@@ -21,7 +22,7 @@ import { OnlineTrackingService } from '../room-view/services/online-tracking.ser
  */
 @Component({
   selector: 'app-location-main',
-  imports: [LocationHeader, LocationUsersMenu, DefaultButtonComponent, DefaultList],
+  imports: [LocationHeader, LocationUsersMenu, LocationInfoPanel, DefaultButtonComponent, DefaultList],
   templateUrl: './location-main.html',
   styleUrl: './location-main.scss',
 })

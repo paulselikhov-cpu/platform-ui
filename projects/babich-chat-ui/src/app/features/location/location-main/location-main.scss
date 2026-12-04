@@ -33,4 +33,14 @@
         min-height: 0;
         background: var(--color-bg-primary);
     }
+
+    .location-main__info {
+        margin: var(--spacing-md);
+    }
+
+    @media (max-width: 900px) {
+        .location-main__info {
+            display: none;
+        }
+    }
 }

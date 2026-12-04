@@ -166,8 +166,59 @@
   min-width: 0; // без этого многоточие у заголовка не сработает
 }
 
+.mobile__header-center--location-info {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.mobile__header-info-icon {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
 .mobile__header-center--selection {
   transform: translateX(12px);
+}
+
+.mobile__location-info-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+
+.mobile__location-info-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--backdrop-bg);
+}
+
+.mobile__location-info-dialog {
+  --mobile-location-info-top: calc(
+    var(--mobile-safe-top) + var(--mobile-header-height) +
+    var(--mobile-header-height-extra) + var(--spacing-sm) + var(--spacing-sm)
+  );
+  position: absolute;
+  top: var(--mobile-location-info-top);
+  right: var(--spacing-md);
+  left: var(--spacing-md);
+  max-height: calc(100% - var(--mobile-location-info-top) - var(--spacing-md));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mobile__account-settings {
