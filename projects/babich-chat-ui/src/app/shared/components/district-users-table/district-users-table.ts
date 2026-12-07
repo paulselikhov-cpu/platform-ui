@@ -104,8 +104,8 @@ export class DistrictUsersTable {
   private pickEditable(c: IChatUser): Editable {
     return {
       role: c.role,
+      civicRole: c.civicRole,
       profession: c.profession,
-      gameStatus: c.gameStatus,
       coinBalance: c.coinBalance,
       energy: c.energy,
       rating: c.rating,
@@ -119,8 +119,8 @@ export class DistrictUsersTable {
     const cur = this.pickEditable(c);
     return (
       orig.role !== cur.role ||
+      orig.civicRole !== cur.civicRole ||
       orig.profession !== cur.profession ||
-      orig.gameStatus !== cur.gameStatus ||
       orig.coinBalance !== cur.coinBalance ||
       orig.energy !== cur.energy ||
       orig.rating !== cur.rating ||
@@ -166,8 +166,8 @@ export class DistrictUsersTable {
     this.chatUserService
       .updateCharacterSettings(c.id, {
         role: c.role,
+        civicRole: c.civicRole,
         profession: c.profession,
-        gameStatus: c.gameStatus,
         coinBalance: c.coinBalance,
         energy: c.energy,
         rating: c.rating,

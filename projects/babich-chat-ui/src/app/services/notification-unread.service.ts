@@ -6,12 +6,11 @@ import { INotification } from '../models/notification/notification.interface';
 import { ApplicationStatus, ApplicationType } from '../models/economy/application.interface';
 
 /**
- * Типы заявок, одобрение которых меняет данные ChatUser (паспорт/лицензия).
+ * Типы заявок, одобрение которых меняет данные ChatUser.
  * Для них при APPLICATION_RESULT + APPROVED перезагружаем профиль на UI.
  */
 const APPLICATION_TYPES_THAT_UPDATE_CHARACTER: ApplicationType[] = [
   ApplicationType.REGISTER_PASSPORT,
-  ApplicationType.REGISTER_WORK_LICENCE,
 ];
 
 /**
@@ -23,7 +22,7 @@ const APPLICATION_TYPES_THAT_UPDATE_CHARACTER: ApplicationType[] = [
  * - markRead/accept/decline уменьшают счётчик.
  *
  * Дополнительно (root-сервис, живёт всегда): на одобренную заявку типа,
- * меняющего ChatUser (паспорт/лицензия), перезагружает профиль текущего
+ * меняющего ChatUser (паспорт), перезагружает профиль текущего
  * персонажа — чтобы nav-rail (например, меню «Работа») разблокировалось без F5.
  */
 @Injectable({ providedIn: 'root' })

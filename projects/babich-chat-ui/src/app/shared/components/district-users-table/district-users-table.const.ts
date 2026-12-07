@@ -1,6 +1,7 @@
 import {
   IChatUser,
   ChatRole,
+  CivicRole,
   Profession,
 } from '../../../models/chatUser/chatUser.interface';
 import {
@@ -10,20 +11,19 @@ import {
 
 const toOptions = (order: string[], labels: Record<string, string>): DTItemOption[] => order.map((v) => ({ value: v, label: labels[v] ?? v }));
 
-export type EditableKey = 'role'| 'profession'| 'gameStatus'| 'coinBalance'| 'energy'| 'rating'| 'xpUser';
+export type EditableKey = 'role'| 'civicRole'| 'profession'| 'coinBalance'| 'energy'| 'rating'| 'xpUser';
 export type Editable = Pick<IChatUser, EditableKey>;
-
-export const GAME_STATUS_ITEMS: string[] = ['HOMELESS', 'RESIDENT']; //TODO - вырезать
-const STATUS_LABELS: Record<string, string> = {
-  HOMELESS: 'Бомж',
-  RESIDENT: 'Житель',
-}; //TODO - вырезать
 
 export const ROLE_ITEMS: ChatRole[] = [
   ChatRole.ADMIN,
   ChatRole.MODERATOR,
   ChatRole.USER,
-  ChatRole.GUEST,
+];
+
+export const CIVIC_ROLE_ITEMS: CivicRole[] = [
+  CivicRole.MAYOR,
+  CivicRole.CITIZEN,
+  CivicRole.BUSINESSMAN,
 ];
 
 export const PROFESSION_ITEMS: Profession[] = [
@@ -36,7 +36,12 @@ const ROLE_LABELS: Record<string, string> = {
   [ChatRole.ADMIN]: 'Администратор',
   [ChatRole.MODERATOR]: 'Модератор',
   [ChatRole.USER]: 'Пользователь',
-  [ChatRole.GUEST]: 'Гость',
+};
+
+const CIVIC_ROLE_LABELS: Record<string, string> = {
+  [CivicRole.MAYOR]: 'Мэр',
+  [CivicRole.CITIZEN]: 'Житель',
+  [CivicRole.BUSINESSMAN]: 'Бизнесмен',
 };
 
 const PROFESSION_LABELS: Record<string, string> = {
@@ -54,17 +59,17 @@ export const userTableColumns: DTColumn[] = [
     options: toOptions(ROLE_ITEMS, ROLE_LABELS),
   },
   {
+    key: 'civicRole',
+    label: 'Гражданская роль',
+    type: 'select',
+    options: toOptions(CIVIC_ROLE_ITEMS, CIVIC_ROLE_LABELS),
+  },
+  {
     key: 'profession',
     label: 'Профессия',
     type: 'select',
     options: toOptions(PROFESSION_ITEMS, PROFESSION_LABELS),
   },
-  {
-    key: 'gameStatus',
-    label: 'Статус',
-    type: 'select',
-    options: toOptions(GAME_STATUS_ITEMS, STATUS_LABELS),
-  }, //TODO - вырезать
   {
     key: 'coinBalance',
     label: 'Монеты',

@@ -1,32 +1,18 @@
 import { computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { EMPTY, Observable, tap } from 'rxjs';
 import { BaseLocationFeature, LocationFeatureContext, LocationFeatureScreen } from '../location-feature.interface';
 import { RoomMenuItem } from '../../../shared/menu/context-menu/room-menu-item.interface';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
-import { LocationUsersService } from '../../../services/backend-services/http/location-users.service';
+import { ChatUserService } from '../../../services/backend-services/http/chat-user.service';
 import { MessageService } from '../../../services/message.service';
-import { SystemRoleType } from '../../../models/system-role/system-role.interface';
+import { ChatRole, CivicRole } from '../../../models/chatUser/chatUser.interface';
 import { EmployeeOfficeView } from './views/employee-office-view/employee-office.view';
 import { CityServicesView } from './views/city-services-view/city-services.view';
-import { GovernorsOfficeView } from './views/governors-office-view/governors-office.view';
-
-/** Должности мэрии, дающие статус сотрудника. */
-const CITY_HALL_POSTS: readonly string[] = [
-  SystemRoleType.GOVERNOR,
-  SystemRoleType.MAYOR,
-  SystemRoleType.DEPUTY,
-];
-
-/** Должность мэра (DB: на (location_id, system_role) — один человек). */
-const MAYOR_POST = SystemRoleType.MAYOR;
+import { MayorOfficeView } from './views/mayor-office-view/mayor-office.view';
 
 /**
- * Фича системной локации «Мэрия» (code CITY_HALL). Разделы:
- * - раздел «Услуги мэрии» — подача гражданских заявок жителем;
- * - раздел «Личный кабинет сотрудника» — модерация заявок (для авторизованных);
- * - раздел «Панель управления районом» — только для текущего губернатора;
- * - действия шапки: авторизация сотрудника мэрии, выход, админ-назначение мэра.
+ * Фича системной локации «Мэрия» (code CITY_HALL). Доступ к кабинету
+ * сотрудника и панели района определяется гражданской ролью MAYOR.
  */
 export class CityHallFeature extends BaseLocationFeature {
   override readonly screens: LocationFeatureScreen[] = [
@@ -42,52 +28,32 @@ export class CityHallFeature extends BaseLocationFeature {
       label: 'Личный кабинет сотрудника',
       icon: '🪪',
       component: EmployeeOfficeView,
-      visible: () => this.employeeAuthorized(),
+      visible: () => this.employeeAuthorized() && this.isMayor(),
     },
     {
       id: 'district-admin',
       label: 'Панель управления районом',
       icon: '🏛️',
-      component: GovernorsOfficeView,
-      visible: () => this.isCurrentUserGovernor(),
+      component: MayorOfficeView,
+      visible: () => this.isMayor(),
     },
   ];
 
   private currentUserService!: CurrentChatUserService;
-  private locationUsersService!: LocationUsersService;
+  private chatUserService!: ChatUserService;
   private toast!: MessageService;
   private router!: Router;
 
-  /** Текущие должности в локации мэрии (свежие — перезагружаются после назначения). */
-  readonly cityHallPosts = signal<readonly { systemRole: string; characterId: number | null }[]>([]);
-
-  /** Сессия «режим сотрудника мэрии» (вход/выход — отдельно от факта должности). */
+  /** Сессия «режим сотрудника мэрии»; действительность роли проверяется отдельно. */
   readonly employeeAuthorized = signal(false);
 
-  /** characterId персонажа на должности GOVERNOR (null — вакансия/не загружено). */
-  readonly governorCharacterId = signal<number | null>(null);
-
-  /** Текущий персонаж — мэр этой мэрии. */
-  readonly isMayor = computed(() => {
-    const myId = this.currentUserService.currentChatUser()?.id ?? null;
-    return (
-      myId != null &&
-      this.cityHallPosts().some(
-        (p) => p.systemRole === MAYOR_POST && p.characterId === myId,
-      )
-    );
-  });
-
-  /** Текущий персонаж — админ платформы. */
-  readonly isAdmin = computed(
-    () => this.currentUserService.currentChatUser()?.role === 'ADMIN',
+  readonly isMayor = computed(
+    () => this.currentUserService.currentChatUser()?.civicRole === CivicRole.MAYOR,
   );
 
-  /** Текущий персонаж занимает должность губернатора в этой локации. */
-  readonly isCurrentUserGovernor = computed(() => {
-    const myId = this.currentUserService.currentChatUser()?.id ?? null;
-    return myId != null && this.governorCharacterId() === myId;
-  });
+  readonly isAdmin = computed(
+    () => this.currentUserService.currentChatUser()?.role === ChatRole.ADMIN,
+  );
 
   override readonly menuItems: RoomMenuItem[] = [
     {
@@ -97,13 +63,12 @@ export class CityHallFeature extends BaseLocationFeature {
       confirm: {
         icon: '🪪',
         title: 'Авторизоваться как сотрудник мэрии?',
-        message:
-          'Доступ подтверждается по вашей должности в мэрии.<br/>Если вы не занимаете должность — авторизация не пройдёт.',
+        message: 'Доступ к кабинету мэрии есть только у мэра района.',
         confirmText: 'Да!',
         cancelText: 'Нет!',
         confirmDanger: false,
       },
-      visible: () => !this.employeeAuthorized(),
+      visible: () => this.isMayor() && !this.employeeAuthorized(),
       run: () => this.loginAsEmployee(),
     },
     {
@@ -116,13 +81,12 @@ export class CityHallFeature extends BaseLocationFeature {
     {
       id: 'admin-appoint-mayor',
       icon: '👑',
-      label: 'Админ: назначить меня на должность мэра',
+      label: 'Админ: назначить меня мэром',
       danger: true,
       confirm: {
         icon: '👑',
         title: 'Назначить себя мэром?',
-        message:
-          'Вы будете назначены на должность MAYOR в этой локации.<br/>Действие доступно только админам платформы.',
+        message: 'Действие доступно только администраторам платформы.',
         confirmText: 'Да!',
         cancelText: 'Нет!',
         confirmDanger: true,
@@ -137,123 +101,45 @@ export class CityHallFeature extends BaseLocationFeature {
     this.init(ctx);
     runInInjectionContext(ctx.injector, () => {
       this.currentUserService = inject(CurrentChatUserService);
-      this.locationUsersService = inject(LocationUsersService);
+      this.chatUserService = inject(ChatUserService);
       this.toast = inject(MessageService);
       this.router = inject(Router);
     });
   }
 
-  override onEnter(): void {
-    const locationId = this.ctx.location.id;
-    if (locationId == null) return;
-    this.locationUsersService.getSystemRolesByLocation(locationId).subscribe({
-      next: (posts) => {
-        this.cityHallPosts.set(posts);
-        this.governorCharacterId.set(
-          posts.find((p) => p.systemRole === SystemRoleType.GOVERNOR)?.characterId ?? null,
-        );
-      },
-      error: () => {
-        this.cityHallPosts.set([]);
-        this.governorCharacterId.set(null);
-      },
-    });
-  }
-
-  /**
-   * Проверить должность текущего персонажа на бэке (свежие данные) и
-   * открыть «режим сотрудника мэрии». Возвращает Observable — ContextMenu
-   * держит загрузку в ConfirmModal до завершения.
-   */
-  loginAsEmployee(): Observable<unknown> {
-    const characterId = this.currentUserService.currentChatUser()?.id;
-    if (characterId == null) {
-      this.toast.error('Персонаж не найден — авторизация невозможна');
-      return EMPTY;
+  loginAsEmployee(): void {
+    if (!this.isMayor()) {
+      this.toast.error('Доступ в кабинет мэрии есть только у мэра района');
+      return;
     }
-    return this.locationUsersService.getSystemRolesByLocation(this.ctx.location.id).pipe(
-      tap({
-        next: (posts) => {
-          const isEmployee = posts.some(
-            (p) => CITY_HALL_POSTS.includes(p.systemRole) && p.characterId === characterId,
-          );
-          if (isEmployee) {
-            this.cityHallPosts.set(posts);
-            this.governorCharacterId.set(
-              posts.find((p) => p.systemRole === SystemRoleType.GOVERNOR)?.characterId ?? null,
-            );
-            this.employeeAuthorized.set(true);
-            this.toast.success('Вы авторизованы как сотрудник мэрии');
-            // После авторизации состав разделов меняется (уходит «Услуги мэрии»,
-            // появляется «Личный кабинет»), поэтому возвращаем в главное меню
-            // локации — там грид уже актуален.
-            this.router.navigate(['/chat/location', this.ctx.location.code, 'main']);
-          } else {
-            this.toast.error('Вы не занимаете должность в мэрии — доступ запрещён');
-          }
-        },
-        error: () => {
-          this.toast.error('Не удалось проверить должности мэрии');
-        },
-      }),
-    );
+
+    this.employeeAuthorized.set(true);
+    this.toast.success('Вы авторизованы как сотрудник мэрии');
+    this.router.navigate(['/chat/location', this.ctx.location.code, 'main']);
   }
 
-  /** Завершить сессию сотрудника (оставаться на должности — должность не снимается). */
   logoutEmployee(): void {
     this.employeeAuthorized.set(false);
     this.toast.success('Вы вышли из профиля сотрудника мэрии');
   }
 
-  /**
-   * Назначить текущего персонажа на должность MAYOR (админ-действие).
-   * Сначала свежий GET: если персонаж уже мэр — оранжевый warning, POST нет.
-   * Если должность занята другим — error. Иначе POST /appoint и перезагрузка.
-   */
-  appointSelfAsMayor(): Observable<unknown> {
-    const characterId = this.currentUserService.currentChatUser()?.id;
-    const locationId = this.ctx.location.id;
-    if (characterId == null || locationId == null) {
-      this.toast.error('Персонаж или локация не найдены');
-      return EMPTY;
+  appointSelfAsMayor(): void {
+    const character = this.currentUserService.currentChatUser();
+    if (character == null) {
+      this.toast.error('Персонаж не найден');
+      return;
     }
-    return this.locationUsersService.getSystemRolesByLocation(locationId).pipe(
-      tap((posts) => this.cityHallPosts.set(posts)),
-      tap((posts) => {
-        const alreadyMine = posts.some(
-          (p) => p.systemRole === MAYOR_POST && p.characterId === characterId,
-        );
-        if (alreadyMine) {
-          this.toast.warning('Вы уже авторизованы как мэр');
-          return;
-        }
-        const takenByOther = posts.some(
-          (p) => p.systemRole === MAYOR_POST && p.characterId !== characterId,
-        );
-        if (takenByOther) {
-          this.toast.error('Должность мэра уже занята');
-          return;
-        }
-        this.locationUsersService.appointSystemRole(locationId, characterId, MAYOR_POST).subscribe({
-          next: () => {
-            this.toast.success('Вы назначены на должность мэра');
-            this.refreshCityHallPosts();
-          },
-          error: (err) => {
-            this.toast.error(err?.error?.message ?? 'Не удалось назначить на должность мэра');
-          },
-        });
-      }),
-    );
-  }
 
-  /** Перезагрузить должности мэрии (после назначения). */
-  private refreshCityHallPosts(): void {
-    const locationId = this.ctx.location.id;
-    if (locationId == null) return;
-    this.locationUsersService.getSystemRolesByLocation(locationId).subscribe({
-      next: (posts) => this.cityHallPosts.set(posts),
-      error: () => this.cityHallPosts.set([]),
-    });
+    this.chatUserService
+      .updateCharacterSettings(character.id, { civicRole: CivicRole.MAYOR })
+      .subscribe({
+        next: () => {
+          this.toast.success('Вы назначены мэром района');
+          this.currentUserService.refresh();
+        },
+        error: (err) => {
+          this.toast.error(err?.error?.message ?? 'Не удалось назначить мэра');
+        },
+      });
   }
 }

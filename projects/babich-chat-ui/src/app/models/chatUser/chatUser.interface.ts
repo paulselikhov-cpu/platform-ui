@@ -41,10 +41,12 @@ export interface IChatUser {
    * ADMIN — полный доступ ко всему
    * MODERATOR — может модерировать любую локацию
    * USER — обычный персонаж
-   * GUEST — ограниченный доступ
    * Не путать с ролью внутри локации (location_members.role)
    */
   role: ChatRole;
+
+  /** Гражданская роль персонажа в районе. */
+  civicRole: CivicRole;
 
   /**
    * Рейтинг персонажа — растёт от активности и оценок других игроков.
@@ -68,11 +70,6 @@ export interface IChatUser {
    * Текущая энергия персонажа (0–100).
    */
   energy: number;
-
-  /**
-   * Игровой статус: HOMELESS (бомж без жилья) или RESIDENT (житель).
-   */
-  gameStatus: string;
 
   /**
    * Профессия персонажа — определяет доступные механики работы.
@@ -111,7 +108,6 @@ export interface IChatUser {
   locationMemberships?: any[];
 
   passportId?: string;
-  workLicenceId?: string;
 }
 
 export enum Profession {
@@ -123,5 +119,10 @@ export enum ChatRole {
   ADMIN = 'ADMIN',
   MODERATOR = 'MODERATOR',
   USER = 'USER',
-  GUEST = 'GUEST'
+}
+
+export enum CivicRole {
+  MAYOR = 'MAYOR',
+  CITIZEN = 'CITIZEN',
+  BUSINESSMAN = 'BUSINESSMAN',
 }

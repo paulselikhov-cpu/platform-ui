@@ -3,11 +3,11 @@ import { DefaultButtonComponent } from '../../../../../../shared/default-compone
 import { DefaultList } from '../../../../../../shared/default-components/default-list/default-list';
 
 @Component({
-  selector: 'app-governors-admin-menu',
+  selector: 'app-mayor-admin-menu',
   imports: [DefaultButtonComponent, DefaultList],
-  templateUrl: './governors-admin-menu.html',
-  styleUrl: './governors-admin-menu.scss',
+  templateUrl: './mayor-admin-menu.html',
+  styleUrl: './mayor-admin-menu.scss',
 })
-export class GovernorsAdminMenu {
+export class MayorAdminMenu {
 
 }

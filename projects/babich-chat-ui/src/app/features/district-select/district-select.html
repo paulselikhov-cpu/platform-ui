@@ -61,11 +61,6 @@
                     <div class="character-profile-stats">
                       <span class="character-profile-stat" title="Рейтинг">⭐ {{ character.rating || 0 }}</span>
                       <span class="character-profile-stat" title="Монеты">🪙 {{ character.coinBalance || 0 }}</span>
-                      @if (character.gameStatus) {
-                        <span class="character-profile-stat" title="Статус">
-                          📋 {{ character.gameStatus === 'HOMELESS' ? 'Без жилья' : 'Житель' }}
-                        </span>
-                      }
                     </div>
                   </div>
                   <default-button class="entry-button" label="Войти в район" type="secondary" (buttonClick)="enterDistrict(district)"></default-button>

@@ -18,12 +18,12 @@
     mobileLayout="table"
     isSimpleMode
     trackKey="candidateId"
-    [heading]="isClosed() ? 'Итоги выборов губернатора' : 'Выборы губернатора'"
+    [heading]="isClosed() ? 'Итоги выборов мэра' : 'Выборы мэра'"
     [columns]="tableColumns()"
     [items]="tableItems()"
     [disabled]="electionBusy()"
     [emptyText]="isEmpty()
-      ? 'Выборы губернатора в районе не идут. Воспользуйтесь кнопкой ⚡ Действия в шапке, чтобы выдвинуть кандидатуру.'
+      ? 'Выборы мэра в районе не идут. Воспользуйтесь кнопкой ⚡ Действия в шапке, чтобы выдвинуть кандидатуру.'
       : 'Нет кандидатов'"
     (cellChange)="onTableAction($event)"
   />

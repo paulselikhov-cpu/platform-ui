@@ -29,12 +29,6 @@ export function buildNavItems(): NavItem[] {
     return role === ChatRole.ADMIN || role === ChatRole.MODERATOR;
   };
 
-  /** Меню «Работы» открывается, когда у персонажа есть паспорт и лицензия. */
-  const hasWorkLicence = (): boolean => {
-    const user = currentUser.currentChatUser();
-    return Boolean(user?.passportId && user?.workLicenceId);
-  };
-
   return [
     // ── Локации ──────────────────────────────────────────────────────────
     {
@@ -107,9 +101,6 @@ export function buildNavItems(): NavItem[] {
       label: 'Работать',
       group: 'profile',
       commands: [{ type: 'navigate', commands: ['/chat/work'] }],
-      // Пункт остаётся активным без лицензии: нажатие объясняет, что её надо
-      // получить, и ведёт на экран работ — серая кнопка ничего не сообщает.
-      disabled: () => !hasWorkLicence(),
     },
   ];
 }

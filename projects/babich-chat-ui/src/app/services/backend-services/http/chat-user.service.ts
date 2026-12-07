@@ -13,6 +13,11 @@ export interface CreateChatUserRequest {
   avatarUrl?: string;
 }
 
+export interface DistrictMayor {
+  characterId: number;
+  characterName: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ChatUserService {
   private http = inject(HttpClient);
@@ -75,6 +80,10 @@ export class ChatUserService {
     return this.http.get<IChatUser[]>(`${this.baseUrl()}/district/${districtId}`);
   }
 
+  getDistrictMayor(districtId: number): Observable<DistrictMayor | null> {
+    return this.http.get<DistrictMayor>(`${this.baseUrl()}/district/${districtId}/mayor`);
+  }
+
   /**
    * Сменить роль персонажа. Только ADMIN; свою роль менять нельзя.
    * PUT /api/chat/users/{characterId}/role
@@ -84,13 +93,13 @@ export class ChatUserService {
   }
 
   /**
-   * Обновить поля персонажа (роль, профессия, статус, монеты, энергия, рейтинг).
+   * Обновить поля персонажа (роли, профессия, монеты, энергия, рейтинг).
    * Только ADMIN. null — не менять поле.
    * PUT /api/chat/users/{characterId}/settings
    */
   updateCharacterSettings(
     characterId: number,
-    body: Partial<Pick<IChatUser, 'role' | 'profession' | 'gameStatus' | 'coinBalance' | 'energy' | 'rating' | 'xpUser'>>,
+    body: Partial<Pick<IChatUser, 'role' | 'civicRole' | 'profession' | 'coinBalance' | 'energy' | 'rating' | 'xpUser'>>,
   ): Observable<IChatUser> {
     return this.http.put<IChatUser>(`${this.baseUrl()}/${characterId}/settings`, body);
   }

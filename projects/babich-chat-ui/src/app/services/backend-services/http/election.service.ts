@@ -13,7 +13,7 @@ export class ElectionService {
   private http = inject(HttpClient);
   private baseUrl = '/api/elections';
 
-  /** Шаг 1: выдвинуть кандидатуру и начать выборы губернатора в районе. */
+  /** Шаг 1: выдвинуть кандидатуру и начать выборы мэра в районе. */
   initiate(districtId: number): Observable<IPoll> {
     return this.http.post<IPoll>(`${this.baseUrl}/initiate`, null, {
       params: { districtId },

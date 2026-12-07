@@ -19,11 +19,9 @@
   <div class="sub-page">
     <div class="sub-page__header">
       <default-ghost-button class="district-subpage-back district-subpage-back--city-hall" ariaLabel="Назад" (buttonClick)="goBack()" />
-      <h3 class="sub-page__title">Сотрудники мэрии</h3>
+      <h3 class="sub-page__title">Руководство района</h3>
     </div>
-    <div>Губернатор: {{ governorName() }}</div>
     <div>Мэр: {{ mayorName() }}</div>
-    <div>Депутаты: {{ deputies().length ? deputies().join(', ') : '—' }}</div>
   </div>
 }
 @if (currentPage() === 'police') {

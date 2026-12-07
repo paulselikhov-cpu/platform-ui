@@ -12,7 +12,7 @@ const ELECTION_POLL_MS = 8000;
 
 /**
  * Фича системной локации «Площадь Ленина» (code LENIN_SQUARE,
- * сценарий №2 — выборы губернатора). Держит состояние выборов района
+ * сценарий №2 — выборы мэра). Держит состояние выборов района
  * (раздел «Выборы») и действия шапки: выдвижение кандидатуры + досрочное завершение.
  */
 export class LeninSquareFeature extends BaseLocationFeature {
@@ -62,12 +62,12 @@ export class LeninSquareFeature extends BaseLocationFeature {
     {
       id: 'initiate',
       icon: '🗳️',
-      label: 'Выдвинуть свою кандидатуру в губернаторы',
+      label: 'Выдвинуть свою кандидатуру в мэры',
       confirm: {
         icon: '🗳️',
-        title: 'Выдвинуть кандидатуру в губернаторы?',
+        title: 'Выдвинуть кандидатуру в мэры?',
         message:
-          'Вы уверены что хотите выдвинуть свою кандидатуру в губернаторы?<br/>После этого в районе начнутся выборы (24 часа).',
+          'Вы уверены что хотите выдвинуть свою кандидатуру в мэры?<br/>После этого в районе начнутся выборы (24 часа).',
         confirmText: 'Да!',
         cancelText: 'Нет!',
         confirmDanger: false,
@@ -84,7 +84,7 @@ export class LeninSquareFeature extends BaseLocationFeature {
         icon: '⏹️',
         title: 'Завершить выборы досрочно?',
         message:
-          'Вы точно хотите завершить выборы губернатора прямо сейчас?<br/>Голоса будут подсчитаны и результат оглашён.',
+          'Вы точно хотите завершить выборы мэра прямо сейчас?<br/>Голоса будут подсчитаны и результат оглашён.',
         confirmText: 'Да!',
         cancelText: 'Нет!',
         confirmDanger: true,
@@ -157,14 +157,14 @@ export class LeninSquareFeature extends BaseLocationFeature {
       tap({
         next: () => {
           this.initiateLoading.set(false);
-          this.toast.success('Выборы губернатора начались! Жителям района отправлены уведомления.');
+          this.toast.success('Выборы мэра начались! Жителям района отправлены уведомления.');
           this.refreshElection();
         },
         error: (err) => {
           this.initiateLoading.set(false);
           this.toast.error(
             err?.error?.message ??
-              'Не удалось начать выборы (проверьте уровень и наличие губернатора)',
+              'Не удалось начать выборы (проверьте уровень и наличие мэра)',
           );
         },
       }),

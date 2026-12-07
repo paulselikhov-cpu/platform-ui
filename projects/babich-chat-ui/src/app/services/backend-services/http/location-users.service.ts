@@ -2,7 +2,6 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UserPresenceFilter, IPagedResult, ILocationUser } from '../../../models/location-users/location-users.interface';
-import { ILocationSystemRole } from '../../../models/system-role/system-role.interface';
 import { ILocationUnreadSummary } from '../../../models/messages/unread/unread.interface';
 
 @Injectable({ providedIn: 'root' })
@@ -54,21 +53,4 @@ export class LocationUsersService {
     );
   }
 
-  /** Должности в системной локации (с именами персонажей). */
-  getSystemRolesByLocation(locationId: number): Observable<ILocationSystemRole[]> {
-    return this.http.get<ILocationSystemRole[]>(`${this.baseUrl()}/${locationId}/system-roles`);
-  }
-
-  /** Назначить персонажа на системную должность (ADMIN или глава локации). */
-  appointSystemRole(
-    locationId: number,
-    characterId: number,
-    systemRole: string
-  ): Observable<ILocationSystemRole> {
-    const params = new HttpParams()
-      .set('locationId', locationId)
-      .set('characterId', characterId)
-      .set('systemRole', systemRole);
-    return this.http.post<ILocationSystemRole>(`${this.baseUrl()}/appoint-system-role`, null, { params });
-  }
 }

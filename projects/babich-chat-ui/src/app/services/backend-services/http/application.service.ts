@@ -14,11 +14,6 @@ export class ApplicationService {
     return this.http.post<IApplication>(`${this.baseUrl()}/register-passport`, null);
   }
 
-  /** Подать заявку на регистрацию рабочей лицензии */
-  registerWorkLicence(): Observable<IApplication> {
-    return this.http.post<IApplication>(`${this.baseUrl()}/register-work-licence`, null);
-  }
-
   /** Одобрить заявку сотрудником мэрии (ADMIN/MODERATOR). */
   approveApplication(applicationId: number): Observable<IApplication> {
     return this.http.post<IApplication>(`${this.baseUrl()}/${applicationId}/approve`, null);
