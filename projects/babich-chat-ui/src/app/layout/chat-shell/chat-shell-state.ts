@@ -230,11 +230,14 @@ export class ChatShellState implements OnDestroy {
   refreshRooms(): void {
     const locationId = this.selectedLocation()?.id;
     if (!locationId || this.locationLoading() || this.roomsRefreshing()) return;
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
 
     const requestId = ++this.roomsRefreshRequestId;
     const startedAt = Date.now();
     this.roomsRefreshing.set(true);
-    this.locationService.getRooms(locationId).subscribe({
+
+    this.locationService.getRooms(locationId, characterId).subscribe({
       next: (rooms) => {
         if (requestId !== this.roomsRefreshRequestId) return;
         if (this.selectedLocation()?.id !== locationId) {
@@ -456,7 +459,7 @@ export class ChatShellState implements OnDestroy {
         this.buildLocationFeature(location, characterId);
         // Комнаты берём по внутреннему id локации — URL адресует локацию code'ом,
         // но дальше вглубь (комнаты, участники) работаем по id.
-        this.loadRooms(location.id, roomId, requestId);
+        this.loadRooms(location.id, roomId, requestId, characterId);
         this.applyFeature(featureId);
       },
       error: (err: HttpErrorResponse) => {
@@ -484,8 +487,9 @@ export class ChatShellState implements OnDestroy {
     locationId: number,
     targetRoomId: number | null,
     requestId: number,
+    characterId: number,
   ): void {
-    this.locationService.getRooms(locationId).subscribe({
+    this.locationService.getRooms(locationId, characterId).subscribe({
       next: (rooms) => {
         if (requestId !== this.locationLoadAttempt()) return;
 

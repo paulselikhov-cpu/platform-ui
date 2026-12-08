@@ -14,13 +14,13 @@
 
   @if (loading()) {
     <p role="status">Загружаем склад…</p>
-  } @else if (overview(); as data) {
+  } @else if (overview()) {
     @switch (page()) {
       @case ('main') {
         <app-default-list layout="column">
           <default-button
             label="Назначить директора склада"
-            [description]="data.warehouse.ownerName ?? 'Директор не назначен'"
+            [description]="warehouseStatus()?.ownerName ?? 'Директор не назначен'"
             (buttonClick)="openDirector()"
           />
           <default-button
@@ -33,7 +33,7 @@
 
       @case ('director') {
         <app-default-list layout="column">
-          <default-card title="Директор склада" [description]="data.warehouse.ownerName ?? 'Директор не назначен'">
+          <default-card title="Директор склада" [description]="warehouseStatus()?.ownerName ?? 'Директор не назначен'">
             <div card-body>
               @if (canManage()) {
                 <app-default-input

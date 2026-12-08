@@ -117,7 +117,7 @@ export class DistrictTabView {
     const startedAt = Date.now();
     this.refreshing.set(true);
     if (menu) {
-      menu.load(() => this.finishRefresh(startedAt));
+      menu.load(undefined, () => this.finishRefresh(startedAt));
       return;
     }
 

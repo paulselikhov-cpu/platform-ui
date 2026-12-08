@@ -10,11 +10,11 @@ export interface DistrictSettings {
   recallDurationHours: number;
   recallAliveWindowDays: number;
   recallQuorumPercent: number;
-  shopPurchaseCost: number;
+  shopUnlockCost: number;
   shopTaxPercent: number;
   shopTaxCooldownHours: number;
-  warehousePurchaseCost: number;
-  warehouseRequiredLevel: number;
+  warehouseUnlockCost: number;
+  warehouseUnlockRequiredLevel: number;
   warehouseRestockBatchSize: number;
   warehouseRestockCostPercent: number;
   breadRewardQuantity: number;

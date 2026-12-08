@@ -38,6 +38,7 @@ export class CurrentChatUserService implements OnDestroy {
   xpThreshold = signal<number | null>(null);
 
   private characterUpdatedSub: Subscription | null = null;
+  private loadRequestId = 0;
 
   constructor() {
     // Автозагрузка при изменении авторизации или выбранного района
@@ -47,7 +48,10 @@ export class CurrentChatUserService implements OnDestroy {
       if (authUser?.userId && districtId) {
         this.loadChatUser(authUser.userId, districtId);
       } else {
+        this.loadRequestId += 1;
         this.currentChatUser.set(null);
+        this.userLevel.set(0);
+        this.xpThreshold.set(null);
         // Авторизован, но район не выбран — персонажа нет по определению, состояние известно.
         // Не авторизован — проверять нечего, состояние остаётся неизвестным.
         this.hasCharacter.set(authUser?.userId ? false : null);
@@ -75,19 +79,30 @@ export class CurrentChatUserService implements OnDestroy {
 
   private loadUserLevel(characterId: number): void {
     this.chatUserService.getChatUserLevel(characterId).subscribe((level) => {
+      if (this.currentChatUser()?.id !== characterId) return;
       this.userLevel.set(level ?? 0);
     });
     this.chatUserService.getXpThreshold(characterId).subscribe((threshold) => {
+      if (this.currentChatUser()?.id !== characterId) return;
       this.xpThreshold.set(threshold);
     });
   }
 
   private loadChatUser(userId: number, districtId: number): void {
+    const requestId = ++this.loadRequestId;
     // Пока идёт запрос — состояние неизвестно, иначе ChatWrapper успел бы
     // увести пользователя с /chat до получения ответа.
+    this.currentChatUser.set(null);
+    this.userLevel.set(0);
+    this.xpThreshold.set(null);
     this.hasCharacter.set(null);
     this.chatUserService.getChatUserByUserIdAndDistrict(userId, districtId).subscribe({
       next: (chatUser) => {
+        if (requestId !== this.loadRequestId
+            || this.selectedDistrictId() !== districtId
+            || this.authService.currentUser()?.userId !== userId) {
+          return;
+        }
         if (chatUser) {
           this.currentChatUser.set(chatUser);
           this.loadUserLevel(chatUser.id);
@@ -99,6 +114,7 @@ export class CurrentChatUserService implements OnDestroy {
         }
       },
       error: () => {
+        if (requestId !== this.loadRequestId) return;
         // Ошибка запроса — это не «персонажа нет»: из /chat не выкидываем,
         // состояние остаётся неизвестным.
         this.currentChatUser.set(null);
@@ -113,6 +129,11 @@ export class CurrentChatUserService implements OnDestroy {
   createAndSetChatUser(userId: number, request: CreateChatUserRequest): Observable<IChatUser> {
     return this.chatUserService.createChatUser(userId, request).pipe(
       tap((chatUser) => {
+        if (chatUser.userId !== userId
+            || chatUser.districtId !== this.selectedDistrictId()
+            || this.authService.currentUser()?.userId !== userId) {
+          return;
+        }
         this.currentChatUser.set(chatUser);
         this.hasCharacter.set(true);
         // Загружаем уровень и порог XP и для только что созданного персонажа

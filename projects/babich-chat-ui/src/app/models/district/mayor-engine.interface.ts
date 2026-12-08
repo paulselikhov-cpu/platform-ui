@@ -20,7 +20,7 @@ export interface MayorEngineOverview {
   breadRewardQuantity: number;
   breadRewardXp: number;
   breadRewardActivityPercent: number;
-  shopPurchased: boolean;
+  shopOpen: boolean;
   shopTaxPercent: number;
   shopTaxCooldownHours: number;
   levels: MayorEngineLevel[];

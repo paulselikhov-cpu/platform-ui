@@ -83,11 +83,11 @@ const RECALL_COLUMNS: DTColumn[] = [
 ];
 
 const ECONOMY_COLUMNS: DTColumn[] = [
-  { key: 'shopPurchaseCost', label: 'Покупка магазина, монет', type: 'input', inputType: 'number', min: 0 },
+  { key: 'shopUnlockCost', label: 'Открытие магазина, монет', type: 'input', inputType: 'number', min: 0 },
   { key: 'shopTaxPercent', label: 'Налог с кассы магазина, %', type: 'input', inputType: 'number', min: 0, max: 100 },
   { key: 'shopTaxCooldownHours', label: 'Интервал сбора налогов магазина, часов', type: 'input', inputType: 'number', min: 1, max: 168 },
-  { key: 'warehousePurchaseCost', label: 'Покупка склада, монет', type: 'input', inputType: 'number', min: 0 },
-  { key: 'warehouseRequiredLevel', label: 'Минимальный уровень склада', type: 'input', inputType: 'number', min: 1, max: 100 },
+  { key: 'warehouseUnlockCost', label: 'Открытие склада, монет', type: 'input', inputType: 'number', min: 0 },
+  { key: 'warehouseUnlockRequiredLevel', label: 'Минимальный уровень района для открытия склада', type: 'input', inputType: 'number', min: 1, max: 100 },
   { key: 'warehouseRestockBatchSize', label: 'Единиц каждого товара за пополнение', type: 'input', inputType: 'number', min: 1, max: 1000 },
   { key: 'warehouseRestockCostPercent', label: 'Закупочная цена от цены продажи, %', type: 'input', inputType: 'number', min: 1, max: 100 },
   { key: 'breadRewardQuantity', label: 'Буханок каждому жителю', type: 'input', inputType: 'number', min: 1, max: 1000 },

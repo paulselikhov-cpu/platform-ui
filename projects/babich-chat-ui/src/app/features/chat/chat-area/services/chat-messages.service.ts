@@ -8,6 +8,7 @@ import { isChatMessage, isSystemMessage } from '../../../../type-guards/chat-mes
 import { removeDeletedMessages } from '../utils/message-mutations.util';
 import { MessageService } from '../../../../services/backend-services/http/message.service';
 import { MessageService as ToastService } from '../../../../services/message.service';
+import { CurrentChatUserService } from '../../../../services/current-chat-user.service';
 
 /**
  * Объединяет историю (БД) и реалтайм-ленту (WS) в единые списки для шаблона
@@ -22,6 +23,7 @@ export class ChatMessagesService {
   private readonly websocket = inject(ChatWebSocketService);
   private readonly historyService = inject(ChatRoomHistoryService);
   private readonly toast = inject(ToastService);
+  private readonly currentChatUserService = inject(CurrentChatUserService);
 
   readonly replyTo = signal<IChatMessage | null>(null);
 
@@ -73,14 +75,18 @@ export class ChatMessagesService {
   }
 
   deleteSingle(messageId: number): void {
-    this.messageService.deleteMessage(messageId).subscribe({
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
+    this.messageService.deleteMessage(messageId, characterId).subscribe({
       next: () => this.applyDeletion([messageId]),
       error: () => this.toast.error('Не удалось удалить сообщение'),
     });
   }
 
   deleteSelected(ids: number[]): void {
-    this.messageService.deleteMessages(ids).subscribe({
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
+    this.messageService.deleteMessages(ids, characterId).subscribe({
       next: () => {
         this.applyDeletion(ids);
         this.selectionService.clearSelection();

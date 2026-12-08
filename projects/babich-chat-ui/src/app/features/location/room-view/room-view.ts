@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, input, Injector, signa
 import { NgComponentOutlet } from '@angular/common';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs/operators';
+import { combineLatest, of } from 'rxjs';
 import { ChatArea } from '../../chat/chat-area/chat-area';
 import { MessageSelectionService } from '../../chat/chat-area/services/message-selection.service';
 import { ILocation, IRoom } from '../../../models/location/location.interface';
@@ -139,8 +140,13 @@ export class RoomView {
   readonly locationId = computed(() => this.location().id);
 
   readonly onlineState = toSignal(
-    toObservable(this.locationId).pipe(
-      switchMap(id => this.onlineTrackingService.getPresence$(id)),
+    combineLatest([
+      toObservable(this.locationId),
+      toObservable(this.characterId),
+    ]).pipe(
+      switchMap(([id, characterId]) => characterId > 0
+        ? this.onlineTrackingService.getPresence$(id, characterId)
+        : of({ onlineIds: new Set<number>(), event: null })),
     ),
     { initialValue: null },
   );

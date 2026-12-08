@@ -1,11 +1,11 @@
-import { Component, inject, input, output, signal, OnDestroy } from '@angular/core';
+import { Component, effect, inject, input, output, signal, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { ILocation } from '../../../models/location/location.interface';
 import { LocationService } from '../../../services/backend-services/http/location.service';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultTabsSet, DefaultTabOption } from '../../../shared/default-components/default-tabs-set/default-tabs-set';
 import { DefaultInput } from '../../../shared/default-components/default-input/default-input.component';
+import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 
 @Component({
   selector: 'app-find-location',
@@ -22,7 +22,7 @@ export class FindLocation implements OnDestroy {
   ];
 
   private locationService = inject(LocationService);
-  private authService = inject(AuthService);
+  private currentChatUserService = inject(CurrentChatUserService);
 
   locationJoined = output<ILocation>();
   cancelled = output<void>();
@@ -50,9 +50,20 @@ export class FindLocation implements OnDestroy {
   joiningId = signal<number | null>(null);
   joinError = signal('');
   private refreshTimer: ReturnType<typeof setInterval> | null = null;
+  private publicLocationsRequestId = 0;
 
   constructor() {
-    this.loadPublicLocations();
+    effect(() => {
+      const characterId = this.currentChatUserService.currentChatUser()?.id;
+      if (characterId) {
+        this.loadPublicLocations();
+      } else {
+        this.publicLocationsRequestId += 1;
+        this.allPublicLocations.set([]);
+        this.filteredLocations.set([]);
+        this.publicLoading.set(false);
+      }
+    });
     this.refreshTimer = setInterval(() => {
       if (this.mode() === 'search') this.loadPublicLocations(false);
     }, 3000);
@@ -80,25 +91,35 @@ export class FindLocation implements OnDestroy {
   };
 
   loadPublicLocations(showLoading = true) {
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) {
+      this.publicLocationsRequestId += 1;
+      return;
+    }
+    const requestId = ++this.publicLocationsRequestId;
     if (showLoading) this.publicLoading.set(true);
-    this.locationService.getPublicLocations().subscribe({
+    this.locationService.getPublicLocations(characterId).subscribe({
       next: (locations) => {
+        if (requestId !== this.publicLocationsRequestId
+            || this.currentChatUserService.currentChatUser()?.id !== characterId) return;
         this.allPublicLocations.set(locations);
         this.applySearchFilter(this.searchQuery());
         this.publicLoading.set(false);
       },
-      error: () => this.publicLoading.set(false)
+      error: () => {
+        if (requestId === this.publicLocationsRequestId) this.publicLoading.set(false);
+      }
     });
   }
 
   joinPublic(location: ILocation) {
-    const user = this.authService.currentUser();
-    if (!user || !location.inviteCode) return;
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId || !location.inviteCode) return;
 
     this.joiningId.set(location.id);
     this.joinError.set('');
 
-    this.locationService.joinLocation(location.inviteCode, user.userId).subscribe({
+    this.locationService.joinLocation(location.inviteCode, characterId).subscribe({
       next: () => {
         this.joiningId.set(null);
         this.locationJoined.emit(location);
@@ -114,18 +135,18 @@ export class FindLocation implements OnDestroy {
     const code = this.inviteCode().trim();
     if (!code) return;
 
-    const user = this.authService.currentUser();
-    if (!user) return;
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
 
     this.privateLoading.set(true);
     this.privateError.set('');
 
-    this.locationService.joinLocation(code, user.userId).subscribe({
+    this.locationService.joinLocation(code, characterId).subscribe({
       next: (member: any) => {
         this.privateLoading.set(false);
         // после вступления загружаем локацию по inviteCode
         // используем getMyLocations и берём последнюю добавленную
-        this.locationService.getMyLocations(user.userId).subscribe({
+        this.locationService.getMyLocations(characterId).subscribe({
           next: (locations) => {
             const joined = locations.find(l => l.inviteCode === code);
             if (joined) this.locationJoined.emit(joined);

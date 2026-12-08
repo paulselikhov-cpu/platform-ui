@@ -42,8 +42,10 @@ export class ChatUserService {
   /**
    * Получить персонажа по его id (PK самого ChatUser)
    */
-  getChatUserById(id: number): Observable<IChatUser | null> {
-    return this.http.get<IChatUser>(`${this.baseUrl()}/${id}`).pipe(
+  getChatUserById(id: number, characterId: number): Observable<IChatUser | null> {
+    return this.http.get<IChatUser>(`${this.baseUrl()}/${id}`, {
+      params: { characterId: characterId.toString() }
+    }).pipe(
       catchError(() => of(null))
     );
   }
@@ -80,8 +82,10 @@ export class ChatUserService {
     return this.http.get<IChatUser[]>(`${this.baseUrl()}/district/${districtId}`);
   }
 
-  getDistrictMayor(districtId: number): Observable<DistrictMayor | null> {
-    return this.http.get<DistrictMayor>(`${this.baseUrl()}/district/${districtId}/mayor`);
+  getDistrictMayor(districtId: number, characterId: number): Observable<DistrictMayor | null> {
+    return this.http.get<DistrictMayor>(`${this.baseUrl()}/district/${districtId}/mayor`, {
+      params: { characterId: characterId.toString() }
+    });
   }
 
   /**

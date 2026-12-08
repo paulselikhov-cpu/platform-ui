@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
@@ -34,21 +34,24 @@ export class DistrictInfoMenu {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
       this.currentPage.set(data['districtInfoPage'] ?? 'menu');
     });
-    this.loadMayor();
+    effect((onCleanup) => {
+      const character = this.currentUserService.currentChatUser();
+      const districtId = this.currentUserService.selectedDistrictId();
+      if (character == null || districtId == null || character.districtId !== districtId) {
+        this.mayorName.set('—');
+        return;
+      }
+
+      const subscription = this.chatUserService.getDistrictMayor(districtId, character.id).subscribe({
+        next: (mayor) => this.mayorName.set(mayor?.characterName ?? '—'),
+        error: () => this.mayorName.set('—'),
+      });
+      onCleanup(() => subscription.unsubscribe());
+    });
   }
 
   private routePage(): 'menu' | 'rules' | 'police' | 'city-hall' {
     return this.route.snapshot.data['districtInfoPage'] ?? 'menu';
-  }
-
-  private loadMayor(): void {
-    const districtId = this.currentUserService.selectedDistrictId();
-    if (districtId == null) return;
-
-    this.chatUserService.getDistrictMayor(districtId).subscribe({
-      next: (mayor) => this.mayorName.set(mayor?.characterName ?? '—'),
-      error: () => this.mayorName.set('—'),
-    });
   }
 
   goBack(): void {

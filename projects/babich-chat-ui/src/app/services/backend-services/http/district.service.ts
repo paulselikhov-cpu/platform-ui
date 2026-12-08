@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, Subject, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { District } from '../../../models/district/district.interface';
 import { ILocation } from '../../../models/location/location.interface';
 import { DistrictSettings } from '../../../models/district/district-settings.interface';
@@ -19,7 +19,6 @@ export class DistrictService {
   private http = inject(HttpClient);
   private baseUrl = signal('/api/districts');
   private readonly districtNames = new Map<number, string>();
-  readonly districtsRefreshed = new Subject<District[]>();
 
   getCachedDistrictName(id: number | null): string | null {
     return id == null ? null : this.districtNames.get(id) ?? null;
@@ -28,17 +27,17 @@ export class DistrictService {
   /**
    * Получить список всех районов
    */
-  getAllDistricts(): Observable<District[]> {
-    return this.http.get<District[]>(this.baseUrl()).pipe(
-      tap((districts) => this.districtsRefreshed.next(districts)),
-    );
+  getAllDistricts(characterId?: number): Observable<District[]> {
+    const options = characterId == null ? {} : { params: { characterId: characterId.toString() } };
+    return this.http.get<District[]>(this.baseUrl(), options);
   }
 
   /**
    * Получить район по ID со списком его системных локаций
    */
-  getDistrictById(id: number): Observable<District> {
-    return this.http.get<District>(`${this.baseUrl()}/${id}`).pipe(
+  getDistrictById(id: number, characterId?: number): Observable<District> {
+    const options = characterId == null ? {} : { params: { characterId: characterId.toString() } };
+    return this.http.get<District>(`${this.baseUrl()}/${id}`, options).pipe(
       tap((district) => this.districtNames.set(id, district.name)),
     );
   }
@@ -46,8 +45,10 @@ export class DistrictService {
   /**
    * Получить только системные локации конкретного района
    */
-  getSystemLocations(districtId: number): Observable<ILocation[]> {
-    return this.http.get<ILocation[]>(`${this.baseUrl()}/${districtId}/system-locations`);
+  getSystemLocations(districtId: number, characterId: number): Observable<ILocation[]> {
+    return this.http.get<ILocation[]>(`${this.baseUrl()}/${districtId}/system-locations`, {
+      params: { characterId: characterId.toString() }
+    });
   }
 
   /** Получить настройки района (админская панель). */

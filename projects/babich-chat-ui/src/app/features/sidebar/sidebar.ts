@@ -1,5 +1,4 @@
-import { booleanAttribute, Component, DestroyRef, inject, input, model, output, OnInit, signal, computed, effect } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { booleanAttribute, Component, inject, input, model, output, signal, computed, effect } from '@angular/core';
 import { LocationItem } from './location-item/location-item';
 import { AuthService } from '../../services/backend-services/base/auth.service';
 import { ILocation } from '../../models/location/location.interface';
@@ -9,7 +8,7 @@ import { UnreadTrackingSidebarService } from './service/unread-tracking-sidebar.
 import { LocationService } from '../../services/backend-services/http/location.service';
 import { DistrictService } from '../../services/backend-services/http/district.service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { of, switchMap } from 'rxjs';
+import { combineLatest, of, switchMap } from 'rxjs';
 import { ChatUserService } from '../../services/backend-services/http/chat-user.service';
 import { IChatUser } from '../../models/chatUser/chatUser.interface';
 import { District } from '../../models/district/district.interface';
@@ -31,7 +30,7 @@ import { MessageService } from '../../services/message.service';
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss'
 })
-export class Sidebar implements OnInit {
+export class Sidebar {
   private readonly locationService = inject(LocationService);
   private readonly districtService = inject(DistrictService);
   private readonly authService = inject(AuthService);
@@ -40,7 +39,6 @@ export class Sidebar implements OnInit {
   private readonly unreadTrackingSidebarService = inject(UnreadTrackingSidebarService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly messageService = inject(MessageService);
-  private readonly destroyRef = inject(DestroyRef);
 
   locationSelected = output<ILocation>();
   systemLocationSelected = output<ILocation>();
@@ -126,9 +124,11 @@ export class Sidebar implements OnInit {
 
   /* TODO понять, нужна ли нам автоматическая отмена -  toObservable/rxjs тут используются не ради усложнения, а ради автоматической отмены устаревших запросов при switchMap.*/
   readonly chatUser = toSignal<IChatUser | null>(
-    toObservable(this.user).pipe(
-      switchMap(user => {
-        const districtId = this.currentChatUserService.selectedDistrictId();
+    combineLatest([
+      toObservable(this.user),
+      toObservable(this.currentChatUserService.selectedDistrictId),
+    ]).pipe(
+      switchMap(([user, districtId]) => {
         if (user?.userId && districtId) {
           return this.chatUserService.getChatUserByUserIdAndDistrict(user.userId, districtId);
         }
@@ -139,13 +139,6 @@ export class Sidebar implements OnInit {
   );
 
   constructor() {
-    this.districtService.districtsRefreshed
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((districts) => {
-        this.districts.set(districts);
-        this.districtsLoading.set(false);
-      });
-
     effect((onCleanup) => {
       if (!this.loading()) {
         this.showLoading.set(false);
@@ -156,38 +149,60 @@ export class Sidebar implements OnInit {
       onCleanup(() => clearTimeout(timeoutId));
     });
 
-    effect(() => {
-      // отслеживаем как приватные (членство), так и системные локации (публичные)
-      const ids = [...this.userLocations(), ...this.systemLocations()].map(l => l.id);
-      if (ids.length) {
-        this.onlineTrackingSidebarService.track(ids).subscribe();
-        this.unreadTrackingSidebarService.track(ids).subscribe();
+    effect((onCleanup) => {
+      const character = this.chatUser();
+      if (!character) {
+        this.districtsLoading.set(false);
+        return;
       }
+
+      const subscription = this.districtService.getAllDistricts(character.id).subscribe({
+        next: districts => {
+          this.districts.set(districts);
+          this.districtsLoading.set(false);
+        },
+        error: () => {
+          this.districtsLoading.set(false);
+          this.messageService.error('Не удалось загрузить системные локации');
+        },
+      });
+      onCleanup(() => subscription.unsubscribe());
     });
 
     effect(() => {
+      const character = this.chatUser();
+      if (!character) {
+        this.onlineTrackingSidebarService.track([], null).subscribe();
+        this.unreadTrackingSidebarService.track([], null).subscribe();
+        return;
+      }
+
+      // отслеживаем как приватные (членство), так и системные локации (публичные)
+      const ids = [...this.userLocations(), ...this.systemLocations()].map(l => l.id);
+      this.onlineTrackingSidebarService.track(ids, character.id).subscribe();
+      this.unreadTrackingSidebarService.track(ids, character.id).subscribe();
+    });
+
+    effect((onCleanup) => {
       const chatUser = this.chatUser();
-      if (!chatUser) return; // ждём, пока подтянется
+      if (!chatUser) {
+        this.locations.set([]);
+        this.loading.set(false);
+        return;
+      }
 
       this.loading.set(true);
-      this.locationService.getMyLocations(chatUser.id).subscribe({
+      const subscription = this.locationService.getMyLocations(chatUser.id).subscribe({
         next: (locations) => {
+          if (this.chatUser()?.id !== chatUser.id) return;
           this.locations.set(locations);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false)
+        error: () => {
+          if (this.chatUser()?.id === chatUser.id) this.loading.set(false);
+        }
       });
-    });
-  }
-
-  ngOnInit() {
-    // загружаем районы и системные локации
-    this.districtService.getAllDistricts().subscribe({
-      next: (districts) => {
-        this.districts.set(districts);
-        this.districtsLoading.set(false);
-      },
-      error: () => this.districtsLoading.set(false)
+      onCleanup(() => subscription.unsubscribe());
     });
   }
 
@@ -237,6 +252,10 @@ export class Sidebar implements OnInit {
     this.refreshing.set(true);
     this.locationService.getMyLocations(chatUser.id).subscribe({
       next: (locations) => {
+        if (this.chatUser()?.id !== chatUser.id) {
+          this.finishRefresh(startedAt);
+          return;
+        }
         this.locations.set(locations);
         this.finishRefresh(startedAt);
         callback?.();
@@ -256,10 +275,16 @@ export class Sidebar implements OnInit {
     }
 
     if (this.refreshing() || this.districtsLoading()) return;
+    const characterId = this.chatUser()?.id;
+    if (!characterId) return;
     const startedAt = Date.now();
     this.refreshing.set(true);
-    this.districtService.getAllDistricts().subscribe({
+    this.districtService.getAllDistricts(characterId).subscribe({
       next: (districts) => {
+        if (this.chatUser()?.id !== characterId) {
+          this.finishRefresh(startedAt);
+          return;
+        }
         this.districts.set(districts);
         this.finishRefresh(startedAt);
       },

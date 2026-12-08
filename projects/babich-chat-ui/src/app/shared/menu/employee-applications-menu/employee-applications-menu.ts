@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApplicationService } from '../../../services/backend-services/http/application.service';
 import { MessageService } from '../../../services/message.service';
@@ -6,6 +6,7 @@ import { IApplication, ApplicationType, ApplicationStatus, APPLICATION_TYPE_LABE
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
 import { DefaultList } from '../../default-components/default-list/default-list';
 import { DefaultSelect, DefaultSelectOption } from '../../default-components/default-select/default-select';
+import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 
 
 const FILTER_ALL = 'ALL';
@@ -32,6 +33,7 @@ function isApplicationType(value: string): value is ApplicationType {
 export class EmployeeApplicationsMenu {
   private readonly applicationService = inject(ApplicationService);
   private readonly toast = inject(MessageService);
+  private readonly currentChatUserService = inject(CurrentChatUserService);
 
   readonly applications = signal<IApplication[]>([]);
   readonly loading = signal(false);
@@ -41,6 +43,7 @@ export class EmployeeApplicationsMenu {
     { value: FILTER_ALL, label: 'Все' },
     ...Object.entries(APPLICATION_TYPE_LABELS).map(([value, label]) => ({ value, label })),
   ];
+  private loadRequestId = 0;
 
   /** Отфильтрованные заявки. */
   readonly filtered = computed(() => {
@@ -50,17 +53,33 @@ export class EmployeeApplicationsMenu {
   });
 
   constructor() {
-    this.load();
+    effect(() => {
+      if (this.currentChatUserService.currentChatUser()?.id) {
+        this.load();
+      } else {
+        this.applications.set([]);
+        this.loading.set(false);
+      }
+    });
   }
 
   load(): void {
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    const requestId = ++this.loadRequestId;
+    if (!characterId) {
+      this.applications.set([]);
+      this.loading.set(false);
+      return;
+    }
     this.loading.set(true);
-    this.applicationService.getAllApplications().subscribe({
+    this.applicationService.getAllApplications(characterId).subscribe({
       next: (apps) => {
+        if (requestId !== this.loadRequestId) return;
         this.applications.set(apps);
         this.loading.set(false);
       },
       error: () => {
+        if (requestId !== this.loadRequestId) return;
         this.toast.error('Не удалось загрузить гражданские заявки');
         this.loading.set(false);
       },

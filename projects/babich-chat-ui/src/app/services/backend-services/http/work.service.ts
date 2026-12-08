@@ -11,7 +11,9 @@ export class WorkService {
   private http = inject(HttpClient);
   private baseUrl = signal('/api/work');
 
-  workAsDvornik(): Observable<IWorkResult> {
-    return this.http.post<IWorkResult>(`${this.baseUrl()}/dvornik`, {});
+  workAsDvornik(characterId: number): Observable<IWorkResult> {
+    return this.http.post<IWorkResult>(`${this.baseUrl()}/dvornik`, {}, {
+      params: { characterId: characterId.toString() }
+    });
   }
 }

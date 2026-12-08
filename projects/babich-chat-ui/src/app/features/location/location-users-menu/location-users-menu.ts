@@ -259,6 +259,12 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
 
   private fetchPage(page: number) {
     const query = this.searchQuery().trim() || undefined;
+    const characterId = this.currentCharacterId();
+    if (characterId == null) {
+      this.loading.set(false);
+      this.loadingMore.set(false);
+      return;
+    }
 
     this.locationUsersService
       .getLocationUsers(this.location().id, {
@@ -266,6 +272,7 @@ private updateLocationUsersMenu(event: IPresenceEvent) {
         filter: this.presenceFilter(),
         page,
         size: PAGE_SIZE,
+        characterId,
       })
       .subscribe({
         next: (result) => {

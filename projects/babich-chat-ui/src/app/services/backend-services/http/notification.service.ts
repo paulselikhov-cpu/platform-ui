@@ -5,8 +5,8 @@ import { INotification } from '../../../models/notification/notification.interfa
 import { StompConnectionService } from '../base/stomp-connection.service';
 
 /**
- * REST-доступ к уведомлениям текущего персонажа + live-подписка на WS-пуш
- * (/user/{username}/queue/notifications), которой шлёт бэкенд на события
+ * REST-доступ к уведомлениям текущего персонажа + live-подписка на его WS-очередь
+ * (/user/{username}/queue/notifications.{characterId}), которую бэкенд шлёт на события
  * выборов/заявок (NotificationEventListener).
  */
 @Injectable({ providedIn: 'root' })
@@ -15,27 +15,35 @@ export class NotificationService {
   private stomp = inject(StompConnectionService);
   private baseUrl = '/api/notifications';
 
-  /** Живой поток новых уведомлений текущего пользователя. */
-  readonly live$ = this.stomp.topic<INotification>('/user/queue/notifications');
+  /** Живой поток уведомлений выбранного персонажа. */
+  liveFor(characterId: number): Observable<INotification> {
+    return this.stomp.topic<INotification>(`/user/queue/notifications.${characterId}`);
+  }
 
   /** Список уведомлений (свежие сверху). */
-  list(): Observable<INotification[]> {
-    return this.http.get<INotification[]>(this.baseUrl);
+  list(characterId: number): Observable<INotification[]> {
+    return this.http.get<INotification[]>(this.baseUrl, { params: { characterId } });
   }
 
-  unreadCount(): Observable<number> {
-    return this.http.get<number>(`${this.baseUrl}/unread-count`);
+  unreadCount(characterId: number): Observable<number> {
+    return this.http.get<number>(`${this.baseUrl}/unread-count`, { params: { characterId } });
   }
 
-  markRead(id: number): Observable<INotification> {
-    return this.http.post<INotification>(`${this.baseUrl}/${id}/read`, null);
+  markRead(id: number, characterId: number): Observable<INotification> {
+    return this.http.post<INotification>(`${this.baseUrl}/${id}/read`, null, {
+      params: { characterId }
+    });
   }
 
-  accept(id: number): Observable<INotification> {
-    return this.http.post<INotification>(`${this.baseUrl}/${id}/accept`, null);
+  accept(id: number, characterId: number): Observable<INotification> {
+    return this.http.post<INotification>(`${this.baseUrl}/${id}/accept`, null, {
+      params: { characterId }
+    });
   }
 
-  decline(id: number): Observable<INotification> {
-    return this.http.post<INotification>(`${this.baseUrl}/${id}/decline`, null);
+  decline(id: number, characterId: number): Observable<INotification> {
+    return this.http.post<INotification>(`${this.baseUrl}/${id}/decline`, null, {
+      params: { characterId }
+    });
   }
 }

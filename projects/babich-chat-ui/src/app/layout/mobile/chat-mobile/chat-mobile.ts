@@ -105,14 +105,18 @@ export class ChatMobile {
       this.state.selectedRoom() === null &&
       this.state.selectedFeatureId() === null;
   });
+  readonly characterId = computed(
+    () => this.currentChatUserService.currentChatUser()?.id ?? 0,
+  );
   readonly onlineState = toSignal(
     combineLatest([
       toObservable(this.state.selectedLocation),
       toObservable(this.showUsersPanelButton),
+      toObservable(this.characterId),
     ]).pipe(
-      switchMap(([location, showUsersPanelButton]) =>
-        location && showUsersPanelButton
-          ? this.onlineTrackingService.getPresence$(location.id)
+      switchMap(([location, showUsersPanelButton, characterId]) =>
+        location && showUsersPanelButton && characterId > 0
+          ? this.onlineTrackingService.getPresence$(location.id, characterId)
           : EMPTY,
       ),
     ),

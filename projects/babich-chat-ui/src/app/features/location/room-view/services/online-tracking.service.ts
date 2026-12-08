@@ -11,15 +11,16 @@ export interface LocationPresenceState {
 
 @Injectable({ providedIn: 'root' })
 export class OnlineTrackingService {
-  private readonly cache = new Map<number, Observable<LocationPresenceState>>();
+  private readonly cache = new Map<string, Observable<LocationPresenceState>>();
 
   constructor(
     private locationUsersService: LocationUsersService,
     private stomp: StompConnectionService,
   ) {}
 
-  getPresence$(locationId: number): Observable<LocationPresenceState> {
-  let stream$ = this.cache.get(locationId);
+  getPresence$(locationId: number, characterId: number): Observable<LocationPresenceState> {
+  const cacheKey = `${characterId}:${locationId}`;
+  let stream$ = this.cache.get(cacheKey);
   if (stream$) {
     console.log(`[Presence] переиспользуем существующий поток для локации ${locationId}, всего в кеше: ${this.cache.size}`);
     return stream$;
@@ -47,7 +48,7 @@ export class OnlineTrackingService {
       });
 
     const snapshotSub = this.locationUsersService
-      .getOnlineCharacterIds(locationId)
+      .getOnlineCharacterIds(locationId, characterId)
       .subscribe(ids => {
         console.log(`[Presence] локация ${locationId}: снапшот получен, id онлайн:`, ids);
         currentIds = new Set(ids);
@@ -65,17 +66,17 @@ export class OnlineTrackingService {
       console.log(`[Presence] WS: отписываемся от /topic/location.${locationId}.presence (последний подписчик ушёл)`);
       presenceSub.unsubscribe();
       snapshotSub.unsubscribe();
-      this.cache.delete(locationId);
+      this.cache.delete(cacheKey);
     };
   }).pipe(shareReplay({ bufferSize: 1, refCount: true }));
 
-  this.cache.set(locationId, stream$);
+  this.cache.set(cacheKey, stream$);
   return stream$;
 }
 
   /** Для простых потребителей, которым нужен только Set id */
-  getOnlineIds$(locationId: number): Observable<Set<number>> {
-    return this.getPresence$(locationId).pipe(
+  getOnlineIds$(locationId: number, characterId: number): Observable<Set<number>> {
+    return this.getPresence$(locationId, characterId).pipe(
       map(state => state.onlineIds),
       distinctUntilChanged(setsEqual),
     );

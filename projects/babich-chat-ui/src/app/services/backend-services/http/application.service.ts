@@ -10,8 +10,10 @@ export class ApplicationService {
   private baseUrl = signal('/api/applications');
 
   /** Подать заявку на регистрацию паспорта */
-  registerPassport(): Observable<IApplication> {
-    return this.http.post<IApplication>(`${this.baseUrl()}/register-passport`, null);
+  registerPassport(characterId: number): Observable<IApplication> {
+    return this.http.post<IApplication>(`${this.baseUrl()}/register-passport`, null, {
+      params: { characterId }
+    });
   }
 
   /** Одобрить заявку сотрудником мэрии (ADMIN/MODERATOR). */
@@ -29,12 +31,12 @@ export class ApplicationService {
   }
 
   /** Получить все мои заявки. */
-  getMyApplications(): Observable<IApplication[]> {
-    return this.http.get<IApplication[]>(`${this.baseUrl()}/my`); // TODO (application) подключить
+  getMyApplications(characterId: number): Observable<IApplication[]> {
+    return this.http.get<IApplication[]>(`${this.baseUrl()}/my`, { params: { characterId } });
   }
 
   /** Все гражданские заявки (для модератора/сотрудника мэрии). */
-  getAllApplications(): Observable<IApplication[]> {
-    return this.http.get<IApplication[]>(`${this.baseUrl()}/all`);
+  getAllApplications(characterId: number): Observable<IApplication[]> {
+    return this.http.get<IApplication[]>(`${this.baseUrl()}/all`, { params: { characterId } });
   }
 }

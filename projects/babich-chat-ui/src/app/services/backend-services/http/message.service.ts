@@ -14,11 +14,16 @@ export class MessageService {
     );
   }
 
-  deleteMessage(messageId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl()}/${messageId}`);
+  deleteMessage(messageId: number, characterId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl()}/${messageId}`, {
+      params: { characterId }
+    });
   }
 
-  deleteMessages(messageIds: number[]): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl()}/batch`, { body: messageIds });
+  deleteMessages(messageIds: number[], characterId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl()}/batch`, {
+      body: messageIds,
+      params: { characterId }
+    });
   }
 }

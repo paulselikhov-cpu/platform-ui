@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, OnDestroy } from '@angular/core';
+import { effect, Injectable, inject, signal, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NotificationService } from './backend-services/http/notification.service';
 import { CurrentChatUserService } from './current-chat-user.service';
@@ -18,7 +18,7 @@ const APPLICATION_TYPES_THAT_UPDATE_CHARACTER: ApplicationType[] = [
  *
  * Источники:
  * - стартовое значение — GET /api/notifications/unread-count;
- * - живые уведомления (WS /user/queue/notifications) увеличивают счётчик;
+ * - живые уведомления персонажа увеличивают счётчик;
  * - markRead/accept/decline уменьшают счётчик.
  *
  * Дополнительно (root-сервис, живёт всегда): на одобренную заявку типа,
@@ -32,18 +32,24 @@ export class NotificationUnreadService implements OnDestroy {
 
   readonly count = signal(0);
 
-  private liveSub: Subscription | null;
+  private liveSub: Subscription | null = null;
 
   constructor() {
-    this.refresh();
-    this.liveSub = this.notificationService.live$.subscribe({
-      next: (n: INotification) => {
-        if (!n.read) {
-          this.count.update((c) => c + 1);
-        }
-        this.maybeRefreshChatUserOnApprovedApplication(n);
-      },
-      error: () => undefined,
+    effect(() => {
+      const characterId = this.currentChatUserService.currentChatUser()?.id;
+      this.liveSub?.unsubscribe();
+      this.liveSub = null;
+      this.count.set(0);
+      if (!characterId) return;
+
+      this.refresh(characterId);
+      this.liveSub = this.notificationService.liveFor(characterId).subscribe({
+        next: (n: INotification) => {
+          if (!n.read) this.count.update((c) => c + 1);
+          this.maybeRefreshChatUserOnApprovedApplication(n);
+        },
+        error: () => undefined,
+      });
     });
   }
 
@@ -69,9 +75,14 @@ export class NotificationUnreadService implements OnDestroy {
   }
 
   /** Перечитать число непрочитанных с сервера. */
-  refresh(): void {
-    this.notificationService.unreadCount().subscribe({
-      next: (c) => this.count.set(c),
+  refresh(characterId = this.currentChatUserService.currentChatUser()?.id): void {
+    if (!characterId) return;
+    this.notificationService.unreadCount(characterId).subscribe({
+      next: (c) => {
+        if (this.currentChatUserService.currentChatUser()?.id === characterId) {
+          this.count.set(c);
+        }
+      },
       error: () => undefined,
     });
   }

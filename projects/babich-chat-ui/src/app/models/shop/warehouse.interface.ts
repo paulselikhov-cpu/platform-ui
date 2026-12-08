@@ -7,7 +7,7 @@ export interface WarehouseRestockLine {
 }
 
 export interface WarehouseRestockQuote {
-  warehousePurchased: boolean;
+  warehouseOpen: boolean;
   batchSize: number;
   costPercent: number;
   totalCost: number;

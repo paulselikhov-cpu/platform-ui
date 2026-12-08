@@ -11,12 +11,19 @@ export class LocationUsersService {
 
   getLocationUsers(
     locationId: number,
-    params: { query?: string; filter: UserPresenceFilter; page: number; size: number }
+    params: {
+      query?: string;
+      filter: UserPresenceFilter;
+      page: number;
+      size: number;
+      characterId: number;
+    }
   ): Observable<IPagedResult<ILocationUser>> {
     let httpParams = new HttpParams()
       .set('page', params.page)
       .set('size', params.size)
-      .set('filter', params.filter);
+      .set('filter', params.filter)
+      .set('characterId', params.characterId);
     if (params.query) httpParams = httpParams.set('query', params.query);
 
     return this.http.get<IPagedResult<ILocationUser>>(
@@ -28,15 +35,19 @@ export class LocationUsersService {
   /**
   * @not_used
   */
-  getOnlineCount(locationId: number): Observable<number> {
-    return this.http.get<number>(`${this.baseUrl()}/${locationId}/online-count`);
+  getOnlineCount(locationId: number, characterId: number): Observable<number> {
+    return this.http.get<number>(`${this.baseUrl()}/${locationId}/online-count`, {
+      params: { characterId }
+    });
   }
 
   /**
   * @not_used
   */
-  getOnlineCharacterIds(locationId: number): Observable<number[]> {
-    return this.http.get<number[]>(`${this.baseUrl()}/${locationId}/online-ids`);
+  getOnlineCharacterIds(locationId: number, characterId: number): Observable<number[]> {
+    return this.http.get<number[]>(`${this.baseUrl()}/${locationId}/online-ids`, {
+      params: { characterId }
+    });
   }
 
   getUnreadCounts(locationIds: number[], characterId: number): Observable<Record<number, number>> {

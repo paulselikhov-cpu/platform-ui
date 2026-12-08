@@ -8,9 +8,13 @@ import { CivicRole } from '../../../../../../models/chatUser/chatUser.interface'
 import { CurrentChatUserService } from '../../../../../../services/current-chat-user.service';
 import { MayorEngineService } from '../../../../../../services/backend-services/http/mayor-engine.service';
 import { DistrictNewsService } from '../../../../../../services/backend-services/http/district-news.service';
-import { DistrictFacilityService } from '../../../../../../services/backend-services/http/district-facility.service';
+import { DistrictSystemLocationService } from '../../../../../../services/backend-services/http/district-system-location.service';
 import { DistrictService } from '../../../../../../services/backend-services/http/district.service';
-import { DistrictExpansionOverview } from '../../../../../../models/district/district-facility.interface';
+import {
+  DistrictSystemLocationOverview,
+  DistrictSystemLocationStatus,
+} from '../../../../../../models/district/district-system-location.interface';
+import { SystemLocationCode } from '../../../../../../models/location/location-type.enum';
 import { MessageService } from '../../../../../../services/message.service';
 import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
 import { DefaultCard } from '../../../../../../shared/default-components/default-card/default-card';
@@ -35,17 +39,17 @@ export class MayorAdminMenu implements ManagementPanel {
   readonly page = signal<ManagementPage>('main');
   readonly overview = signal<MayorEngineOverview | null>(null);
   readonly loading = signal(true);
-  readonly pendingAction = signal<'taxes' | 'news' | 'bread' | 'facility' | null>(null);
+  readonly pendingAction = signal<'taxes' | 'news' | 'bread' | 'systemLocation' | null>(null);
   readonly showNewsForm = signal(false);
-  readonly expansion = signal<DistrictExpansionOverview | null>(null);
+  readonly expansion = signal<DistrictSystemLocationOverview | null>(null);
   readonly expansionLoading = signal(false);
-  readonly purchaseConfirmation = signal<'SHOP' | 'WAREHOUSE' | null>(null);
+  readonly openingConfirmation = signal<SystemLocationCode | null>(null);
   readonly now = signal(Date.now());
 
   private readonly currentUser = inject(CurrentChatUserService);
   private readonly mayorEngine = inject(MayorEngineService);
   private readonly districtNews = inject(DistrictNewsService);
-  private readonly districtFacilities = inject(DistrictFacilityService);
+  private readonly districtSystemLocations = inject(DistrictSystemLocationService);
   private readonly districtService = inject(DistrictService);
   private readonly toast = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -60,7 +64,7 @@ export class MayorAdminMenu implements ManagementPanel {
 
   readonly canCollectTaxes = computed(() => {
     const data = this.overview();
-    return !!data?.shopPurchased
+    return !!data?.shopOpen
       && data.shopTaxPercent > 0
       && this.isActionAvailable(data.taxCollectionAvailableAt);
   });
@@ -70,16 +74,16 @@ export class MayorAdminMenu implements ManagementPanel {
   readonly canDistributeBread = computed(() => this.isActionAvailable(
     this.overview()?.breadDistributionAvailableAt,
   ));
-  readonly purchaseConfirmConfig = computed<ConfirmModalConfig>(() => {
-    const type = this.purchaseConfirmation();
-    const facility = type === 'SHOP' ? this.expansion()?.shop : this.expansion()?.warehouse;
-    const name = type === 'SHOP' ? 'магазин' : 'склад';
-    const cost = facility?.purchaseCost ?? 0;
+  readonly openingConfirmConfig = computed<ConfirmModalConfig>(() => {
+    const locationCode = this.openingConfirmation();
+    const location = locationCode ? this.locationStatus(locationCode) : null;
+    const name = location?.name ?? 'системную локацию';
+    const cost = location?.openingCost ?? 0;
     return {
-      icon: type === 'SHOP' ? '🛒' : '📦',
-      title: `Купить ${name}?`,
+      icon: '🏙️',
+      title: `Открыть ${name.toLowerCase()}?`,
       message: `Из казны мэрии будет списано <b>${cost} монет</b>.`,
-      confirmText: 'Купить',
+      confirmText: 'Открыть',
       cancelText: 'Отмена',
       confirmDanger: false,
     };
@@ -177,7 +181,7 @@ export class MayorAdminMenu implements ManagementPanel {
     if (!districtId) return;
 
     this.expansionLoading.set(true);
-    this.districtFacilities.getOverview(districtId).pipe(
+    this.districtSystemLocations.getOverview(districtId).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (overview) => {
@@ -195,45 +199,51 @@ export class MayorAdminMenu implements ManagementPanel {
     this.page.set('main');
   }
 
-  requestFacilityPurchase(type: 'SHOP' | 'WAREHOUSE'): void {
-    const status = type === 'SHOP' ? this.expansion()?.shop : this.expansion()?.warehouse;
-    if (status?.availableToPurchase && !this.pendingAction()) {
-      this.purchaseConfirmation.set(type);
+  locationStatus(code: SystemLocationCode): DistrictSystemLocationStatus | null {
+    return this.expansion()?.locations.find((location) => location.code === code) ?? null;
+  }
+
+  requestLocationOpening(code: SystemLocationCode): void {
+    const status = this.locationStatus(code);
+    if (status?.availableToOpen && !this.pendingAction()) {
+      this.openingConfirmation.set(code);
     }
   }
 
-  confirmFacilityPurchase(): void {
-    const type = this.purchaseConfirmation();
+  confirmLocationOpening(): void {
+    const locationCode = this.openingConfirmation();
     const districtId = this.expansion()?.districtId;
-    if (!type || !districtId || this.pendingAction()) return;
+    if (!locationCode || !districtId || this.pendingAction()) return;
 
-    this.pendingAction.set('facility');
-    this.districtFacilities.purchase(districtId, type).pipe(
+    this.pendingAction.set('systemLocation');
+    this.districtSystemLocations.open(districtId, locationCode).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (overview) => {
         this.expansion.set(overview);
-        this.purchaseConfirmation.set(null);
+        this.openingConfirmation.set(null);
         this.pendingAction.set(null);
-        this.toast.success(type === 'SHOP' ? 'Магазин района приобретён' : 'Склад района приобретён');
+        const openedLocation = overview.locations.find((location) => location.code === locationCode);
+        this.toast.success(`${openedLocation?.name ?? 'Системная локация'} открыта`);
+        this.refreshOverview();
         this.districtService.getAllDistricts().subscribe({
-          error: () => this.toast.error('Объект куплен, но список системных локаций не обновился'),
+          error: () => this.toast.error('Локация открыта, но список системных локаций не обновился'),
         });
       },
       error: (error: unknown) => {
         this.pendingAction.set(null);
-        this.purchaseConfirmation.set(null);
-        this.toast.error(this.getErrorMessage(error, 'Не удалось купить объект'));
-        this.districtFacilities.getOverview(districtId).subscribe({
+        this.openingConfirmation.set(null);
+        this.toast.error(this.getErrorMessage(error, 'Не удалось открыть системную локацию'));
+        this.districtSystemLocations.getOverview(districtId).subscribe({
           next: (overview) => this.expansion.set(overview),
-          error: () => this.toast.error('Не удалось обновить состояние расширения района'),
+          error: () => this.toast.error('Не удалось обновить доступность системных локаций'),
         });
       },
     });
   }
 
-  cancelFacilityPurchase(): void {
-    if (!this.pendingAction()) this.purchaseConfirmation.set(null);
+  cancelLocationOpening(): void {
+    if (!this.pendingAction()) this.openingConfirmation.set(null);
   }
 
   openNewsForm(): void {

@@ -1,4 +1,4 @@
-import { Component, inject, input, OnDestroy, output, signal } from '@angular/core';
+import { Component, effect, inject, input, OnDestroy, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NotificationService } from '../../../services/backend-services/http/notification.service';
@@ -9,6 +9,7 @@ import { StatusBadge } from '../../components/status-badge/status-badge';
 import { DefaultList } from '../../default-components/default-list/default-list';
 import { DefaultListItem } from '../../default-components/default-list-item/default-list-item';
 import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
+import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 
 @Component({
   selector: 'app-my-notifications-menu',
@@ -21,6 +22,7 @@ export class NotificationSettingsMenu implements OnDestroy {
   private readonly notificationService = inject(NotificationService);
   private readonly notificationUnreadService = inject(NotificationUnreadService);
   private readonly router = inject(Router);
+  private readonly currentChatUserService = inject(CurrentChatUserService);
 
   /** Закрыть окно уведомлений (после перехода по ссылке). */
   readonly close = output<void>();
@@ -30,37 +32,48 @@ export class NotificationSettingsMenu implements OnDestroy {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   private liveSub: Subscription | null = null;
+  private loadRequestId = 0;
 
   constructor() {
-    console.log('open-noti')
-    this.load();
-    // синхронизируем бейдж у колокольчика при открытии
-    this.notificationUnreadService.refresh();
-    // Живые уведомления (WS-пуш от бэка на события выборов/заявок)
-    this.liveSub = this.notificationService.live$.subscribe({
-      next: (n) => {
-        console.log('noti', n)
-        // Реакция на одобренные заявки (перезагрузка currentChatUser при
-        // паспорте/лицензии) живёт в NotificationUnreadService (root) — она
-        // срабатывает, даже когда эта модалка закрыта.
-        this.notifications.update((prev) =>
-          [n, ...prev.filter((x) => x.id !== n.id)].slice(0, 100),
-        );
-      },
-      error: () => undefined,
+    effect(() => {
+      const characterId = this.currentChatUserService.currentChatUser()?.id;
+      this.liveSub?.unsubscribe();
+      this.liveSub = null;
+      if (!characterId) {
+        this.loadRequestId += 1;
+        this.notifications.set([]);
+        this.loading.set(false);
+        return;
+      }
+
+      this.load(characterId);
+      this.notificationUnreadService.refresh(characterId);
+      this.liveSub = this.notificationService.liveFor(characterId).subscribe({
+        next: (n) => this.notifications.update((prev) =>
+          [n, ...prev.filter((x) => x.id !== n.id)].slice(0, 100)),
+        error: () => undefined,
+      });
     });
   }
 
-  load(onComplete?: () => void): void {
+  load(
+    characterId = this.currentChatUserService.currentChatUser()?.id,
+    onComplete?: () => void,
+  ): void {
+    if (!characterId) return;
+    const requestId = ++this.loadRequestId;
     this.loading.set(true);
     this.error.set(null);
-    this.notificationService.list().subscribe({
+    this.notificationService.list(characterId).subscribe({
       next: (list) => {
+        if (requestId !== this.loadRequestId
+            || this.currentChatUserService.currentChatUser()?.id !== characterId) return;
         this.notifications.set(list);
         this.loading.set(false);
         onComplete?.();
       },
       error: () => {
+        if (requestId !== this.loadRequestId) return;
         this.loading.set(false);
         this.error.set('Не удалось загрузить уведомления');
         onComplete?.();
@@ -70,8 +83,11 @@ export class NotificationSettingsMenu implements OnDestroy {
 
   markRead(n: INotification): void {
     if (n.read) return;
-    this.notificationService.markRead(n.id).subscribe({
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
+    this.notificationService.markRead(n.id, characterId).subscribe({
       next: () => {
+        if (this.currentChatUserService.currentChatUser()?.id !== characterId) return;
         this.notifications.update((prev) =>
           prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)),
         );
@@ -82,8 +98,11 @@ export class NotificationSettingsMenu implements OnDestroy {
 
   acceptAction(n: INotification): void {
     const wasUnread = !n.read;
-    this.notificationService.accept(n.id).subscribe({
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
+    this.notificationService.accept(n.id, characterId).subscribe({
       next: () => {
+        if (this.currentChatUserService.currentChatUser()?.id !== characterId) return;
         this.notifications.update((prev) =>
           prev.map((x) =>
             x.id === n.id ? { ...x, read: true, actionStatus: 'ACCEPTED' } : x,
@@ -98,8 +117,11 @@ export class NotificationSettingsMenu implements OnDestroy {
 
   declineAction(n: INotification): void {
     const wasUnread = !n.read;
-    this.notificationService.decline(n.id).subscribe({
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
+    this.notificationService.decline(n.id, characterId).subscribe({
       next: () => {
+        if (this.currentChatUserService.currentChatUser()?.id !== characterId) return;
         this.notifications.update((prev) =>
           prev.map((x) =>
             x.id === n.id ? { ...x, read: true, actionStatus: 'DECLINED' } : x,
@@ -154,7 +176,6 @@ export class NotificationSettingsMenu implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    console.log('destroy-noti')
     this.liveSub?.unsubscribe();
   }
 }

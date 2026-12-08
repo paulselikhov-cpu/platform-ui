@@ -38,12 +38,18 @@ export class WorkPage {
 
   work(): void {
     if (this.isWorking()) return;
+    const characterId = this.user()?.id;
+    if (!characterId) return;
 
     this.isWorking.set(true);
     this.clearFeedback();
 
-    this.workService.workAsDvornik().subscribe({
+    this.workService.workAsDvornik(characterId).subscribe({
       next: (result) => {
+        if (this.currentUserService.currentChatUser()?.id !== characterId) {
+          this.isWorking.set(false);
+          return;
+        }
         this.lastResult.set(result);
         this.scheduleFeedbackClear();
         this.currentUserService.updateChatUser({
@@ -59,6 +65,10 @@ export class WorkPage {
         this.isWorking.set(false);
       },
       error: (err) => {
+        if (this.currentUserService.currentChatUser()?.id !== characterId) {
+          this.isWorking.set(false);
+          return;
+        }
         this.errorMessage.set(err?.error?.message ?? 'Не удалось выполнить работу. Попробуйте ещё раз');
         this.scheduleFeedbackClear();
         this.isWorking.set(false);

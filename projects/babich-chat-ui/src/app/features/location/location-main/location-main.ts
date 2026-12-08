@@ -13,6 +13,7 @@ import { DefaultList } from '../../../shared/default-components/default-list/def
 import type { DefaultSize } from '../../../shared/default-components/default-base';
 import { LocationUsersMenu } from '../location-users-menu/location-users-menu';
 import { OnlineTrackingService } from '../room-view/services/online-tracking.service';
+import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 
 /**
  * Главное меню локации (роут `location/:locationId/main`): грид-сетка разделов
@@ -35,6 +36,7 @@ export class LocationMain {
 
   private readonly router = inject(Router);
   private readonly onlineTrackingService = inject(OnlineTrackingService);
+  private readonly currentChatUserService = inject(CurrentChatUserService);
 
   // Иконка локации для шапки; общий источник с мобильной шапкой —
   // иначе одна и та же локация выглядела бы по-разному в разных экранах.
@@ -46,10 +48,17 @@ export class LocationMain {
   );
 
   readonly locationId = computed(() => this.location().id);
+  readonly characterId = computed(() => this.currentChatUserService.currentChatUser()?.id ?? 0);
   readonly onlineState = toSignal(
-    combineLatest([toObservable(this.locationId), toObservable(this.showUsersMenu)]).pipe(
-      switchMap(([id, showUsersMenu]) =>
-        showUsersMenu ? this.onlineTrackingService.getPresence$(id) : EMPTY,
+    combineLatest([
+      toObservable(this.locationId),
+      toObservable(this.showUsersMenu),
+      toObservable(this.characterId),
+    ]).pipe(
+      switchMap(([id, showUsersMenu, characterId]) =>
+        showUsersMenu && characterId > 0
+          ? this.onlineTrackingService.getPresence$(id, characterId)
+          : EMPTY,
       ),
     ),
     { initialValue: null },

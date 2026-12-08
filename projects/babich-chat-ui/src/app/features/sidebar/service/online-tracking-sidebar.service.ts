@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { computed, Injectable, signal, Signal } from "@angular/core";
-import { Subscription, Observable, tap, map } from "rxjs";
+import { Subscription, Observable, tap, map, of } from "rxjs";
 import { StompConnectionService } from "../../../services/backend-services/base/stomp-connection.service";
 
 export interface LocationPresenceCountEvent {
@@ -11,24 +11,51 @@ export interface LocationPresenceCountEvent {
 @Injectable({ providedIn: 'root' })
 export class OnlineTrackingSidebarService {
   private readonly counts = signal<Map<number, number>>(new Map());
-  private globalTopicSub: Subscription | null = null;
+  private readonly topicSubs = new Map<number, Subscription>();
   private trackedIds = new Set<number>();
+  private trackedCharacterId: number | null = null;
 
   constructor(
     private http: HttpClient,
     private stomp: StompConnectionService,
-  ) {}
+  ) {
+    let isFirstConnect = true;
+    this.stomp.onConnect(() => {
+      if (isFirstConnect) {
+        isFirstConnect = false;
+        return;
+      }
+      this.refreshSnapshot();
+    });
+  }
 
-  /** Вызывается один раз списком локаций сайдбара при их загрузке. */
-  track(locationIds: number[]): Observable<Map<number, number>> {
-    locationIds.forEach(id => this.trackedIds.add(id));
+  /** Синхронизирует presence-подписки со списком локаций активного персонажа. */
+  track(locationIds: number[], characterId: number | null): Observable<Map<number, number>> {
+    const nextIds = new Set(locationIds);
+    if (this.trackedCharacterId !== characterId) {
+      this.counts.set(new Map());
+    }
+    this.trackedCharacterId = characterId;
+    this.trackedIds = nextIds;
 
-    this.ensureGlobalTopicSubscribed();
+    this.topicSubs.forEach((subscription, id) => {
+      if (!nextIds.has(id)) {
+        subscription.unsubscribe();
+        this.topicSubs.delete(id);
+      }
+    });
 
-    return this.http
-      .get<Record<string, number>>('/api/location-users/online-counts', {
-        params: { locationIds: locationIds.join(',') },
-      })
+    if (!characterId) return of(this.counts());
+
+    nextIds.forEach(id => {
+      if (this.topicSubs.has(id)) return;
+      const subscription = this.stomp
+        .topic<LocationPresenceCountEvent>(`/topic/location.${id}.presence-counts`)
+        .subscribe(event => this.applyEvent(event));
+      this.topicSubs.set(id, subscription);
+    });
+
+    return this.fetchSnapshot(locationIds, characterId)
       .pipe(
         tap(record => {
           this.counts.update(prev => {
@@ -45,41 +72,33 @@ export class OnlineTrackingSidebarService {
     return computed(() => this.counts().get(locationId) ?? 0);
   }
 
-  // online-tracking-sidebar.service.ts
-  private ensureGlobalTopicSubscribed() {
-    if (this.globalTopicSub) return;
+  private fetchSnapshot(locationIds: number[], characterId: number) {
+    return this.http.get<Record<string, number>>('/api/location-users/online-counts', {
+      params: { locationIds: locationIds.join(','), characterId: characterId.toString() },
+    });
+  }
 
-    this.globalTopicSub = this.stomp
-      .topic<LocationPresenceCountEvent>('/topic/locations.presence-counts')
-      .subscribe(event => {
-        if (!this.trackedIds.has(event.locationId)) return;
-        this.counts.update(prev => {
-          const next = new Map(prev);
-          const current = next.get(event.locationId) ?? 0;
-          next.set(event.locationId, Math.max(0, current + (event.online ? 1 : -1)));
-          return next;
-        });
+  private refreshSnapshot(): void {
+    const characterId = this.trackedCharacterId;
+    const locationIds = Array.from(this.trackedIds);
+    if (!characterId || locationIds.length === 0) return;
+
+    this.fetchSnapshot(locationIds, characterId).subscribe(record => {
+      this.counts.update(prev => {
+        const next = new Map(prev);
+        Object.entries(record).forEach(([id, count]) => next.set(+id, count));
+        return next;
       });
+    });
+  }
 
-    // самокоррекция дрифта — при каждом (пере)подключении перезапрашиваем
-    // авторитетные числа с бэка, а не доверяем накопленной арифметике вечно
-    let isFirstConnect = true;
-    this.stomp.onConnect(() => {
-      if (isFirstConnect) {
-        isFirstConnect = false; // пропускаем начальный коннект — снапшот уже грузит track()
-        return;
-      }
-      if (this.trackedIds.size > 0) {
-        this.http.get<Record<string, number>>('/api/location-users/online-counts', {
-          params: { locationIds: Array.from(this.trackedIds).join(',') },
-        }).subscribe(record => {
-          this.counts.update(prev => {
-            const next = new Map(prev);
-            Object.entries(record).forEach(([id, count]) => next.set(+id, count));
-            return next;
-          });
-        });
-      }
+  private applyEvent(event: LocationPresenceCountEvent): void {
+    if (!this.trackedIds.has(event.locationId)) return;
+    this.counts.update(prev => {
+      const next = new Map(prev);
+      const current = next.get(event.locationId) ?? 0;
+      next.set(event.locationId, Math.max(0, current + (event.online ? 1 : -1)));
+      return next;
     });
   }
 }

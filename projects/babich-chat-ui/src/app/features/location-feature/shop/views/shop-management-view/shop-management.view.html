@@ -14,20 +14,20 @@
 
   @if (loading()) {
     <p role="status">Загружаем управление магазином…</p>
-  } @else if (overview(); as data) {
+  } @else if (overview()) {
     @switch (page()) {
       @case ('main') {
         <app-default-list layout="column">
           <default-button
             label="Назначить директора магазина"
-            [description]="data.shop.ownerName ?? 'Директор не назначен'"
+            [description]="shopStatus()?.ownerName ?? 'Директор не назначен'"
             (buttonClick)="openDirector()"
           />
           <default-button
             label="Пополнить продукты со склада"
-            [description]="data.warehouse.isActive
+            [description]="warehouseStatus()?.isOpen
               ? 'Партия ' + (quote()?.batchSize ?? 10) + ' единиц каждого товара · ' + (quote()?.costPercent ?? 70) + '% от цены продажи'
-              : 'Мэр еще не купил склад!'"
+              : 'Мэр еще не открыл склад!'"
             (buttonClick)="openRestock()"
           />
         </app-default-list>
@@ -35,7 +35,7 @@
 
       @case ('director') {
         <app-default-list layout="column">
-          <default-card title="Директор магазина" [description]="data.shop.ownerName ?? 'Директор не назначен'">
+          <default-card title="Директор магазина" [description]="shopStatus()?.ownerName ?? 'Директор не назначен'">
             <div card-body>
               @if (canManage()) {
                 <app-default-input
@@ -72,11 +72,11 @@
         <app-default-list layout="column">
           <default-card
             title="Пополнение продуктов со склада"
-            [description]="data.warehouse.isActive
+            [description]="warehouseStatus()?.isOpen
               ? 'Партия ' + (quote()?.batchSize ?? 10) + ' единиц каждого товара · ' + (quote()?.costPercent ?? 70) + '% от цены продажи'
-              : 'Мэр еще не купил склад!'">
+              : 'Мэр еще не открыл склад!'">
             <div card-body>
-              @if (data.warehouse.isActive && quote()) {
+              @if (warehouseStatus()?.isOpen && quote()) {
                 <p>Стоимость партии: {{ quote()?.totalCost }} монет. Касса магазина: {{ quote()?.shopWalletBalance }} монет.</p>
                 <app-default-list layout="column">
                   @for (item of quote()?.items ?? []; track item.catalogItemId) {
@@ -84,7 +84,7 @@
                   }
                 </app-default-list>
               } @else {
-                <p>Пополнение станет доступно после покупки склада мэром.</p>
+                <p>Пополнение станет доступно после открытия склада мэром.</p>
               }
               <default-button
                 [label]="restocking() ? 'Пополняем…' : 'Пополнить продукты со склада'"

@@ -9,9 +9,9 @@ export class LocationService {
   private http = inject(HttpClient);
   private baseUrl = signal('/api/locations')
 
-  getPublicLocations(): Observable<ILocation[]> {
+  getPublicLocations(characterId: number): Observable<ILocation[]> {
     return this.http.get<ILocation[]>(this.baseUrl(), {
-      params: { cacheBust: Date.now().toString() }
+      params: { characterId: characterId.toString(), cacheBust: Date.now().toString() }
     });
   }
 
@@ -31,8 +31,10 @@ export class LocationService {
     return this.http.post(`${this.baseUrl()}/join/${inviteCode}?characterId=${characterId}`, {});
   }
 
-  getRooms(locationId: number): Observable<IRoom[]> {
-    return this.http.get<IRoom[]>(`${this.baseUrl()}/${locationId}/rooms`);
+  getRooms(locationId: number, characterId: number): Observable<IRoom[]> {
+    return this.http.get<IRoom[]>(`${this.baseUrl()}/${locationId}/rooms`, {
+      params: { characterId: characterId.toString() }
+    });
   }
 
   /**

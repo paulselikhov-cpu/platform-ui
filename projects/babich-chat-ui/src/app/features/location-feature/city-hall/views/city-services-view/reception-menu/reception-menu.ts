@@ -5,6 +5,7 @@ import { MessageService } from '../../../../../../services/message.service';
 import { ConfirmModal, ConfirmModalConfig } from '../../../../../../shared/components/modals/confirm-modal/confirm-modal';
 import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
 import { DefaultList } from '../../../../../../shared/default-components/default-list/default-list';
+import { CurrentChatUserService } from '../../../../../../services/current-chat-user.service';
 
 
 @Component({
@@ -16,6 +17,7 @@ import { DefaultList } from '../../../../../../shared/default-components/default
 export class ReceptionMenu {
   private applicationService = inject(ApplicationService);
   private toast = inject(MessageService);
+  private currentChatUserService = inject(CurrentChatUserService);
   protected APPLICATION_TYPE_LABELS = APPLICATION_TYPE_LABELS;
   
   readonly isOpenModalPassportApplication = signal(false);
@@ -38,10 +40,12 @@ export class ReceptionMenu {
 
   protected confirmPassportApplication(): void {
     this.isOpenModalPassportApplication.set(false);
+    const characterId = this.currentChatUserService.currentChatUser()?.id;
+    if (!characterId) return;
 
     // Заявка создаётся в PENDING — выдача паспорта произойдёт после одобрения
     // сотрудником мэрии (см. ApplicationService.createPendingApplication).
-    this.applicationService.registerPassport().subscribe({
+    this.applicationService.registerPassport(characterId).subscribe({
       next: (app) => {
         this.toast.info(`Заявка #${app.id} подана. Статус: ${app.status}. Ожидайте одобрение мэрии.`);
       },

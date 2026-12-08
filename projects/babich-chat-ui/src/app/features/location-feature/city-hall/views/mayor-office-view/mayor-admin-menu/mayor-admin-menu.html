@@ -71,8 +71,8 @@
               <app-default-list layout="column">
                 <default-button
                   [label]="pendingAction() === 'taxes' ? 'Собираем налог…' : 'Собрать налоги с магазина'"
-                  [description]="!data.shopPurchased
-                    ? 'Сначала мэр должен купить магазин'
+                  [description]="!data.shopOpen
+                    ? 'Сначала мэр должен открыть магазин'
                     : data.shopTaxPercent === 0
                       ? 'Ставка налога равна 0% в настройках района'
                       : canCollectTaxes()
@@ -94,54 +94,48 @@
         @case ('expansion') {
           @if (expansionLoading()) {
             <p class="mayor-admin-menu__notice" role="status">Загружаем доступные объекты…</p>
-          } @else if (expansion(); as facilities) {
+          } @else if (expansion(); as systemLocations) {
             <app-default-list layout="column">
-              <default-card
-                title="Магазин"
-                [description]="facilities.shop.isActive
-                  ? (facilities.shop.ownerName ? 'Куплен · владелец: ' + facilities.shop.ownerName : 'Куплен · ответственный не назначен')
-                  : 'Стоимость: ' + facilities.shop.purchaseCost + ' монет из казны мэрии · баланс: ' + facilities.mayorOfficeBalance">
-                <div card-body>
-                  @if (facilities.shop.isActive) {
-                    <p>Доступны управление магазином, продажа продуктов и сбор налогов.</p>
-                  } @else {
-                    <default-button
-                      [label]="pendingAction() === 'facility' ? 'Покупаем…' : 'Купить магазин'"
-                      [disabled]="!facilities.shop.availableToPurchase || pendingAction() !== null"
-                      (buttonClick)="requestFacilityPurchase('SHOP')"
-                    />
-                  }
-                </div>
-              </default-card>
-
-              <default-card
-                title="Склад"
-                [description]="facilities.warehouse.isActive
-                  ? 'Куплен · неограниченный запас товаров'
-                  : 'Стоимость: ' + facilities.warehouse.purchaseCost + ' монет · казна: ' + facilities.mayorOfficeBalance + ' · доступен с ' + facilities.warehouse.requiredLevel + ' уровня района'">
-                <div card-body>
-                  @if (facilities.warehouse.isActive) {
-                    <p>Директор склада может управлять поставками района.</p>
-                  } @else {
-                    <default-button
-                      [label]="pendingAction() === 'facility' ? 'Покупаем…' : 'Купить склад'"
-                      [disabled]="!facilities.warehouse.availableToPurchase || pendingAction() !== null"
-                      (buttonClick)="requestFacilityPurchase('WAREHOUSE')"
-                    />
-                  }
-                </div>
-              </default-card>
+              @for (location of systemLocations.locations; track location.code) {
+                <default-card
+                  [title]="location.name"
+                  [description]="location.isOpen
+                    ? (location.ownerName ? 'Открыта · ответственный: ' + location.ownerName : 'Открыта для жителей района')
+                    : location.openingCost === null || location.requiredLevel === null
+                      ? 'Закрыта · правила открытия пока не настроены'
+                      : 'Открытие: ' + location.openingCost + ' монет · требуется уровень ' + location.requiredLevel + ' · казна: ' + systemLocations.mayorOfficeBalance">
+                  <div card-body>
+                    @if (location.isOpen) {
+                      @if (location.code === 'GENERAL_MARKET') {
+                        <p>Доступны управление магазином, продажа продуктов и сбор налогов.</p>
+                      } @else if (location.code === 'WAREHOUSE') {
+                        <p>Доступен склад с неограниченным запасом товаров.</p>
+                      } @else {
+                        <p>Системная локация открыта жителям района.</p>
+                      }
+                    } @else if (location.openingCost !== null && location.requiredLevel !== null) {
+                      <default-button
+                        [label]="pendingAction() === 'systemLocation' ? 'Открываем…' : 'Открыть локацию'"
+                        [disabled]="!location.availableToOpen || pendingAction() !== null"
+                        (buttonClick)="requestLocationOpening(location.code)"
+                      />
+                    } @else {
+                      <default-button label="Открытие пока недоступно" [disabled]="true" />
+                    }
+                  </div>
+                </default-card>
+              }
             </app-default-list>
           }
         }
       }
 
-      @if (purchaseConfirmation()) {
+      @if (openingConfirmation()) {
         <app-confirm-modal
-          [config]="purchaseConfirmConfig()"
-          [loading]="pendingAction() === 'facility'"
-          (confirmed)="confirmFacilityPurchase()"
-          (cancelled)="cancelFacilityPurchase()"
+          [config]="openingConfirmConfig()"
+          [loading]="pendingAction() === 'systemLocation'"
+          (confirmed)="confirmLocationOpening()"
+          (cancelled)="cancelLocationOpening()"
         />
       }
     } @else if (!loading()) {

@@ -2,33 +2,48 @@ import { computed, inject, Injectable, signal, Signal } from '@angular/core';
 import { Subscription, Observable, tap, map, of } from 'rxjs';
 import { StompConnectionService } from '../../../services/backend-services/base/stomp-connection.service';
 import { IUnreadUpdateEvent } from '../../../models/messages/unread/unread.interface';
-import { AuthService } from '../../../services/backend-services/base/auth.service';
 import { LocationUsersService } from '../../../services/backend-services/http/location-users.service';
 
 @Injectable({ providedIn: 'root' })
 export class UnreadTrackingSidebarService {
-  private readonly auth = inject(AuthService);  
   // locationId -> суммарный unread по всей локации (для бейджа в сайдбаре)
   private readonly totals = signal<Map<number, number>>(new Map());
   // locationId -> (roomId -> unread) — для бейджей в списке комнат
   private readonly perRoom = signal<Map<number, Map<number, number>>>(new Map());
 
   private queueSub: Subscription | null = null;
+  private queueCharacterId: number | null = null;
   private trackedIds = new Set<number>();
+  private trackedCharacterId: number | null = null;
 
   constructor(
     private locationUsersService: LocationUsersService,
     private stomp: StompConnectionService,
   ) {
-    this.ensureQueueSubscribed();
+    let isFirstConnect = true;
+    this.stomp.onConnect(() => {
+      if (isFirstConnect) {
+        isFirstConnect = false;
+        return;
+      }
+      const characterId = this.trackedCharacterId;
+      if (characterId && this.trackedIds.size > 0) {
+        this.refetchSnapshot(Array.from(this.trackedIds), characterId);
+      }
+    });
   }
 
   /** Вызывается один раз списком локаций сайдбара при их загрузке — как online-tracking. */
-  track(locationIds: number[]): Observable<Map<number, number>> {
-    locationIds.forEach(id => this.trackedIds.add(id));
+  track(locationIds: number[], characterId: number | null): Observable<Map<number, number>> {
+    if (this.trackedCharacterId !== characterId) {
+      this.totals.set(new Map());
+      this.perRoom.set(new Map());
+    }
+    this.trackedCharacterId = characterId;
+    this.trackedIds = new Set(locationIds);
+    this.ensureQueueSubscribed(characterId);
 
-    const characterId = this.auth.currentUser()?.userId;
-    if (!characterId) return of(this.totals()); // нет юзера — нечего грузить
+    if (!characterId) return of(this.totals());
 
     return this.locationUsersService.getUnreadCounts(locationIds, characterId).pipe(
       tap(record => {
@@ -59,6 +74,8 @@ export class UnreadTrackingSidebarService {
    *  (в сайдбаре достаточно total, разбивка нужна только в открытом room-list). */
   loadRoomBreakdown(locationId: number, characterId: number): void {
     this.trackedIds.add(locationId); // локация открыта deep-link'ом — сайдбар её не отдавал
+    this.trackedCharacterId = characterId;
+    this.ensureQueueSubscribed(characterId);
     this.locationUsersService.getUnreadSummary(locationId, characterId).subscribe(summary => {
       const roomMap = new Map<number, number>(
         Object.entries(summary.unreadByRoomId).map(([id, count]) => [+id, count])
@@ -77,25 +94,16 @@ export class UnreadTrackingSidebarService {
   }
 
   // unread-tracking-sidebar.service.ts (аналогично для online)
-  private ensureQueueSubscribed() {
-    if (this.queueSub) return;
+  private ensureQueueSubscribed(characterId: number | null) {
+    if (this.queueCharacterId === characterId) return;
+    this.queueSub?.unsubscribe();
+    this.queueSub = null;
+    this.queueCharacterId = characterId;
+    if (!characterId) return;
 
     this.queueSub = this.stomp
-      .topic<IUnreadUpdateEvent>('/user/queue/unread-updates')
+      .topic<IUnreadUpdateEvent>(`/user/queue/unread-updates.${characterId}`)
       .subscribe(event => this.applyEvent(event));
-
-    // самокоррекция дрифта: при каждом реконнекте — перезапросить свежий снапшот
-    let isFirstConnect = true;
-    this.stomp.onConnect(() => {
-      if (isFirstConnect) {
-        isFirstConnect = false; // пропускаем начальный коннект — снапшот уже грузит track()
-        return;
-      }
-      if (this.trackedIds.size > 0) {
-        const characterId = this.auth.currentUser()?.userId;
-        if (characterId) this.refetchSnapshot(Array.from(this.trackedIds), characterId);
-      }
-    });
   }
 
   private refetchSnapshot(locationIds: number[], characterId: number) {
@@ -109,7 +117,7 @@ export class UnreadTrackingSidebarService {
   }
 
   private applyEvent(event: IUnreadUpdateEvent) {
-    const characterId = this.auth.currentUser()?.userId; // всегда актуальный, не кешированный
+    const characterId = this.trackedCharacterId;
 
     // Локация известна сервису либо из сайдбара (track), либо из загруженной
     // разбивки — deep-link открывает локацию вообще без рендера app-sidebar.
