@@ -6,12 +6,6 @@
   label="Обновление состояния района"
   (refresh)="onPullRefresh()"
 >
-  <header class="mayor-engine__header">
-    <button class="mayor-engine__refresh" type="button" (click)="refresh()" [disabled]="loading()">
-      {{ loading() ? 'Обновление…' : 'Обновить' }}
-    </button>
-  </header>
-
   @if (!f().isMayor()) {
     <p class="mayor-engine__notice">Связь с системой доступна только действующему мэру.</p>
   } @else if (error(); as message) {
@@ -20,89 +14,99 @@
       <button type="button" (click)="refresh()">Повторить</button>
     </div>
   } @else if (overview(); as data) {
-    <div class="mayor-engine__summary">
-      <default-card
-        class="mayor-engine__state-card"
-        title="Состояние района"
-        [showButtons]="data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null"
-      >
-        <div card-body class="mayor-engine__card-content">
-          <strong>{{ data.districtName }}</strong>
-          <span>Текущий уровень: {{ data.districtLevel }}</span>
-          <span>
-            {{ data.districtXp }} XP
-            @if (data.nextLevelXpThreshold !== null) {
-              / {{ data.nextLevelXpThreshold }} XP для следующего уровня
-            } @else {
-              · достигнут последний настроенный уровень
-            }
-          </span>
-          <div class="mayor-engine__meter" role="progressbar"
-               [attr.aria-valuenow]="data.districtXpProgressPercent"
-               aria-valuemin="0" aria-valuemax="100"
-               aria-label="Прогресс района до следующего уровня">
-            <span [style.width.%]="data.districtXpProgressPercent"></span>
-          </div>
+    <section class="mayor-engine__system-card" aria-label="Связь с системой">
+      <h2 class="mayor-engine__system-title">
+        Связь с Системой (ИИ) <span>· Кабинет мэра</span>
+      </h2>
 
-          @if (data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null) {
-            <div class="mayor-engine__upgrade">
-              <strong>Перейти на уровень №{{ data.nextLevelNumber }}</strong>
-              <span>Стоимость повышения: <strong>{{ data.nextLevelUpgradeCost }} монет</strong></span>
-              <span>Казна мэрии: {{ data.mayorOfficeBalance }} монет</span>
+      <div class="mayor-engine__terminal">
+        <p class="mayor-engine__terminal-line mayor-engine__terminal-line--divider">
+          --- СИСТЕМА: СВЯЗЬ С ВЫСШИМ РАЗУМОМ v4.02 ---
+        </p>
+
+        <p class="mayor-engine__terminal-line">
+          &gt; СТАТУС РАЙОНА: {{ data.districtName }} (УРОВЕНЬ {{ data.districtLevel }})
+        </p>
+        <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
+          [{{ data.districtXp }} XP
+          @if (data.nextLevelXpThreshold !== null) {
+            / {{ data.nextLevelXpThreshold }} XP
+          }] [Казна: {{ data.mayorOfficeBalance }} монет]
+        </p>
+        @if (data.nextLevelNumber !== null) {
+          <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
+            До уровня №{{ data.nextLevelNumber }}:
+            @if (data.nextLevelUpgradeCost !== null) {
+              требуется {{ data.nextLevelUpgradeCost }} монет
               @if (!data.levelUpRequirementsMet) {
-                <span class="mayor-engine__hint">
-                  Выполните обязательные поручения и наберите необходимое количество XP.
-                </span>
-              } @else if (data.mayorOfficeBalance < data.nextLevelUpgradeCost) {
-                <span class="mayor-engine__hint">
-                  В казне мэрии недостаточно монет для повышения.
-                </span>
-              } @else {
-                <span class="mayor-engine__hint mayor-engine__hint--ready">
-                  Условия выполнены. Подтвердите оплату для перехода.
-                </span>
+                + выполнение поручений
               }
-            </div>
-          }
-        </div>
-        @if (data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null) {
-          <div card-buttons>
-            <default-button
-              label="Перейти"
-              type="success"
-              size="m"
-              [disabled]="!data.canLevelUp || levelUpLoading()"
-              (buttonClick)="requestLevelUp()"
-            />
-          </div>
+            }
+          </p>
         }
-      </default-card>
 
-      <default-card class="mayor-engine__activity-card" title="Активность мэра">
-        <div card-body class="mayor-engine__card-content">
-          <div class="mayor-engine__activity-copy">
-            <strong>{{ activityPercent() | number:'1.0-1' }}% · шкала обнуляется за 24 часа</strong>
-            <span>Переизбрание запускается после бездействия.</span>
-          </div>
-          <div class="mayor-engine__meter mayor-engine__meter--activity" role="progressbar"
-               [attr.aria-valuenow]="activityPercent()"
-               aria-valuemin="0" aria-valuemax="100"
-               aria-label="Оставшийся запас активности мэра">
-            <span [style.width.%]="activityPercent()"></span>
-          </div>
+        <p class="mayor-engine__terminal-line">
+          &gt; АКТИВНОСТЬ МЭРА: {{ activityPercent() | number:'1.0-1' }}%
           @if (data.mayorActivityExpiresAt) {
-            <small>Срок активности до: {{ data.mayorActivityExpiresAt | date:'short' }}</small>
+            (Срок: до {{ data.mayorActivityExpiresAt | date:'dd/MM/yy' }})
           }
-        </div>
-      </default-card>
-    </div>
+        </p>
+        <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
+          Статус:
+          @if (activityPercent() >= 50) {Стабильно} @else {Низкая активность}.
+          Переизбрание:
+          @if (activityPercent() > 0) {не происходит} @else {запущено}.
+        </p>
+
+        <p class="mayor-engine__terminal-line mayor-engine__terminal-line--divider">
+          ---------------------------------------------
+        </p>
+
+        @if (currentLevel(); as level) {
+          <p class="mayor-engine__terminal-line">
+            &gt; ДИРЕКТИВА ИИ: ИНИЦИАЛИЗАЦИЯ ЗАДАЧ
+          </p>
+          <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
+            «{{ level.mayorFeatures || 'Мэр, твой район должен расти. Выполняй поручения системы.' }}»
+          </p>
+        }
+        <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
+          Указание: обработайте новые обращения жителей.
+        </p>
+        <p class="mayor-engine__terminal-line">&gt; Ожидание выполнения...</p>
+      </div>
+
+      <div class="mayor-engine__system-actions">
+        @if (data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null) {
+          <button
+            type="button"
+            class="mayor-engine__action mayor-engine__action--success"
+            [disabled]="!data.canLevelUp || levelUpLoading()"
+            (click)="requestLevelUp()"
+          >
+            Перейти на уровень №{{ data.nextLevelNumber }}
+          </button>
+        }
+        <button
+          type="button"
+          class="mayor-engine__action"
+          [disabled]="loading()"
+          (click)="refresh()"
+        >
+          {{ loading() ? 'Обновление…' : 'Запросить указания' }}
+        </button>
+        <button type="button" class="mayor-engine__action" disabled>
+          Связаться с создателями
+        </button>
+      </div>
+    </section>
 
     @if (currentLevel(); as level) {
-      <default-card [title]="'Поручения системы · уровень ' + level.levelNumber">
-        <div card-body class="mayor-engine__tasks">
-          @if (level.mayorFeatures) {
-            <p class="mayor-engine__features">{{ level.mayorFeatures }}</p>
-          }
+      <section class="mayor-engine__tasks-panel">
+        <h2 class="mayor-engine__tasks-title">
+          Поручения системы <span>· уровень {{ level.levelNumber }}</span>
+        </h2>
+        <div class="mayor-engine__tasks">
           @if (level.tasks.length === 0) {
             <p class="mayor-engine__notice">Для этого уровня поручения ещё не настроены.</p>
           } @else {
@@ -141,7 +145,7 @@
             }
           }
         </div>
-      </default-card>
+      </section>
     } @else {
       <p class="mayor-engine__notice">Для текущего уровня поручения ещё не настроены.</p>
     }

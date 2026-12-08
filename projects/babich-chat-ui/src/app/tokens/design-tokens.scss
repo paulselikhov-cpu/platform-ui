@@ -27,6 +27,9 @@
   --color-bg-secondary: #16213e;
   --color-bg-tertiary: #1e2a4a;
   --color-bg-hover: #253a5a;
+  --mayor-terminal-bg: #111522;
+  --mayor-terminal-text: #b6b9c7;
+  --mayor-terminal-muted: #8d92a3;
 
   // Акцент — холодный синий
   --color-accent: #2a65a8;
@@ -217,6 +220,9 @@
   --color-bg-tertiary: #cbc3b6;
   --color-input-bg: color-mix(in srgb, var(--color-bg-primary) 70%, var(--color-bg-secondary));
   --color-bg-hover: #beb5a7;
+  --mayor-terminal-bg: #20262f;
+  --mayor-terminal-text: #d7dbe3;
+  --mayor-terminal-muted: #adb4c0;
 
   // Акцент — приглушённый синий (Win2k)
   --color-accent: #3a6ea5;
@@ -401,6 +407,9 @@
   --color-bg-secondary: #171a21;
   --color-bg-tertiary: #21252f;
   --color-bg-hover: #2a2f3b;
+  --mayor-terminal-bg: #111522;
+  --mayor-terminal-text: #b6b9c7;
+  --mayor-terminal-muted: #8d92a3;
 
   // Акцент — яркий синий
   --color-accent: #4c8dff;
@@ -572,6 +581,9 @@
   --color-bg-tertiary: #e7ebf0;
   --color-input-bg: color-mix(in srgb, var(--color-bg-primary) 70%, var(--color-bg-secondary));
   --color-bg-hover: #dce2e9;
+  --mayor-terminal-bg: #20262f;
+  --mayor-terminal-text: #d7dbe3;
+  --mayor-terminal-muted: #adb4c0;
 
   // Акцент — синий
   --color-accent: #2f7bf0;

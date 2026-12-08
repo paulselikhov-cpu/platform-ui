@@ -10,14 +10,12 @@ import { MayorEngineOverview } from '../../../../../models/district/mayor-engine
 import { CivicRole } from '../../../../../models/chatUser/chatUser.interface';
 import { CityHallFeature } from '../../city-hall.feature';
 import { ConfirmModal, type ConfirmModalConfig } from '../../../../../shared/components/modals/confirm-modal/confirm-modal';
-import { DefaultButtonComponent } from '../../../../../shared/default-components/default-button/default-button';
-import { DefaultCard } from '../../../../../shared/default-components/default-card/default-card';
 import { PullToRefresh } from '../../../../../shared/components/pull-to-refresh/pull-to-refresh';
 import { MessageService } from '../../../../../services/message.service';
 
 @Component({
   selector: 'app-mayor-engine-view',
-  imports: [ConfirmModal, DatePipe, DecimalPipe, DefaultButtonComponent, DefaultCard, PullToRefresh],
+  imports: [ConfirmModal, DatePipe, DecimalPipe, PullToRefresh],
   templateUrl: './mayor-engine.view.html',
   styleUrl: './mayor-engine.view.scss',
 })
