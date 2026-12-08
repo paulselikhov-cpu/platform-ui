@@ -1,3 +1,5 @@
+@use '../../../tokens/mixins' as *;
+
 :host {
   display: flex;
   flex: 1;
@@ -14,38 +16,6 @@
   overflow: hidden;
   background: var(--color-bg-primary);
 
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    padding: 0 var(--spacing-md);
-    height: var(--header-height);
-    border-bottom: 1px solid var(--color-border);
-    flex-shrink: 0;
-
-    default-ghost-button {
-      flex-shrink: 0;
-    }
-
-    default-steps {
-      flex-shrink: 0;
-      margin-left: auto;
-    }
-  }
-
-  &__header-title {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   &__content {
     display: flex;
     flex: 1;
@@ -54,7 +24,7 @@
     min-width: 0;
     min-height: 0;
     overflow-y: auto;
-    padding: var(--spacing-md);
+    @include content-inset;
   }
 
   &__navigation {
@@ -75,16 +45,6 @@
 
 @media (max-width: 900px) {
   .settings-menu {
-    &__header {
-      box-sizing: border-box;
-      height: calc(var(--mobile-header-height) + var(--mobile-safe-top));
-      padding: var(--mobile-safe-top) var(--spacing-sm) 0;
-    }
-
-    &__content {
-      padding: var(--spacing-sm);
-    }
-
     &__navigation {
       max-width: none;
     }

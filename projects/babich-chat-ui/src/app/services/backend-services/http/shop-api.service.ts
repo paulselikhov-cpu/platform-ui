@@ -9,6 +9,7 @@ import {
   IUserInventoryItemResponse,
   IUseInventoryItemResponse,
 } from '../../../models/shop/shop.interface';
+import { WarehouseProduct, WarehouseRestockQuote } from '../../../models/shop/warehouse.interface';
 
 @Injectable({ providedIn: 'root' })
 export class ShopApiService {
@@ -52,6 +53,37 @@ export class ShopApiService {
     return this.http.post<IUseInventoryItemResponse>(
       `${this.baseUrl}/inventory/${catalogItemId}/use`,
       null,
+      { params: { characterId: characterId.toString() } },
+    );
+  }
+
+  getWarehouseRestockQuote(
+    locationId: number,
+    characterId: number,
+  ): Observable<WarehouseRestockQuote> {
+    return this.http.get<WarehouseRestockQuote>(
+      `${this.baseUrl}/${locationId}/warehouse-restock-quote`,
+      { params: { characterId: characterId.toString() } },
+    );
+  }
+
+  restockFromWarehouse(
+    locationId: number,
+    characterId: number,
+  ): Observable<WarehouseRestockQuote> {
+    return this.http.post<WarehouseRestockQuote>(
+      `${this.baseUrl}/${locationId}/warehouse-restock`,
+      null,
+      { params: { characterId: characterId.toString() } },
+    );
+  }
+
+  getWarehouseCatalog(
+    locationId: number,
+    characterId: number,
+  ): Observable<WarehouseProduct[]> {
+    return this.http.get<WarehouseProduct[]>(
+      `${this.baseUrl}/warehouses/${locationId}/catalog`,
       { params: { characterId: characterId.toString() } },
     );
   }

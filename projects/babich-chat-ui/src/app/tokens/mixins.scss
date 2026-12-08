@@ -32,6 +32,14 @@
   background: var(--color-bg-primary);
 }
 
+@mixin content-inset {
+  padding: var(--spacing-md);
+
+  @media (max-width: 900px) {
+    padding: var(--spacing-sm);
+  }
+}
+
 @mixin base-input {
   background: var(--color-bg-tertiary);
   border: var(--border-w) solid var(--color-border-muted);

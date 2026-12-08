@@ -15,13 +15,14 @@ import {
   DTColumn,
 } from '../../default-components/default-table/default-table.component';
 import { DefaultList } from '../../default-components/default-list/default-list';
-import { DefaultSteps } from '../../default-components/default-steps/default-steps';
 import { MessageService } from '../../../services/message.service';
 import { DistrictTransactionsTable } from '../../components/district-transactions-table/district-transactions-table';
+import type { ManagementPanel } from '../../components/management-panel/management-panel.interface';
+import { ManagementPanelFrame } from '../../components/management-panel/management-panel';
 import type { DefaultSize } from '../../default-components/default-base';
 import { ChatTabRouteStore } from '../../nav/chat-tab-route.store';
 
-type Page = 'menu' | 'election' | 'recall' | 'roles' | 'locations' | 'transactions';
+type Page = 'menu' | 'election' | 'recall' | 'economy' | 'roles' | 'locations' | 'transactions';
 
 const ELECTION_COLUMNS: DTColumn[] = [
   {
@@ -81,6 +82,20 @@ const RECALL_COLUMNS: DTColumn[] = [
   },
 ];
 
+const ECONOMY_COLUMNS: DTColumn[] = [
+  { key: 'shopPurchaseCost', label: 'Покупка магазина, монет', type: 'input', inputType: 'number', min: 0 },
+  { key: 'shopTaxPercent', label: 'Налог с кассы магазина, %', type: 'input', inputType: 'number', min: 0, max: 100 },
+  { key: 'shopTaxCooldownHours', label: 'Интервал сбора налогов магазина, часов', type: 'input', inputType: 'number', min: 1, max: 168 },
+  { key: 'warehousePurchaseCost', label: 'Покупка склада, монет', type: 'input', inputType: 'number', min: 0 },
+  { key: 'warehouseRequiredLevel', label: 'Минимальный уровень склада', type: 'input', inputType: 'number', min: 1, max: 100 },
+  { key: 'warehouseRestockBatchSize', label: 'Единиц каждого товара за пополнение', type: 'input', inputType: 'number', min: 1, max: 1000 },
+  { key: 'warehouseRestockCostPercent', label: 'Закупочная цена от цены продажи, %', type: 'input', inputType: 'number', min: 1, max: 100 },
+  { key: 'breadRewardQuantity', label: 'Буханок каждому жителю', type: 'input', inputType: 'number', min: 1, max: 1000 },
+  { key: 'breadRewardXp', label: 'XP района за выдачу хлеба', type: 'input', inputType: 'number', min: 0, max: 1000 },
+  { key: 'breadRewardActivityPercent', label: 'Активность мэра, %', type: 'input', inputType: 'number', min: 0, max: 100 },
+  { key: 'breadCooldownHours', label: 'Интервал выдачи хлеба, часов', type: 'input', inputType: 'number', min: 1, max: 168 },
+];
+
 @Component({
   selector: 'app-district-settings-menu',
   templateUrl: './district-settings-menu.html',
@@ -94,11 +109,11 @@ const RECALL_COLUMNS: DTColumn[] = [
     DefaultTable,
     RouterLink,
     DefaultList,
-    DefaultSteps,
+    ManagementPanelFrame,
     DistrictTransactionsTable,
   ],
 })
-export class DistrictSettingsMenu {
+export class DistrictSettingsMenu implements ManagementPanel {
   readonly buttonSize = input<DefaultSize>('m');
 
   private readonly route = inject(ActivatedRoute);
@@ -113,10 +128,28 @@ export class DistrictSettingsMenu {
   readonly page = signal<Page>(
     this.route.snapshot.data['districtSettingsPage'] ?? 'menu',
   );
-  readonly activeStep = computed(() => this.page() === 'menu' ? 1 : 2);
+  readonly totalSteps = 2;
+
+  get title(): string {
+    switch (this.page()) {
+      case 'menu': return 'Настройки района';
+      case 'election': return 'Выборы мэра';
+      case 'recall': return 'Обжаловать мэра и запустить переизбрание';
+      case 'economy': return 'Экономика района';
+      case 'roles': return 'Персонажи района';
+      case 'locations': return 'Локации района';
+      case 'transactions': return 'Транзакции';
+    }
+    return 'Настройки района';
+  }
+
+  get activeStep(): number {
+    return this.page() === 'menu' ? 1 : 2;
+  }
 
   readonly electionColumns = ELECTION_COLUMNS;
   readonly recallColumns = RECALL_COLUMNS;
+  readonly economyColumns = ECONOMY_COLUMNS;
 
   readonly form = signal<DistrictSettings | null>(null);
   readonly loading = signal(true);

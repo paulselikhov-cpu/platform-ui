@@ -24,7 +24,7 @@
 .work-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-lg);
+  @include content-inset;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);

@@ -1,34 +1,77 @@
-import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, Subject, catchError, finalize, switchMap } from 'rxjs';
+import { CurrentChatUserService } from '../../../services/current-chat-user.service';
+import { DistrictNewsService } from '../../../services/backend-services/http/district-news.service';
+import { DistrictNewsItem } from '../../../models/district/district-news.interface';
 import { DefaultList } from '../../default-components/default-list/default-list';
 import { DefaultCard } from '../../default-components/default-card/default-card';
-
-/** Одна запись ленты новостей района. */
-export interface IDistrictNewsItem {
-  id: number;
-  title: string;
-  content: string;
-}
+import { DefaultButtonComponent } from '../../default-components/default-button/default-button';
+import { CIVIC_ROLE_LABELS } from '../../utils/civic-role-labels';
 
 /**
  * Лента новостей района.
- *
- * Данные пока локальные: бэкенд не отдаёт ленту событий района, поэтому записи
- * заданы здесь. Компонент вынесен отдельно от `CharacterPanel`, чтобы один и
- * тот же список показывался и в правой панели десктопа, и на вкладке «Район»
- * мобильной раскладки.
  */
 @Component({
   selector: 'app-district-news-feed',
   templateUrl: './district-news-feed.html',
   styleUrl: './district-news-feed.scss',
-  imports: [DefaultList, DefaultCard],
+  imports: [DefaultList, DefaultCard, DefaultButtonComponent],
 })
 export class DistrictNewsFeed {
-  readonly news: IDistrictNewsItem[] = [
-    { id: 1, title: 'Администрация:', content: 'На выборы в мэры победил Селихов Павел!' },
-    { id: 2, title: 'Павел Селихов:', content: 'Спасибо всем! Я очень рад быть с вами!' },
-    { id: 3, title: 'Администрация', content: 'Сегодня был пойман опасный преступник' },
-    { id: 4, title: 'Администрация', content: 'Сегодня на площади Ленина состоится концерт' },
-    { id: 5, title: 'Вася Пупкин', content: 'Вы все уроды хихихи' },
-  ];
+  readonly civicRoleLabels = CIVIC_ROLE_LABELS;
+  readonly news = signal<DistrictNewsItem[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  private readonly currentUser = inject(CurrentChatUserService);
+  private readonly districtNews = inject(DistrictNewsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly refreshRequests = new Subject<(() => void) | undefined>();
+
+  constructor() {
+    this.refreshRequests.pipe(
+      switchMap((onLoaded) => {
+        const districtId = this.currentUser.currentChatUser()?.districtId;
+        if (!districtId) {
+          this.news.set([]);
+          this.loading.set(false);
+          onLoaded?.();
+          return EMPTY;
+        }
+
+        this.loading.set(true);
+        this.error.set(null);
+        return this.districtNews.getNews(districtId).pipe(
+          catchError((error: HttpErrorResponse) => {
+            this.error.set(error.error?.message ?? 'Не удалось загрузить новости района');
+            return EMPTY;
+          }),
+          finalize(() => {
+            this.loading.set(false);
+            onLoaded?.();
+          }),
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((items) => this.news.set(items));
+
+    this.districtNews.published$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((item) => {
+        if (item.districtId === this.currentUser.currentChatUser()?.districtId) {
+          this.news.update((items) => [item, ...items.filter((existing) => existing.id !== item.id)]);
+        }
+      });
+
+    effect(() => {
+      this.currentUser.currentChatUser()?.districtId;
+      this.load();
+    });
+  }
+
+  load(onLoaded?: () => void): void {
+    this.refreshRequests.next(onLoaded);
+  }
 }

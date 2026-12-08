@@ -3,7 +3,7 @@ import { LocationFeature } from '../../../location-feature.interface';
 import { CityHallFeature } from '../../city-hall.feature';
 import { MayorAdminMenu } from './mayor-admin-menu/mayor-admin-menu';
 /**
- * Режим «Панель управления районом» (кабинет мэра).
+ * Экран управления районом в кабинете мэра.
  * Содержимое видно только текущему мэру — остальным заглушка.
  */
 @Component({

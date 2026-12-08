@@ -1,3 +1,22 @@
 :host {
   display: block;
 }
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.district-news-feed {
+  &__error,
+  &__notice {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+}

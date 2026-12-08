@@ -1,4 +1,4 @@
-// режим «Панель управления районом» — админ-меню на всю область вью комнаты
+// Экран управления районом занимает всю область раздела.
 :host {
   display: flex;
   flex-direction: column;
@@ -8,8 +8,8 @@
 }
 
 .mayor-office__denied {
-  margin: 6px;
-  padding: 24px;
+  margin: var(--spacing-sm);
+  padding: var(--spacing-lg);
   text-align: center;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);

@@ -52,6 +52,7 @@ export class DistrictTabView {
   readonly infoRouteQueryParams = computed(() => ({
     districtInfoRoute: this.infoRoute(),
   }));
+  private readonly newsFeed = viewChild(DistrictNewsFeed);
   private readonly notificationsMenu = viewChild(NotificationSettingsMenu);
   private refreshFinishTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -110,12 +111,18 @@ export class DistrictTabView {
     if (this.segment() === 'info' || this.refreshing()) return;
 
     const menu = this.segment() === 'notifications' ? this.notificationsMenu() : undefined;
-    if (menu?.loading()) return;
+    const newsFeed = this.segment() === 'news' ? this.newsFeed() : undefined;
+    if (menu?.loading() || newsFeed?.loading()) return;
 
     const startedAt = Date.now();
     this.refreshing.set(true);
     if (menu) {
       menu.load(() => this.finishRefresh(startedAt));
+      return;
+    }
+
+    if (newsFeed) {
+      newsFeed.load(() => this.finishRefresh(startedAt));
       return;
     }
 

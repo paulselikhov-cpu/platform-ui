@@ -1,4 +1,5 @@
-import { booleanAttribute, Component, inject, input, model, output, OnInit, signal, computed, effect } from '@angular/core';
+import { booleanAttribute, Component, DestroyRef, inject, input, model, output, OnInit, signal, computed, effect } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LocationItem } from './location-item/location-item';
 import { AuthService } from '../../services/backend-services/base/auth.service';
 import { ILocation } from '../../models/location/location.interface';
@@ -39,6 +40,7 @@ export class Sidebar implements OnInit {
   private readonly unreadTrackingSidebarService = inject(UnreadTrackingSidebarService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   locationSelected = output<ILocation>();
   systemLocationSelected = output<ILocation>();
@@ -89,10 +91,11 @@ export class Sidebar implements OnInit {
     //TODO Временный фильтр
     const locations = (district?.systemLocations ?? []).map(location => ({
       ...location,
-      disabled: 
-        location.code !== SystemLocationCode.GENERAL_MARKET 
-        && location.code !== SystemLocationCode.LENIN_SQUARE
-        && location.code !== SystemLocationCode.CITY_HALL,
+      disabled:
+      location.code !== SystemLocationCode.GENERAL_MARKET
+      && location.code !== SystemLocationCode.LENIN_SQUARE
+      && location.code !== SystemLocationCode.CITY_HALL
+      && location.code !== SystemLocationCode.WAREHOUSE,
     }));
 
     return locations;
@@ -136,6 +139,13 @@ export class Sidebar implements OnInit {
   );
 
   constructor() {
+    this.districtService.districtsRefreshed
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((districts) => {
+        this.districts.set(districts);
+        this.districtsLoading.set(false);
+      });
+
     effect((onCleanup) => {
       if (!this.loading()) {
         this.showLoading.set(false);

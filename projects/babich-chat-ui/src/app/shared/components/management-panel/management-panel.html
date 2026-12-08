@@ -1,0 +1,10 @@
+<section class="management-panel">
+  <header class="management-panel__header">
+    <ng-content select="[management-panel-back]"></ng-content>
+    @if (showTitle()) {
+      <h2 class="management-panel__title">{{ title() }}</h2>
+    }
+    <default-steps [totalSteps]="totalSteps()" [activeStep]="activeStep()" />
+  </header>
+  <ng-content></ng-content>
+</section>

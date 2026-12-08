@@ -1,0 +1,14 @@
+@use '../../../../../../tokens/mixins' as *;
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  @include content-inset;
+}
+
+.mayor-admin-menu {
+  &__notice {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+}

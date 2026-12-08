@@ -4,6 +4,8 @@ import { CityHallFeature } from './city-hall/city-hall.feature';
 import { LeninSquareFeature } from './lenin-square/lenin-square.feature';
 import { BusinessFeature } from './business/business.feature';
 import { DefaultLocationFeature } from './default/default.feature';
+import { ShopLocationFeature } from './shop/shop.feature';
+import { WarehouseLocationFeature } from './warehouse/warehouse.feature';
 
 /**
  * Фабрика фич локаций: по {@code Location.code} выбирает реализацию LocationFeature.
@@ -23,6 +25,10 @@ export function resolveLocationFeature(ctx: LocationFeatureContext): LocationFea
       return new CityHallFeature(ctx);
     case SystemLocationCode.LENIN_SQUARE:
       return new LeninSquareFeature(ctx);
+    case SystemLocationCode.GENERAL_MARKET:
+      return new ShopLocationFeature(ctx);
+    case SystemLocationCode.WAREHOUSE:
+      return new WarehouseLocationFeature(ctx);
   }
   if (ctx.location.type === LocationType.BUSINESS) {
     return new BusinessFeature(ctx);

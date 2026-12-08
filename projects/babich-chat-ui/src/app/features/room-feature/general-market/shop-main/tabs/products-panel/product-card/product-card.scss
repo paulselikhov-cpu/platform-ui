@@ -6,7 +6,7 @@
 .product-cart-qty {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--spacing-xs);
 }
 
 .product-qty {

@@ -1,0 +1,84 @@
+<app-management-panel
+  [title]="title"
+  [totalSteps]="totalSteps"
+  [activeStep]="activeStep"
+  [showTitle]="false"
+>
+  @if (page() !== 'main') {
+    <default-ghost-button
+      management-panel-back
+      ariaLabel="Назад"
+      (buttonClick)="backToMain()"
+    />
+  }
+
+  @if (loading()) {
+    <p role="status">Загружаем склад…</p>
+  } @else if (overview(); as data) {
+    @switch (page()) {
+      @case ('main') {
+        <app-default-list layout="column">
+          <default-button
+            label="Назначить директора склада"
+            [description]="data.warehouse.ownerName ?? 'Директор не назначен'"
+            (buttonClick)="openDirector()"
+          />
+          <default-button
+            label="Товары на складе"
+            description="Неограниченный запас товаров"
+            (buttonClick)="openCatalog()"
+          />
+        </app-default-list>
+      }
+
+      @case ('director') {
+        <app-default-list layout="column">
+          <default-card title="Директор склада" [description]="data.warehouse.ownerName ?? 'Директор не назначен'">
+            <div card-body>
+              @if (canManage()) {
+                <app-default-input
+                  type="search"
+                  placeholder="Найти жителя по началу имени"
+                  [value]="directorSearch()"
+                  [disabled]="searchingCandidates()"
+                  (valueChange)="onDirectorSearchChange($event)"
+                />
+                <default-button
+                  [label]="searchingCandidates() ? 'Ищем…' : 'Найти директора'"
+                  [disabled]="searchingCandidates()"
+                  (buttonClick)="searchDirectors()"
+                />
+                <default-select
+                  ariaLabel="Директор склада"
+                  [options]="directorOptions()"
+                  [value]="selectedDirectorId()"
+                  [disabled]="assigning()"
+                  (valueChange)="onDirectorChange($event)"
+                />
+                <default-button
+                  [label]="assigning() ? 'Назначаем…' : 'Назначить директора склада'"
+                  [disabled]="!selectedDirectorId() || assigning()"
+                  (buttonClick)="assignDirector()"
+                />
+              }
+            </div>
+          </default-card>
+        </app-default-list>
+      }
+
+      @case ('catalog') {
+        <app-default-list layout="column">
+          <default-card title="Товары на складе" description="Запас каждого товара не ограничен">
+            <div card-body>
+              <app-default-list layout="column">
+                @for (item of products(); track item.catalogItemId) {
+                  <p>{{ item.image }} {{ item.name }} · запас: ∞ · закупка: {{ item.unitCost }} монет за единицу</p>
+                }
+              </app-default-list>
+            </div>
+          </default-card>
+        </app-default-list>
+      }
+    }
+  }
+</app-management-panel>

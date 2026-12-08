@@ -1,0 +1,30 @@
+<form class="default-message-form" (submit)="submit($event)">
+  <label class="default-message-form__label" for="default-message-form-text">{{ label() }}</label>
+  <textarea
+    id="default-message-form-text"
+    class="default-message-form__textarea"
+    [value]="message()"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxLength()"
+    [disabled]="disabled()"
+    rows="5"
+    (input)="onMessageInput($event)"
+  ></textarea>
+  <div class="default-message-form__footer">
+    <span>{{ message().length }} / {{ maxLength() }}</span>
+    <div class="default-message-form__actions">
+      <default-button
+        label="Отмена"
+        type="secondary"
+        [disabled]="disabled()"
+        (buttonClick)="cancelled.emit()"
+      />
+      <default-button
+        [label]="submitLabel()"
+        type="success"
+        nativeType="submit"
+        [disabled]="!canSubmit()"
+      />
+    </div>
+  </div>
+</form>

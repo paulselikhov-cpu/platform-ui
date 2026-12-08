@@ -1,9 +1,12 @@
+@use '../../tokens/mixins' as *;
+
 :host {
   display: block;
   box-sizing: border-box;
   min-height: 0;
   max-height: 55vh;
   overflow-y: auto;
+  @include content-inset;
 }
 
 .inventory-page {
@@ -15,7 +18,7 @@
 .inventory-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--spacing-md);
+  gap: var(--spacing-sm);
 }
 
 .inventory-page__section-heading {
@@ -47,7 +50,6 @@
     flex: 1 1 auto;
     width: 100%;
     max-height: none;
-    padding: var(--spacing-md);
     overflow-y: auto;
   }
 

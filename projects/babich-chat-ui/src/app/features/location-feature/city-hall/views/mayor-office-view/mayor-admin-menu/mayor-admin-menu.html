@@ -1,12 +1,154 @@
+@if (!isMayor()) {
+  <p class="mayor-admin-menu__notice">Управление районом доступно только действующему мэру.</p>
+} @else {
+  <app-management-panel
+    [title]="title"
+    [totalSteps]="totalSteps"
+    [activeStep]="activeStep"
+    [showTitle]="false"
+  >
+    @if (page() !== 'main') {
+      <default-ghost-button
+        management-panel-back
+        ariaLabel="Назад"
+        (buttonClick)="backToMain()"
+      />
+    }
 
-<app-default-list layout="grid">
-    <default-button label="Внести поправки в закон"></default-button>
-    <default-button label="Казна мэрии"></default-button>
-    <default-button label="Заявки"></default-button>
-    <default-button label="Мониторинг"></default-button>
-    <default-button label="Отправить уведомление в газету"></default-button>
-    <default-button label="Отправить личное уведомление"></default-button>
-    <default-button label="Реестр жителей"></default-button>
-    <default-button label="Отправить уведомление"></default-button>
-    <default-button label="Закрыть\открыть кабинет"></default-button>
-</app-default-list>
+    @if (loading() && !overview()) {
+      <p class="mayor-admin-menu__notice" role="status">Загружаем доступные поручения…</p>
+    } @else if (overview(); as data) {
+      @switch (page()) {
+        @case ('main') {
+          <app-default-list layout="column">
+            <default-button
+              label="Собрать налоги"
+              description="Налог с кассы магазина и доступные источники района"
+              type="warning"
+              [disabled]="pendingAction() !== null"
+              (buttonClick)="openTaxes()"
+            />
+            <default-button
+              [label]="pendingAction() === 'bread' ? 'Выдаём хлеб…' : 'Выдать всем жителям хлеба'"
+              [description]="canDistributeBread() ? 'Раз в ' + data.breadCooldownHours + ' ч · каждому по ' + data.breadRewardQuantity + ' буханок · +' + data.breadRewardXp + ' XP, до +' + data.breadRewardActivityPercent + '% активности' : 'Доступно: ' + (data.breadDistributionAvailableAt | date:'short')"
+              type="warning"
+              [disabled]="!canDistributeBread() || pendingAction() !== null"
+              (buttonClick)="distributeBread()"
+            />
+            @if (showNewsForm()) {
+              <default-card title="Новость района">
+                <div card-body>
+                  <app-default-message-form
+                    label="Текст новости"
+                    placeholder="Напишите сообщение жителям района"
+                    [submitLabel]="pendingAction() === 'news' ? 'Публикация…' : 'Опубликовать'"
+                    [disabled]="pendingAction() === 'news'"
+                    (submitted)="publishNews($event)"
+                    (cancelled)="cancelNewsForm()"
+                  />
+                </div>
+              </default-card>
+            } @else {
+              <default-button
+                [label]="pendingAction() === 'news' ? 'Публикация…' : 'Опубликовать новость'"
+                [description]="canPublishNews() ? 'Раз в 24 часа · +3 XP района и до +2% активности' : 'Доступно: ' + (data.newsPublicationAvailableAt | date:'short')"
+                [disabled]="!canPublishNews() || pendingAction() !== null"
+                (buttonClick)="openNewsForm()"
+              />
+            }
+            <default-button
+              label="Расширить район"
+              description="Магазин и склад района"
+              [disabled]="pendingAction() !== null"
+              (buttonClick)="openExpansion()"
+            />
+          </app-default-list>
+        }
+
+        @case ('taxes') {
+          <default-card title="Источники налогов">
+            <div card-body>
+              <app-default-list layout="column">
+                <default-button
+                  [label]="pendingAction() === 'taxes' ? 'Собираем налог…' : 'Собрать налоги с магазина'"
+                  [description]="!data.shopPurchased
+                    ? 'Сначала мэр должен купить магазин'
+                    : data.shopTaxPercent === 0
+                      ? 'Ставка налога равна 0% в настройках района'
+                      : canCollectTaxes()
+                        ? data.shopTaxPercent + '% текущей кассы · раз в ' + data.shopTaxCooldownHours + ' ч · +3 XP и до +2% активности'
+                        : 'Доступно: ' + (data.taxCollectionAvailableAt | date:'short')"
+                  [disabled]="!canCollectTaxes() || pendingAction() !== null"
+                  (buttonClick)="collectTaxes()"
+                />
+                <default-button
+                  label="Собрать налоги с полиции"
+                  description="Станет доступно после появления функции полиции"
+                  [disabled]="true"
+                />
+              </app-default-list>
+            </div>
+          </default-card>
+        }
+
+        @case ('expansion') {
+          @if (expansionLoading()) {
+            <p class="mayor-admin-menu__notice" role="status">Загружаем доступные объекты…</p>
+          } @else if (expansion(); as facilities) {
+            <app-default-list layout="column">
+              <default-card
+                title="Магазин"
+                [description]="facilities.shop.isActive
+                  ? (facilities.shop.ownerName ? 'Куплен · владелец: ' + facilities.shop.ownerName : 'Куплен · ответственный не назначен')
+                  : 'Стоимость: ' + facilities.shop.purchaseCost + ' монет из казны мэрии · баланс: ' + facilities.mayorOfficeBalance">
+                <div card-body>
+                  @if (facilities.shop.isActive) {
+                    <p>Доступны управление магазином, продажа продуктов и сбор налогов.</p>
+                  } @else {
+                    <default-button
+                      [label]="pendingAction() === 'facility' ? 'Покупаем…' : 'Купить магазин'"
+                      [disabled]="!facilities.shop.availableToPurchase || pendingAction() !== null"
+                      (buttonClick)="requestFacilityPurchase('SHOP')"
+                    />
+                  }
+                </div>
+              </default-card>
+
+              <default-card
+                title="Склад"
+                [description]="facilities.warehouse.isActive
+                  ? 'Куплен · неограниченный запас товаров'
+                  : 'Стоимость: ' + facilities.warehouse.purchaseCost + ' монет · казна: ' + facilities.mayorOfficeBalance + ' · доступен с ' + facilities.warehouse.requiredLevel + ' уровня района'">
+                <div card-body>
+                  @if (facilities.warehouse.isActive) {
+                    <p>Директор склада может управлять поставками района.</p>
+                  } @else {
+                    <default-button
+                      [label]="pendingAction() === 'facility' ? 'Покупаем…' : 'Купить склад'"
+                      [disabled]="!facilities.warehouse.availableToPurchase || pendingAction() !== null"
+                      (buttonClick)="requestFacilityPurchase('WAREHOUSE')"
+                    />
+                  }
+                </div>
+              </default-card>
+            </app-default-list>
+          }
+        }
+      }
+
+      @if (purchaseConfirmation()) {
+        <app-confirm-modal
+          [config]="purchaseConfirmConfig()"
+          [loading]="pendingAction() === 'facility'"
+          (confirmed)="confirmFacilityPurchase()"
+          (cancelled)="cancelFacilityPurchase()"
+        />
+      }
+    } @else if (!loading()) {
+      <p class="mayor-admin-menu__notice" role="alert">
+        Не удалось загрузить управление районом.
+        <default-button label="Повторить" size="s" (buttonClick)="refreshOverview()" />
+      </p>
+    }
+  </app-management-panel>
+}

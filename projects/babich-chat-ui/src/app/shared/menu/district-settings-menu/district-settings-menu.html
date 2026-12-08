@@ -1,21 +1,15 @@
 <div class="settings-menu">
-  <div class="settings-menu__header">
-    <default-ghost-button ariaLabel="Назад" (buttonClick)="backToMenu()" />
-    @if (page() === 'menu' || page() === 'roles' || page() === 'locations' || page() === 'transactions') {
-      <h2 class="settings-menu__header-title">
-        {{ page() === 'menu'
-          ? 'Настройки района'
-          : page() === 'roles'
-            ? 'Персонажи района'
-            : page() === 'locations'
-              ? 'Локации района'
-              : 'Транзакции' }}
-      </h2>
-    }
-    <default-steps [totalSteps]="2" [activeStep]="activeStep()" />
-  </div>
-
-  <div class="settings-menu__content">
+  <app-management-panel
+    [title]="title"
+    [totalSteps]="totalSteps"
+    [activeStep]="activeStep"
+  >
+    <default-ghost-button
+      management-panel-back
+      ariaLabel="Назад"
+      (buttonClick)="backToMenu()"
+    />
+    <div class="settings-menu__content">
     @switch (page()) {
       @case ("menu") {
         <app-default-list class="settings-menu__navigation">
@@ -23,6 +17,9 @@
             [disabled]="form() === null"></default-button>
           <default-button [size]="buttonSize()" [fullWidth]="true" label="Обжаловать мэра и запустить переизбрание" icon="⚖️"
             [routerLink]="['/chat/district/info/settings/recall']"
+            [disabled]="form() === null"></default-button>
+          <default-button [size]="buttonSize()" [fullWidth]="true" label="Экономика и расширение района" icon="🏗️"
+            [routerLink]="['/chat/district/info/settings/economy']"
             [disabled]="form() === null"></default-button>
           @if (isAdmin() && districtId() != null) {
             <default-button [size]="buttonSize()" [fullWidth]="true" label="Персонажи района" icon="👥"
@@ -75,6 +72,26 @@
         </div>
       }
 
+      @case ("economy") {
+        <app-default-table
+          heading="Экономика и расширение района"
+          [columns]="economyColumns"
+          [items]="settingsItems()"
+          [disabled]="saving()"
+          (cellChange)="onCellChange($event)"
+        />
+        <div class="settings-menu__footer">
+          <default-button
+            [size]="buttonSize()"
+            type="success"
+            [fullWidth]="false"
+            [disabled]="saving()"
+            (click)="save()"
+            [label]="saving() ? 'Сохраняю...' : 'Сохранить'"
+          ></default-button>
+        </div>
+      }
+
       @case ("roles") {
         @if (districtId() != null) {
           <app-district-users-table [districtId]="districtId()!" />
@@ -93,5 +110,6 @@
         }
       }
     }
-  </div>
+    </div>
+  </app-management-panel>
 </div>

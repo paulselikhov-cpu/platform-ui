@@ -1,3 +1,5 @@
+@use '../../../tokens/mixins' as *;
+
 .create-location {
   display: flex;
   flex-direction: column;
@@ -38,7 +40,7 @@
 .create-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-md);
+  @include content-inset;
 }
 
 .create-loading {

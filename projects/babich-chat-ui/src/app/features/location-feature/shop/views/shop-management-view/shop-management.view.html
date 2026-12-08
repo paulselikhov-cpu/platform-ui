@@ -1,0 +1,100 @@
+<app-management-panel
+  [title]="title"
+  [totalSteps]="totalSteps"
+  [activeStep]="activeStep"
+  [showTitle]="false"
+>
+  @if (page() !== 'main') {
+    <default-ghost-button
+      management-panel-back
+      ariaLabel="Назад"
+      (buttonClick)="backToMain()"
+    />
+  }
+
+  @if (loading()) {
+    <p role="status">Загружаем управление магазином…</p>
+  } @else if (overview(); as data) {
+    @switch (page()) {
+      @case ('main') {
+        <app-default-list layout="column">
+          <default-button
+            label="Назначить директора магазина"
+            [description]="data.shop.ownerName ?? 'Директор не назначен'"
+            (buttonClick)="openDirector()"
+          />
+          <default-button
+            label="Пополнить продукты со склада"
+            [description]="data.warehouse.isActive
+              ? 'Партия ' + (quote()?.batchSize ?? 10) + ' единиц каждого товара · ' + (quote()?.costPercent ?? 70) + '% от цены продажи'
+              : 'Мэр еще не купил склад!'"
+            (buttonClick)="openRestock()"
+          />
+        </app-default-list>
+      }
+
+      @case ('director') {
+        <app-default-list layout="column">
+          <default-card title="Директор магазина" [description]="data.shop.ownerName ?? 'Директор не назначен'">
+            <div card-body>
+              @if (canManage()) {
+                <app-default-input
+                  type="search"
+                  placeholder="Найти жителя по началу имени"
+                  [value]="directorSearch()"
+                  [disabled]="searchingCandidates()"
+                  (valueChange)="onDirectorSearchChange($event)"
+                />
+                <default-button
+                  [label]="searchingCandidates() ? 'Ищем…' : 'Найти директора'"
+                  [disabled]="searchingCandidates()"
+                  (buttonClick)="searchDirectors()"
+                />
+                <default-select
+                  ariaLabel="Директор магазина"
+                  [options]="directorOptions()"
+                  [value]="selectedDirectorId()"
+                  [disabled]="assigning()"
+                  (valueChange)="onDirectorChange($event)"
+                />
+                <default-button
+                  [label]="assigning() ? 'Назначаем…' : 'Назначить директора магазина'"
+                  [disabled]="!selectedDirectorId() || assigning()"
+                  (buttonClick)="assignDirector()"
+                />
+              }
+            </div>
+          </default-card>
+        </app-default-list>
+      }
+
+      @case ('restock') {
+        <app-default-list layout="column">
+          <default-card
+            title="Пополнение продуктов со склада"
+            [description]="data.warehouse.isActive
+              ? 'Партия ' + (quote()?.batchSize ?? 10) + ' единиц каждого товара · ' + (quote()?.costPercent ?? 70) + '% от цены продажи'
+              : 'Мэр еще не купил склад!'">
+            <div card-body>
+              @if (data.warehouse.isActive && quote()) {
+                <p>Стоимость партии: {{ quote()?.totalCost }} монет. Касса магазина: {{ quote()?.shopWalletBalance }} монет.</p>
+                <app-default-list layout="column">
+                  @for (item of quote()?.items ?? []; track item.catalogItemId) {
+                    <p>{{ item.itemName }} × {{ item.quantity }} — {{ item.totalCost }} монет</p>
+                  }
+                </app-default-list>
+              } @else {
+                <p>Пополнение станет доступно после покупки склада мэром.</p>
+              }
+              <default-button
+                [label]="restocking() ? 'Пополняем…' : 'Пополнить продукты со склада'"
+                [disabled]="!canRestock() || restocking()"
+                (buttonClick)="restock()"
+              />
+            </div>
+          </default-card>
+        </app-default-list>
+      }
+    }
+  }
+</app-management-panel>

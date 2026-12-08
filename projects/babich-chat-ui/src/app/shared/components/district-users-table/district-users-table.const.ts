@@ -8,8 +8,12 @@ import {
   DTItemOption,
   DTColumn,
 } from '../../default-components/default-table/default-table.component';
+import { CIVIC_ROLE_LABELS } from '../../utils/civic-role-labels';
 
-const toOptions = (order: string[], labels: Record<string, string>): DTItemOption[] => order.map((v) => ({ value: v, label: labels[v] ?? v }));
+const toOptions = <T extends string>(
+  order: readonly T[],
+  labels: Partial<Record<T, string>>,
+): DTItemOption[] => order.map((value) => ({ value, label: labels[value] ?? value }));
 
 export type EditableKey = 'role'| 'civicRole'| 'profession'| 'coinBalance'| 'energy'| 'rating'| 'xpUser';
 export type Editable = Pick<IChatUser, EditableKey>;
@@ -36,12 +40,6 @@ const ROLE_LABELS: Record<string, string> = {
   [ChatRole.ADMIN]: 'Администратор',
   [ChatRole.MODERATOR]: 'Модератор',
   [ChatRole.USER]: 'Пользователь',
-};
-
-const CIVIC_ROLE_LABELS: Record<string, string> = {
-  [CivicRole.MAYOR]: 'Мэр',
-  [CivicRole.CITIZEN]: 'Житель',
-  [CivicRole.BUSINESSMAN]: 'Бизнесмен',
 };
 
 const PROFESSION_LABELS: Record<string, string> = {

@@ -1,0 +1,246 @@
+@use '../../../../../tokens/mixins' as *;
+
+:host {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mayor-engine {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-height: 0;
+  overflow-y: auto;
+  @include content-inset;
+  color: var(--color-text-primary);
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+
+    p {
+      margin: 0;
+    }
+
+    > div > p:last-child {
+      margin-top: var(--spacing-xs);
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__refresh,
+  &__notice button {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+  }
+
+  &__summary {
+    display: grid;
+    grid-template-areas: "state activity";
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    align-items: stretch;
+  }
+
+  &__state-card {
+    grid-area: state;
+  }
+
+  &__activity-card {
+    grid-area: activity;
+  }
+
+  &__card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-width: 0;
+
+    > strong {
+      color: var(--color-text-primary);
+    }
+
+    > span,
+    small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__upgrade {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xs);
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border-muted);
+
+    > span {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__hint {
+    color: var(--color-text-secondary);
+
+    &--ready {
+      color: var(--color-success);
+    }
+  }
+
+  &__meter {
+    height: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border-muted);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-tertiary);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--color-accent);
+      transition: width 180ms ease;
+    }
+
+    &--activity span {
+      background: var(--color-warning);
+    }
+  }
+
+  &__activity-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+
+    span {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__features,
+  &__notice {
+    color: var(--color-text-secondary);
+  }
+
+  &__notice {
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+
+    &--error {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    button {
+      margin-left: var(--spacing-sm);
+    }
+  }
+
+  &__tasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  &__task {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-primary);
+
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h3 {
+      font-size: var(--font-size-md);
+    }
+
+    p,
+    small {
+      color: var(--color-text-secondary);
+    }
+
+    &--locked {
+      opacity: 0.65;
+    }
+  }
+
+  &__task-heading,
+  &__task-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+  }
+
+  &__task-heading {
+    align-items: flex-start;
+  }
+
+  &__task-meta {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__task-status {
+    flex: 0 0 auto;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+
+    &--completed {
+      color: var(--color-success);
+    }
+  }
+}
+
+@media (max-width: 42rem) {
+  .mayor-engine {
+    &__summary {
+      grid-template-areas:
+        "state"
+        "activity";
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__header {
+      flex-direction: column;
+    }
+
+    &__refresh {
+      display: none;
+    }
+
+    &__task-heading {
+      flex-direction: column;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mayor-engine__meter span {
+    transition: none;
+  }
+}

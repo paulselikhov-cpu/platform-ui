@@ -9,6 +9,7 @@ import { ChatRole, CivicRole } from '../../../models/chatUser/chatUser.interface
 import { EmployeeOfficeView } from './views/employee-office-view/employee-office.view';
 import { CityServicesView } from './views/city-services-view/city-services.view';
 import { MayorOfficeView } from './views/mayor-office-view/mayor-office.view';
+import { MayorEngineView } from './views/mayor-engine-view/mayor-engine.view';
 
 /**
  * Фича системной локации «Мэрия» (code CITY_HALL). Доступ к кабинету
@@ -32,9 +33,16 @@ export class CityHallFeature extends BaseLocationFeature {
     },
     {
       id: 'district-admin',
-      label: 'Панель управления районом',
+      label: 'Управление районом',
       icon: '🏛️',
       component: MayorOfficeView,
+      visible: () => this.isMayor(),
+    },
+    {
+      id: 'mayor-engine',
+      label: 'Связь с системой',
+      icon: '🖥️',
+      component: MayorEngineView,
       visible: () => this.isMayor(),
     },
   ];

@@ -1,5 +1,19 @@
-<app-default-list>
-  @for (item of news; track item.id) {
-    <default-card [title]="item.title" [body]="item.content" />
-  }
-</app-default-list>
+@if (error(); as message) {
+  <div class="district-news-feed__error" role="alert">
+    {{ message }}
+    <default-button label="Повторить" size="s" (buttonClick)="load()" />
+  </div>
+} @else if (loading() && news().length === 0) {
+  <p class="district-news-feed__notice" role="status">Загружаем новости района…</p>
+} @else if (news().length === 0) {
+  <p class="district-news-feed__notice">Новостей пока нет.</p>
+} @else {
+  <app-default-list>
+    @for (item of news(); track item.id) {
+      <default-card
+        [title]="item.authorName + ' · ' + civicRoleLabels[item.authorCivicRole]"
+        [body]="item.content"
+      />
+    }
+  </app-default-list>
+}

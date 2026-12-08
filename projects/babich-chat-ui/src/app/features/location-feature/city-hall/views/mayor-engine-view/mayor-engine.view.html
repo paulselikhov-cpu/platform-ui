@@ -1,0 +1,160 @@
+<section
+  class="mayor-engine"
+  appPullToRefresh
+  [disabled]="loading() || pullRefreshing()"
+  [refreshing]="pullRefreshing()"
+  label="Обновление состояния района"
+  (refresh)="onPullRefresh()"
+>
+  <header class="mayor-engine__header">
+    <button class="mayor-engine__refresh" type="button" (click)="refresh()" [disabled]="loading()">
+      {{ loading() ? 'Обновление…' : 'Обновить' }}
+    </button>
+  </header>
+
+  @if (!f().isMayor()) {
+    <p class="mayor-engine__notice">Связь с системой доступна только действующему мэру.</p>
+  } @else if (error(); as message) {
+    <div class="mayor-engine__notice mayor-engine__notice--error" role="alert">
+      {{ message }}
+      <button type="button" (click)="refresh()">Повторить</button>
+    </div>
+  } @else if (overview(); as data) {
+    <div class="mayor-engine__summary">
+      <default-card
+        class="mayor-engine__state-card"
+        title="Состояние района"
+        [showButtons]="data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null"
+      >
+        <div card-body class="mayor-engine__card-content">
+          <strong>{{ data.districtName }}</strong>
+          <span>Текущий уровень: {{ data.districtLevel }}</span>
+          <span>
+            {{ data.districtXp }} XP
+            @if (data.nextLevelXpThreshold !== null) {
+              / {{ data.nextLevelXpThreshold }} XP для следующего уровня
+            } @else {
+              · достигнут последний настроенный уровень
+            }
+          </span>
+          <div class="mayor-engine__meter" role="progressbar"
+               [attr.aria-valuenow]="data.districtXpProgressPercent"
+               aria-valuemin="0" aria-valuemax="100"
+               aria-label="Прогресс района до следующего уровня">
+            <span [style.width.%]="data.districtXpProgressPercent"></span>
+          </div>
+
+          @if (data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null) {
+            <div class="mayor-engine__upgrade">
+              <strong>Перейти на уровень №{{ data.nextLevelNumber }}</strong>
+              <span>Стоимость повышения: <strong>{{ data.nextLevelUpgradeCost }} монет</strong></span>
+              <span>Казна мэрии: {{ data.mayorOfficeBalance }} монет</span>
+              @if (!data.levelUpRequirementsMet) {
+                <span class="mayor-engine__hint">
+                  Выполните обязательные поручения и наберите необходимое количество XP.
+                </span>
+              } @else if (data.mayorOfficeBalance < data.nextLevelUpgradeCost) {
+                <span class="mayor-engine__hint">
+                  В казне мэрии недостаточно монет для повышения.
+                </span>
+              } @else {
+                <span class="mayor-engine__hint mayor-engine__hint--ready">
+                  Условия выполнены. Подтвердите оплату для перехода.
+                </span>
+              }
+            </div>
+          }
+        </div>
+        @if (data.nextLevelNumber !== null && data.nextLevelUpgradeCost !== null) {
+          <div card-buttons>
+            <default-button
+              label="Перейти"
+              type="success"
+              size="m"
+              [disabled]="!data.canLevelUp || levelUpLoading()"
+              (buttonClick)="requestLevelUp()"
+            />
+          </div>
+        }
+      </default-card>
+
+      <default-card class="mayor-engine__activity-card" title="Активность мэра">
+        <div card-body class="mayor-engine__card-content">
+          <div class="mayor-engine__activity-copy">
+            <strong>{{ activityPercent() | number:'1.0-1' }}% · шкала обнуляется за 24 часа</strong>
+            <span>Переизбрание запускается после бездействия.</span>
+          </div>
+          <div class="mayor-engine__meter mayor-engine__meter--activity" role="progressbar"
+               [attr.aria-valuenow]="activityPercent()"
+               aria-valuemin="0" aria-valuemax="100"
+               aria-label="Оставшийся запас активности мэра">
+            <span [style.width.%]="activityPercent()"></span>
+          </div>
+          @if (data.mayorActivityExpiresAt) {
+            <small>Срок активности до: {{ data.mayorActivityExpiresAt | date:'short' }}</small>
+          }
+        </div>
+      </default-card>
+    </div>
+
+    @if (currentLevel(); as level) {
+      <default-card [title]="'Поручения системы · уровень ' + level.levelNumber">
+        <div card-body class="mayor-engine__tasks">
+          @if (level.mayorFeatures) {
+            <p class="mayor-engine__features">{{ level.mayorFeatures }}</p>
+          }
+          @if (level.tasks.length === 0) {
+            <p class="mayor-engine__notice">Для этого уровня поручения ещё не настроены.</p>
+          } @else {
+            @for (task of level.tasks; track task.code) {
+              <article class="mayor-engine__task"
+                       [class.mayor-engine__task--locked]="task.status === 'LOCKED'">
+                <div class="mayor-engine__task-heading">
+                  <div>
+                    <h3>{{ task.title }}</h3>
+                    <p>{{ task.description }}</p>
+                  </div>
+                  <span class="mayor-engine__task-status"
+                        [class.mayor-engine__task-status--completed]="task.status === 'COMPLETED'">
+                    @switch (task.status) {
+                      @case ('LOCKED') { Закрыто }
+                      @case ('COMPLETED') { Выполнено }
+                      @default { В процессе }
+                    }
+                  </span>
+                </div>
+                <div class="mayor-engine__task-meta">
+                  <span>{{ task.progress }} из {{ task.targetCount }}</span>
+                  <span>{{ task.rewardXp }} XP{{ task.repeatable ? ' за цикл' : '' }}</span>
+                  <span>{{ task.mandatory ? 'Обязательное' : 'Дополнительное' }}</span>
+                </div>
+                <div class="mayor-engine__meter" role="progressbar"
+                     [attr.aria-valuenow]="task.progressPercent"
+                     aria-valuemin="0" aria-valuemax="100"
+                     [attr.aria-label]="'Прогресс: ' + task.title">
+                  <span [style.width.%]="task.progressPercent"></span>
+                </div>
+                @if (task.repeatable && task.completedCycles > 0) {
+                  <small>Завершено циклов: {{ task.completedCycles }}</small>
+                }
+              </article>
+            }
+          }
+        </div>
+      </default-card>
+    } @else {
+      <p class="mayor-engine__notice">Для текущего уровня поручения ещё не настроены.</p>
+    }
+
+    @if (isLevelUpConfirmOpen()) {
+      <app-confirm-modal
+        [config]="levelUpConfirmConfig()"
+        [loading]="levelUpLoading()"
+        (confirmed)="confirmLevelUp()"
+        (cancelled)="cancelLevelUp()"
+      />
+    }
+  } @else if (loading()) {
+    <p class="mayor-engine__notice" role="status">Система загружает состояние района…</p>
+  }
+</section>
