@@ -2,7 +2,7 @@
     (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd()" (touchmove)="onTouchMove()">
 
     <div class="location-item__avatar">
-        {{ location().name.charAt(0).toUpperCase() }}
+        {{ locationIcon() }}
         @if (unreadCountTotal() > 0) {
             <span class="location-item__unread-badge">{{ unreadCountTotal() > 99 ? '99+' : unreadCountTotal() }}</span>
         }
@@ -11,7 +11,7 @@
     <div class="location-item__info">
         <span class="location-item__name">{{ location().name }}</span>
         <span class="location-item__type">
-            {{ location().isPublic ? 'Публичная' : 'Приватная' }}
+            {{ locationDetails() }}
         </span>
     </div>
 

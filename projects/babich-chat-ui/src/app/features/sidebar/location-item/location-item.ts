@@ -49,6 +49,39 @@ export class LocationItem {
       : [{ id: 'leave', icon: '🚪', label: 'Покинуть локацию', danger: true, run: () => this.onAction('leave') }],
   );
 
+  readonly locationIcon = computed(() => {
+    const location = this.location();
+    const normalized = `${location.code ?? ''} ${location.name ?? ''}`.toLowerCase();
+
+    if (location.type === 'BUSINESS') {
+      if (normalized.includes('бар') || normalized.includes('кафе')) return '🏨';
+      if (normalized.includes('лавк') || normalized.includes('магаз')) return '🏪';
+      if (normalized.includes('гараж')) return '🔑';
+      return '💼';
+    }
+    if (normalized.includes('квартир') || normalized.includes('дом')) return '🏠';
+    if (normalized.includes('гараж')) return '🔑';
+    if (location.isPublic) return '🌐';
+    return '🏠';
+  });
+
+  readonly locationDetails = computed(() => {
+    const location = this.location();
+    const parts: string[] = [];
+
+    if (location.type === 'BUSINESS') {
+      parts.push('Бизнес');
+    } else {
+      parts.push(location.isPublic ? 'Публичная' : 'Приватная');
+    }
+
+    if (location.memberRole === 'OWNER') parts.push('Владелец');
+    if (location.memberRole === 'MEMBER') parts.push('Участник');
+
+    if (location.walletBalance != null) parts.push(`${location.walletBalance} монет`);
+    return parts.join(' · ');
+  });
+
   onContextMenu(event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();

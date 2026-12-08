@@ -10,7 +10,31 @@
             (activeTabChange)="onLocationTabChange($event)"
         />
 
-        @if (selectedLocationTab() === 'mine') {
+        <nav class="sidebar-mobile-categories" aria-label="Категории локаций">
+            @for (tab of mobileLocationTabs; track tab.id) {
+                <button
+                    type="button"
+                    class="sidebar-mobile-category"
+                    [class.is-active]="mobileCategory() === tab.id"
+                    [attr.aria-current]="mobileCategory() === tab.id ? 'page' : null"
+                    (click)="onMobileCategoryChange(tab.id)"
+                >
+                    <span class="sidebar-mobile-category__icon" aria-hidden="true">{{ tab.icon }}</span>
+                    <span class="sidebar-mobile-category__badge">
+                        @switch (tab.id) {
+                            @case ('mine') { {{ userLocations().length }} }
+                            @case ('system') { {{ systemLocationCount() }} }
+                            @case ('business') { {{ businessLocations().length }} }
+                            @case ('private') { {{ privateLocations().length }} }
+                            @case ('public') { {{ publicLocations().length }} }
+                        }
+                    </span>
+                    <span class="sidebar-mobile-category__label">{{ tab.label }}</span>
+                </button>
+            }
+        </nav>
+
+        @if (mobileCategory() === 'mine') {
             <div class="sidebar-list__content" [attr.data-size]="size()"
                 appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
                 @if (!searchInHeader()) {
@@ -54,7 +78,7 @@
                     }
                 </div>
             </div>
-        } @else {
+        } @else if (mobileCategory() === 'system') {
             <div class="sidebar-list__content" [attr.data-size]="size()"
                 appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
                 @if (!searchInHeader()) {
@@ -90,6 +114,93 @@
                         <div class="sidebar-empty">Локации не найдены</div>
                     } @else {
                         <div class="sidebar-empty">Нет системных локаций</div>
+                    }
+                </div>
+            </div>
+        } @else if (mobileCategory() === 'business') {
+            <div class="sidebar-list__content" [attr.data-size]="size()"
+                appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
+                <div class="sidebar-results" appPullToRefresh
+                    [refreshing]="refreshing()"
+                    label="Обновление локаций"
+                    (refresh)="onRefreshRequested()">
+                    @if (loading()) {
+                        @if (showLoading()) {
+                            <div class="sidebar-loading">Загрузка...</div>
+                        }
+                    } @else if (filteredBusinessLocations().length > 0) {
+                        @for (location of filteredBusinessLocations(); track location.id) {
+                            <app-location-item
+                                [location]="location"
+                                [size]="size()"
+                                [isActive]="activeLocationId() === location.id"
+                                (click)="selectLocation(location)"
+                                (contextAction)="onContextAction($event)"
+                            />
+                        }
+                    } @else {
+                        <div class="sidebar-empty">Нет бизнес-локаций</div>
+                    }
+                </div>
+            </div>
+        } @else if (mobileCategory() === 'private') {
+            <div class="sidebar-list__content" [attr.data-size]="size()"
+                appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
+                <div class="sidebar-results" appPullToRefresh
+                    [refreshing]="refreshing()"
+                    label="Обновление локаций"
+                    (refresh)="onRefreshRequested()">
+                    @if (loading()) {
+                        @if (showLoading()) {
+                            <div class="sidebar-loading">Загрузка...</div>
+                        }
+                    } @else if (filteredPrivateLocations().length > 0) {
+                        @for (location of filteredPrivateLocations(); track location.id) {
+                            <app-location-item
+                                [location]="location"
+                                [size]="size()"
+                                [isActive]="activeLocationId() === location.id"
+                                (click)="selectLocation(location)"
+                                (contextAction)="onContextAction($event)"
+                            />
+                        }
+                    } @else {
+                        <div class="sidebar-empty">Нет приватных локаций</div>
+                    }
+                </div>
+            </div>
+        } @else {
+            <div class="sidebar-list__content" [attr.data-size]="size()"
+                appSwipeTabs (swipeTabs)="onTabsSwipe($event)">
+                <div class="sidebar-results" appPullToRefresh
+                    [refreshing]="refreshing()"
+                    label="Обновление публичных локаций"
+                    (refresh)="onRefreshRequested()">
+                    @if (districtsLoading() || loading()) {
+                        <div class="sidebar-loading">Загрузка локаций...</div>
+                    } @else if (filteredPublicLocations().length > 0) {
+                        @for (location of filteredPublicLocations(); track location.id) {
+                            @if (location.type === 'SYSTEM') {
+                                <div
+                                    class="public-location-item"
+                                    [class.active]="activeLocationId() === location.id"
+                                    (click)="selectSystemLocation(location)"
+                                >
+                                    <span class="public-location-icon">{{ getSystemLocationIcon(location.code) }}</span>
+                                    <span class="public-location-name">{{ location.name }}</span>
+                                </div>
+                            } @else {
+                                <app-location-item
+                                    [location]="location"
+                                    [size]="size()"
+                                    [isActive]="activeLocationId() === location.id"
+                                    (click)="selectLocation(location)"
+                                    (contextAction)="onContextAction($event)"
+                                />
+                            }
+                        }
+                    } @else {
+                        <div class="sidebar-empty">Нет публичных локаций</div>
                     }
                 </div>
             </div>

@@ -52,9 +52,21 @@ export class Sidebar {
   refreshing = signal(false);
   districtsLoading = signal(true);
   selectedLocationTab = model<'mine' | 'system'>('mine');
+  readonly mobileCategory = signal<'mine' | 'system' | 'business' | 'private' | 'public'>('mine');
   readonly locationTabs: DefaultTabOption[] = [
     { id: 'mine', label: 'Мои' },
     { id: 'system', label: 'Системные' },
+  ];
+  readonly mobileLocationTabs: Array<{
+    id: 'mine' | 'system' | 'business' | 'private' | 'public';
+    label: string;
+    icon: string;
+  }> = [
+    { id: 'mine', label: 'Мои', icon: '👤' },
+    { id: 'system', label: 'Системные', icon: '🏛️' },
+    { id: 'business', label: 'Бизнес', icon: '💼' },
+    { id: 'private', label: 'Приватные', icon: '🔒' },
+    { id: 'public', label: 'Публичные', icon: '🌐' },
   ];
   readonly size = input<DefaultSize>('l');
   myLocationsSearch = model('');
@@ -71,6 +83,18 @@ export class Sidebar {
   });
   readonly filteredUserLocations = computed(() =>
     this.filterLocations(this.userLocations(), this.myLocationsSearch()),
+  );
+  readonly businessLocations = computed(() =>
+    this.userLocations().filter(location => location.type === LocationType.BUSINESS),
+  );
+  readonly filteredBusinessLocations = computed(() =>
+    this.filterLocations(this.businessLocations(), this.myLocationsSearch()),
+  );
+  readonly privateLocations = computed(() =>
+    this.userLocations().filter(location => !location.isPublic),
+  );
+  readonly filteredPrivateLocations = computed(() =>
+    this.filterLocations(this.privateLocations(), this.myLocationsSearch()),
   );
 
   // Только системные локации — источник: районы из /api/districts (не зависят от членства).
@@ -102,6 +126,26 @@ export class Sidebar {
     this.filterLocations(
       this.systemLocations().filter(location => !location.disabled),
       this.systemLocationsSearch(),
+    ),
+  );
+  readonly systemLocationCount = computed(() =>
+    this.systemLocations().filter(location => !location.disabled).length,
+  );
+  readonly publicLocations = computed(() => {
+    const ids = new Set<number>();
+    return [
+      ...this.systemLocations().filter(location => !location.disabled),
+      ...this.userLocations().filter(location => location.isPublic),
+    ].filter(location => {
+      if (ids.has(location.id)) return false;
+      ids.add(location.id);
+      return true;
+    });
+  });
+  readonly filteredPublicLocations = computed(() =>
+    this.filterLocations(
+      this.publicLocations(),
+      this.myLocationsSearch().trim() || this.systemLocationsSearch(),
     ),
   );
   readonly user = this.authService.currentUser;
@@ -209,6 +253,16 @@ export class Sidebar {
   onLocationTabChange(tab: string): void {
     if (tab === 'mine' || tab === 'system') {
       this.selectedLocationTab.set(tab);
+      this.mobileCategory.set(tab);
+    }
+  }
+
+  onMobileCategoryChange(category: 'mine' | 'system' | 'business' | 'private' | 'public'): void {
+    this.mobileCategory.set(category);
+    if (category === 'system') {
+      this.selectedLocationTab.set('system');
+    } else {
+      this.selectedLocationTab.set('mine');
     }
   }
 
