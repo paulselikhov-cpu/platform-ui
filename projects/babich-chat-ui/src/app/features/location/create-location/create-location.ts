@@ -118,7 +118,7 @@ export class CreateLocation {
 
     const chatUser = this.currentChatUserService.currentChatUser();
     if (!chatUser?.id) {
-      this.error.set('Персонаж не выбран. Сначала войдите в район.');
+      this.error.set('Персонаж не выбран. Сначала войдите в город.');
       return;
     }
 

@@ -1,7 +1,7 @@
 <div class="character-panel">
   <div class="character-panel__profile-card">
     <div class="character-panel__section character-panel__avatar-section">
-      @if (showDistrictMenu()) {
+      @if (showCityMenu()) {
         <div class="character-panel__profile-actions">
           <app-context-menu [menuItems]="menuItems" />
         </div>
@@ -48,8 +48,8 @@
 
   @if (showNews()) {
 <div class="character-panel__section">
-    <div class="character-panel__section-title">Новости района</div>
-    <app-district-news-feed />
+    <div class="character-panel__section-title">Новости города</div>
+    <app-city-news-feed />
   </div>
   }
 </div>

@@ -52,15 +52,15 @@ export class CharacterCreate {
     this.submitting.set(true);
     this.error.set(null);
 
-    const districtId = this.currentChatUserService.selectedDistrictId();
-    if (!districtId) {
-      this.error.set('Район не выбран. Вернитесь к выбору района.');
+    const cityId = this.currentChatUserService.selectedCityId();
+    if (!cityId) {
+      this.error.set('Город не выбран. Вернитесь к выбору города.');
       return;
     }
 
     const request: CreateChatUserRequest = {
       characterName: this.formData.characterName.trim(),
-      districtId,
+      cityId,
       gender: this.formData.gender,
       height: this.formData.height,
       weight: this.formData.weight,
@@ -69,7 +69,7 @@ export class CharacterCreate {
 
     this.currentChatUserService.createAndSetChatUser(userId, request).subscribe({
       next: () => {
-        this.router.navigate(['/district-select']);
+        this.router.navigate(['/city-select']);
       },
       error: (err) => {
         this.submitting.set(false);

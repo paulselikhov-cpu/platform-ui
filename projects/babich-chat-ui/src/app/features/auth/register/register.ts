@@ -46,7 +46,7 @@ export class Register {
       }).subscribe({
             next: () => {
               console.log('Registration successful');
-              this.router.navigate(['/district-select']);
+              this.router.navigate(['/city-select']);
             },
             error: (err) => {
               this.error.set(err.error?.message || 'Ошибка регистрации');

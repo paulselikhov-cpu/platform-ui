@@ -3,7 +3,7 @@ import { ILocation } from "../location/location.interface";
 
 /**
  * Персонаж чата — независимая сущность, не наследующая User.
- * Один User может иметь несколько ChatUser (по одному на район).
+ * Один User может иметь несколько ChatUser (по одному на город).
  * Связь с User — через поле userId.
  */
 export interface IChatUser {
@@ -31,10 +31,10 @@ export interface IChatUser {
   username: string;
 
   /**
-   * Район к которому привязан персонаж.
-   * Один User = максимум один персонаж в одном районе.
+   * Город к которому привязан персонаж.
+   * Один User = максимум один персонаж в одном городе.
    */
-  districtId: number;
+  cityId: number;
 
   /**
    * Глобальная роль персонажа на всей платформе.
@@ -45,7 +45,7 @@ export interface IChatUser {
    */
   role: ChatRole;
 
-  /** Гражданская роль персонажа в районе. */
+  /** Гражданская роль персонажа в городе. */
   civicRole: CivicRole;
 
   /**

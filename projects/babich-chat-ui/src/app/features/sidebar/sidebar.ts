@@ -6,12 +6,12 @@ import { ConfirmModal, ConfirmModalConfig } from '../../shared/components/modals
 import { OnlineTrackingSidebarService } from './service/online-tracking-sidebar.service';
 import { UnreadTrackingSidebarService } from './service/unread-tracking-sidebar.service';
 import { LocationService } from '../../services/backend-services/http/location.service';
-import { DistrictService } from '../../services/backend-services/http/district.service';
+import { CityService } from '../../services/backend-services/http/city.service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, of, switchMap } from 'rxjs';
 import { ChatUserService } from '../../services/backend-services/http/chat-user.service';
 import { IChatUser } from '../../models/chatUser/chatUser.interface';
-import { District } from '../../models/district/district.interface';
+import { City } from '../../models/city/city.interface';
 import { LOCATION_TYPE_LABELS, LocationType, SystemLocationCode } from '../../models/location/location-type.enum';
 import { CurrentChatUserService } from '../../services/current-chat-user.service';
 import { DefaultInput } from '../../shared/default-components/default-input/default-input.component';
@@ -32,7 +32,7 @@ import { MessageService } from '../../services/message.service';
 })
 export class Sidebar {
   private readonly locationService = inject(LocationService);
-  private readonly districtService = inject(DistrictService);
+  private readonly cityService = inject(CityService);
   private readonly authService = inject(AuthService);
   private readonly chatUserService = inject(ChatUserService);
   private readonly onlineTrackingSidebarService = inject(OnlineTrackingSidebarService);
@@ -46,11 +46,11 @@ export class Sidebar {
   findLocation = output<void>(); // output для кнопки поиска
 
   locations = signal<ILocation[]>([]);
-  districts = signal<District[]>([]);
+  cities = signal<City[]>([]);
   loading = signal(true);
   showLoading = signal(false);
   refreshing = signal(false);
-  districtsLoading = signal(true);
+  citiesLoading = signal(true);
   selectedLocationTab = model<'mine' | 'system'>('mine');
   readonly mobileCategory = signal<'mine' | 'system' | 'business' | 'private' | 'public'>('mine');
   readonly locationTabs: DefaultTabOption[] = [
@@ -97,21 +97,21 @@ export class Sidebar {
     this.filterLocations(this.privateLocations(), this.myLocationsSearch()),
   );
 
-  // Только системные локации — источник: районы из /api/districts (не зависят от членства).
-  // Фильтруем по району персонажа, чтобы не показывать системки чужих районов.
+  // Только системные локации — источник: города из /api/cities (не зависят от членства).
+  // Фильтруем по городу персонажа, чтобы не показывать системки чужих городов.
   readonly systemLocations = computed(() => {
-    const districtId = this.chatUser()?.districtId;
+    const cityId = this.chatUser()?.cityId;
 
-    if (districtId == null) {
+    if (cityId == null) {
       return [];
     }
 
-    const district = this.districts().find(
-      district => district.id === districtId,
+    const city = this.cities().find(
+      city => city.id === cityId,
     );
 
     //TODO Временный фильтр
-    const locations = (district?.systemLocations ?? []).map(location => ({
+    const locations = (city?.systemLocations ?? []).map(location => ({
       ...location,
       disabled:
       location.code !== SystemLocationCode.GENERAL_MARKET
@@ -170,11 +170,11 @@ export class Sidebar {
   readonly chatUser = toSignal<IChatUser | null>(
     combineLatest([
       toObservable(this.user),
-      toObservable(this.currentChatUserService.selectedDistrictId),
+      toObservable(this.currentChatUserService.selectedCityId),
     ]).pipe(
-      switchMap(([user, districtId]) => {
-        if (user?.userId && districtId) {
-          return this.chatUserService.getChatUserByUserIdAndDistrict(user.userId, districtId);
+      switchMap(([user, cityId]) => {
+        if (user?.userId && cityId) {
+          return this.chatUserService.getChatUserByUserIdAndCity(user.userId, cityId);
         }
         return of(null);
       }),
@@ -196,17 +196,17 @@ export class Sidebar {
     effect((onCleanup) => {
       const character = this.chatUser();
       if (!character) {
-        this.districtsLoading.set(false);
+        this.citiesLoading.set(false);
         return;
       }
 
-      const subscription = this.districtService.getAllDistricts(character.id).subscribe({
-        next: districts => {
-          this.districts.set(districts);
-          this.districtsLoading.set(false);
+      const subscription = this.cityService.getAllCities(character.id).subscribe({
+        next: cities => {
+          this.cities.set(cities);
+          this.citiesLoading.set(false);
         },
         error: () => {
-          this.districtsLoading.set(false);
+          this.citiesLoading.set(false);
           this.messageService.error('Не удалось загрузить системные локации');
         },
       });
@@ -328,18 +328,18 @@ export class Sidebar {
       return;
     }
 
-    if (this.refreshing() || this.districtsLoading()) return;
+    if (this.refreshing() || this.citiesLoading()) return;
     const characterId = this.chatUser()?.id;
     if (!characterId) return;
     const startedAt = Date.now();
     this.refreshing.set(true);
-    this.districtService.getAllDistricts(characterId).subscribe({
-      next: (districts) => {
+    this.cityService.getAllCities(characterId).subscribe({
+      next: (cities) => {
         if (this.chatUser()?.id !== characterId) {
           this.finishRefresh(startedAt);
           return;
         }
-        this.districts.set(districts);
+        this.cities.set(cities);
         this.finishRefresh(startedAt);
       },
       error: () => {

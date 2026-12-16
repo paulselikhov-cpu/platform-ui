@@ -17,12 +17,12 @@ export type NavCommand =
 export type NavModalTab = 'user-settings' | 'info' | 'notification';
 
 /**
- * Куда относится пункт: локации, район или персонаж.
+ * Куда относится пункт: локации, город или персонаж.
  *
  * Группировка нужна обеим раскладкам: десктопный NavRail показывает все
  * группы в одной колонке, мобильные табы — только свою.
  */
-export type NavGroup = 'locations' | 'district' | 'profile';
+export type NavGroup = 'locations' | 'city' | 'profile';
 
 /**
  * Один пункт навигации: плоские данные без DOM и без зависимостей на сервисы.

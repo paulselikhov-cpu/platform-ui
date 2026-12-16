@@ -13,7 +13,7 @@ export enum PollType {
 }
 
 export enum ScopeType {
-  DISTRICT = 'DISTRICT',
+  CITY = 'CITY',
   LOCATION = 'LOCATION',
   CHARACTER = 'CHARACTER',
 }
@@ -62,7 +62,7 @@ export interface IElectionCandidate {
 }
 
 /**
- * Проекция состояния выборов района (ответ GET /api/elections/district/{id}/overview).
+ * Проекция состояния выборов города (ответ GET /api/elections/city/{id}/overview).
  * Используется мини-таблицей голосования на Площади Ленина.
  */
 export interface IElectionOverview {

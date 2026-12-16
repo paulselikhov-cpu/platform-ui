@@ -4,7 +4,7 @@
  * полем `code` (см. SystemLocationCode), а не этим enum.
  */
 export enum LocationType {
-  /** Системная локация района; жителям доступна после открытия мэром */
+  /** Системная локация города; жителям доступна после открытия мэром */
   SYSTEM = 'SYSTEM',
   /** Пользовательская локация без выделенной роли */
   DEFAULT = 'DEFAULT',
@@ -20,9 +20,9 @@ export const LOCATION_TYPE_LABELS: Record<LocationType, string> = {
 };
 
 /**
- * Коды системных локаций района (зеркало бэкенд SystemLocationCode).
- * Хранятся в `Location.code`. Уникальны в пределах района, а не глобально:
- * у каждого района своя «Площадь Ленина».
+ * Коды системных локаций города (зеркало бэкенд SystemLocationCode).
+ * Хранятся в `Location.code`. Уникальны в пределах города, а не глобально:
+ * у каждого города своя «Площадь Ленина».
  */
 export const SystemLocationCode = {
   CITY_HALL: 'CITY_HALL',

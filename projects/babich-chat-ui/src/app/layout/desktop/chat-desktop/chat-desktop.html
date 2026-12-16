@@ -60,10 +60,10 @@
           @case ("work") {
             <app-work-page />
           }
-          @case ("district") {
+          @case ("city") {
           }
-          @case ("district-settings") {
-            <app-district-settings-menu />
+          @case ("city-settings") {
+            <app-city-settings-menu />
           }
           @case ("location") {
             @if (state.locationLoading()) {
@@ -124,8 +124,8 @@
     </app-window-modal>
   }
   @case ("info") {
-    <app-window-modal title="Информация о районе" (closeModal)="closeModal()">
-      <app-district-info-menu />
+    <app-window-modal title="Информация о городе" (closeModal)="closeModal()">
+      <app-city-info-menu />
     </app-window-modal>
   }
   @case ("notification") {

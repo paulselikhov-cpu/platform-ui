@@ -13,7 +13,7 @@ import { MayorEngineView } from './views/mayor-engine-view/mayor-engine.view';
 
 /**
  * Фича системной локации «Мэрия» (code CITY_HALL). Доступ к кабинету
- * сотрудника и панели района определяется гражданской ролью MAYOR.
+ * сотрудника и панели города определяется гражданской ролью MAYOR.
  */
 export class CityHallFeature extends BaseLocationFeature {
   override readonly screens: LocationFeatureScreen[] = [
@@ -32,8 +32,8 @@ export class CityHallFeature extends BaseLocationFeature {
       visible: () => this.employeeAuthorized() && this.isMayor(),
     },
     {
-      id: 'district-admin',
-      label: 'Управление районом',
+      id: 'city-admin',
+      label: 'Управление городом',
       icon: '🏛️',
       component: MayorOfficeView,
       visible: () => this.isMayor(),
@@ -71,7 +71,7 @@ export class CityHallFeature extends BaseLocationFeature {
       confirm: {
         icon: '🪪',
         title: 'Авторизоваться как сотрудник мэрии?',
-        message: 'Доступ к кабинету мэрии есть только у мэра района.',
+        message: 'Доступ к кабинету мэрии есть только у мэра города.',
         confirmText: 'Да!',
         cancelText: 'Нет!',
         confirmDanger: false,
@@ -117,7 +117,7 @@ export class CityHallFeature extends BaseLocationFeature {
 
   loginAsEmployee(): void {
     if (!this.isMayor()) {
-      this.toast.error('Доступ в кабинет мэрии есть только у мэра района');
+      this.toast.error('Доступ в кабинет мэрии есть только у мэра города');
       return;
     }
 
@@ -142,7 +142,7 @@ export class CityHallFeature extends BaseLocationFeature {
       .updateCharacterSettings(character.id, { civicRole: CivicRole.MAYOR })
       .subscribe({
         next: () => {
-          this.toast.success('Вы назначены мэром района');
+          this.toast.success('Вы назначены мэром города');
           this.currentUserService.refresh();
         },
         error: (err) => {

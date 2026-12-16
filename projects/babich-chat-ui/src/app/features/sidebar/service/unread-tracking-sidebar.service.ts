@@ -102,7 +102,7 @@ export class UnreadTrackingSidebarService {
     if (!characterId) return;
 
     this.queueSub = this.stomp
-      .topic<IUnreadUpdateEvent>(`/user/queue/unread-updates.${characterId}`)
+      .topic<IUnreadUpdateEvent>(`/user/exchange/amq.direct/unread-updates.${characterId}`)
       .subscribe(event => this.applyEvent(event));
   }
 

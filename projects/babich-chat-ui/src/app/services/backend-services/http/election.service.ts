@@ -13,10 +13,10 @@ export class ElectionService {
   private http = inject(HttpClient);
   private baseUrl = '/api/elections';
 
-  /** Шаг 1: выдвинуть кандидатуру и начать выборы мэра в районе. */
-  initiate(districtId: number): Observable<IPoll> {
+  /** Шаг 1: выдвинуть кандидатуру и начать выборы мэра в городе. */
+  initiate(cityId: number): Observable<IPoll> {
     return this.http.post<IPoll>(`${this.baseUrl}/initiate`, null, {
-      params: { districtId },
+      params: { cityId },
     });
   }
 
@@ -45,8 +45,8 @@ export class ElectionService {
     return this.http.get<IPollCandidate[]>(`${this.baseUrl}/${pollId}/candidates`);
   }
 
-  /** Состояние выборов района для мини-таблицы на Площади Ленина. */
-  getOverview(districtId: number): Observable<IElectionOverview> {
-    return this.http.get<IElectionOverview>(`${this.baseUrl}/district/${districtId}/overview`);
+  /** Состояние выборов города для мини-таблицы на Площади Ленина. */
+  getOverview(cityId: number): Observable<IElectionOverview> {
+    return this.http.get<IElectionOverview>(`${this.baseUrl}/city/${cityId}/overview`);
   }
 }

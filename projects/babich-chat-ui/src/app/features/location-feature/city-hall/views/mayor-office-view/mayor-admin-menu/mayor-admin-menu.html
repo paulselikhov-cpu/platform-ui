@@ -1,5 +1,5 @@
 @if (!isMayor()) {
-  <p class="mayor-admin-menu__notice">Управление районом доступно только действующему мэру.</p>
+  <p class="mayor-admin-menu__notice">Управление городом доступно только действующему мэру.</p>
 } @else {
   <app-management-panel
     [title]="title"
@@ -23,7 +23,7 @@
           <app-default-list layout="column">
             <default-button
               label="Собрать налоги"
-              description="Налог с кассы магазина и доступные источники района"
+              description="Налог с кассы магазина и доступные источники города"
               type="warning"
               [disabled]="pendingAction() !== null"
               (buttonClick)="openTaxes()"
@@ -36,11 +36,11 @@
               (buttonClick)="distributeBread()"
             />
             @if (showNewsForm()) {
-              <default-card title="Новость района">
+              <default-card title="Новость города">
                 <div card-body>
                   <app-default-message-form
                     label="Текст новости"
-                    placeholder="Напишите сообщение жителям района"
+                    placeholder="Напишите сообщение жителям города"
                     [submitLabel]="pendingAction() === 'news' ? 'Публикация…' : 'Опубликовать'"
                     [disabled]="pendingAction() === 'news'"
                     (submitted)="publishNews($event)"
@@ -51,14 +51,14 @@
             } @else {
               <default-button
                 [label]="pendingAction() === 'news' ? 'Публикация…' : 'Опубликовать новость'"
-                [description]="canPublishNews() ? 'Раз в 24 часа · +3 XP района и до +2% активности' : 'Доступно: ' + (data.newsPublicationAvailableAt | date:'short')"
+                [description]="canPublishNews() ? 'Раз в 24 часа · +3 XP города и до +2% активности' : 'Доступно: ' + (data.newsPublicationAvailableAt | date:'short')"
                 [disabled]="!canPublishNews() || pendingAction() !== null"
                 (buttonClick)="openNewsForm()"
               />
             }
             <default-button
-              label="Расширить район"
-              description="Магазин и склад района"
+              label="Расширить город"
+              description="Магазин и склад города"
               [disabled]="pendingAction() !== null"
               (buttonClick)="openExpansion()"
             />
@@ -74,7 +74,7 @@
                   [description]="!data.shopOpen
                     ? 'Сначала мэр должен открыть магазин'
                     : data.shopTaxPercent === 0
-                      ? 'Ставка налога равна 0% в настройках района'
+                      ? 'Ставка налога равна 0% в настройках города'
                       : canCollectTaxes()
                         ? data.shopTaxPercent + '% текущей кассы · раз в ' + data.shopTaxCooldownHours + ' ч · +3 XP и до +2% активности'
                         : 'Доступно: ' + (data.taxCollectionAvailableAt | date:'short')"
@@ -100,7 +100,7 @@
                 <default-card
                   [title]="location.name"
                   [description]="location.isOpen
-                    ? (location.ownerName ? 'Открыта · ответственный: ' + location.ownerName : 'Открыта для жителей района')
+                    ? (location.ownerName ? 'Открыта · ответственный: ' + location.ownerName : 'Открыта для жителей города')
                     : location.openingCost === null || location.requiredLevel === null
                       ? 'Закрыта · правила открытия пока не настроены'
                       : 'Открытие: ' + location.openingCost + ' монет · требуется уровень ' + location.requiredLevel + ' · казна: ' + systemLocations.mayorOfficeBalance">
@@ -111,7 +111,7 @@
                       } @else if (location.code === 'WAREHOUSE') {
                         <p>Доступен склад с неограниченным запасом товаров.</p>
                       } @else {
-                        <p>Системная локация открыта жителям района.</p>
+                        <p>Системная локация открыта жителям города.</p>
                       }
                     } @else if (location.openingCost !== null && location.requiredLevel !== null) {
                       <default-button
@@ -140,7 +140,7 @@
       }
     } @else if (!loading()) {
       <p class="mayor-admin-menu__notice" role="alert">
-        Не удалось загрузить управление районом.
+        Не удалось загрузить управление городом.
         <default-button label="Повторить" size="s" (buttonClick)="refreshOverview()" />
       </p>
     }

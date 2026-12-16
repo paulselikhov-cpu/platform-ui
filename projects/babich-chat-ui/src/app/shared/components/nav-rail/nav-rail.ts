@@ -23,8 +23,8 @@ export class NavRail {
   /** Выбран пункт — раскладка выполняет его команду (модалка или переход). */
   readonly itemSelected = output<NavItem>();
 
-  /** Порядок групп в колонке: сначала разделы района, затем локации и персонаж. */
-  private readonly groupOrder: readonly NavGroup[] = ['locations', 'district', 'profile'];
+  /** Порядок групп в колонке: сначала разделы города, затем локации и персонаж. */
+  private readonly groupOrder: readonly NavGroup[] = ['locations', 'city', 'profile'];
 
   /** Видимые пункты, разложенные по группам в порядке колонки. */
   readonly sections = computed(() => {
@@ -38,7 +38,7 @@ export class NavRail {
 
   /**
    * Десктоп умеет и модальные окна, и переходы; порядок команд в пункте
-   * задаёт предпочтение — модалка для районных разделов и настроек.
+   * задаёт предпочтение — модалка для городских разделов и настроек.
    */
   readonly modalTabOf = (item: NavItem) => {
     const command = pickCommand(item, ['open-modal']);

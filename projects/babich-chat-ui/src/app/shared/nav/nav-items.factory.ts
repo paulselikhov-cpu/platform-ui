@@ -12,8 +12,8 @@ import { ChatRole } from '../../models/chatUser/chatUser.interface';
  * из платформ.
  *
  * Группы соответствуют экранам мобильной навигации:
- * `locations` (список локаций, создание и поиск), `district` (уведомления,
- * информация о районе), `profile` (настройки приложения и района, работы).
+ * `locations` (список локаций, создание и поиск), `city` (уведомления,
+ * информация о городе), `profile` (настройки приложения и города, работы).
  *
  * Действия фичи локации (меню `⋮`) сюда не входят: их источник — сама фича
  * (`LocationFeature.menuItems`), они привязаны к открытой локации, а не к
@@ -23,7 +23,7 @@ export function buildNavItems(): NavItem[] {
   const currentUser = inject(CurrentChatUserService);
   const unread = inject(NotificationUnreadService);
 
-  /** Настройки района доступны только ADMIN/MODERATOR. */
+  /** Настройки города доступны только ADMIN/MODERATOR. */
   const isStaff = (): boolean => {
     const role = currentUser.currentChatUser()?.role;
     return role === ChatRole.ADMIN || role === ChatRole.MODERATOR;
@@ -53,34 +53,34 @@ export function buildNavItems(): NavItem[] {
       commands: [{ type: 'navigate', commands: ['/chat/location/find'] }],
     },
 
-    // ── Район ────────────────────────────────────────────────────────────
+    // ── Город ────────────────────────────────────────────────────────────
     {
-      id: 'nav.district.notifications',
+      id: 'nav.city.notifications',
       icon: '🔔',
       label: 'Уведомления',
-      group: 'district',
+      group: 'city',
       commands: [
         { type: 'open-modal', tab: 'notification' },
-        { type: 'navigate', commands: ['/chat/district'] },
+        { type: 'navigate', commands: ['/chat/city'] },
       ],
       badge: () => unread.count(),
     },
     {
-      id: 'nav.district.info',
+      id: 'nav.city.info',
       icon: 'ℹ️',
-      label: 'Информация о районе',
-      group: 'district',
+      label: 'Информация о городе',
+      group: 'city',
       commands: [
         { type: 'open-modal', tab: 'info' },
-        { type: 'navigate', commands: ['/chat/district'] },
+        { type: 'navigate', commands: ['/chat/city'] },
       ],
     },
     {
-      id: 'nav.district.settings',
+      id: 'nav.city.settings',
       icon: '🛠️',
-      label: 'Настройки района',
+      label: 'Настройки города',
       group: 'profile',
-      commands: [{ type: 'navigate', commands: ['/chat/district/info/settings'] }],
+      commands: [{ type: 'navigate', commands: ['/chat/city/info/settings'] }],
       visible: isStaff,
     },
 

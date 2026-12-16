@@ -56,7 +56,7 @@ export class NotificationUnreadService implements OnDestroy {
   /**
    * Если пришло уведомление об одобренной заявке, которая меняет ChatUser,
    * и адресовано текущему персонажу — перезагружаем профиль.
-   * Родственный путь — WS /user/queue/character-updated (CurrentChatUserService);
+   * Родственный путь — WS /user/exchange/amq.direct/character-updated (CurrentChatUserService);
    * это работает даже если модалка уведомлений закрыта.
    */
   private maybeRefreshChatUserOnApprovedApplication(n: INotification): void {

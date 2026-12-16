@@ -3,7 +3,7 @@
   appPullToRefresh
   [disabled]="loading() || pullRefreshing()"
   [refreshing]="pullRefreshing()"
-  label="Обновление состояния района"
+  label="Обновление состояния города"
   (refresh)="onPullRefresh()"
 >
   @if (!f().isMayor()) {
@@ -25,10 +25,10 @@
         </p>
 
         <p class="mayor-engine__terminal-line">
-          &gt; СТАТУС РАЙОНА: {{ data.districtName }} (УРОВЕНЬ {{ data.districtLevel }})
+          &gt; СТАТУС Города: {{ data.cityName }} (УРОВЕНЬ {{ data.cityLevel }})
         </p>
         <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
-          [{{ data.districtXp }} XP
+          [{{ data.cityXp }} XP
           @if (data.nextLevelXpThreshold !== null) {
             / {{ data.nextLevelXpThreshold }} XP
           }] [Казна: {{ data.mayorOfficeBalance }} монет]
@@ -67,7 +67,7 @@
             &gt; ДИРЕКТИВА ИИ: ИНИЦИАЛИЗАЦИЯ ЗАДАЧ
           </p>
           <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
-            «{{ level.mayorFeatures || 'Мэр, твой район должен расти. Выполняй поручения системы.' }}»
+            «{{ level.mayorFeatures || 'Мэр, твой город должен расти. Выполняй поручения системы.' }}»
           </p>
         }
         <p class="mayor-engine__terminal-line mayor-engine__terminal-line--indent">
@@ -159,6 +159,6 @@
       />
     }
   } @else if (loading()) {
-    <p class="mayor-engine__notice" role="status">Система загружает состояние района…</p>
+    <p class="mayor-engine__notice" role="status">Система загружает состояние города…</p>
   }
 </section>

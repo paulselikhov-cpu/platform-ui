@@ -6,13 +6,13 @@ import type { DefaultTabOption, DefaultTabsSetSize } from '../../../default-comp
 import { DefaultButtonComponent } from '../../../default-components/default-button/default-button';
 import type { MobileTabBarAction } from './mobile-tab-bar-action.service';
 
-export type MobileTab = 'locations' | 'district' | 'profile';
+export type MobileTab = 'locations' | 'city' | 'profile';
 
 /**
- * Нижняя навигация мобильной раскладки: «Локации», «Район», «Персонаж».
+ * Нижняя навигация мобильной раскладки: «Локации», «Город», «Персонаж».
  *
  * Активная вкладка приходит из маршрута, поэтому состояние переживает F5 и
- * открывается по прямой ссылке. Бейдж уведомлений на «Районе» повторяет
+ * открывается по прямой ссылке. Бейдж уведомлений на «Городе» повторяет
  * привычку десктопной колонки — те же данные из `NotificationUnreadService`.
  */
 @Component({
@@ -37,12 +37,12 @@ export class MobileTabBar {
   readonly unreadNotifications = this.unreadService.count;
   readonly tabs = computed<DefaultTabOption[]>(() => [
     { id: 'locations', label: 'Локации', icon: '🏠' },
-    { id: 'district', label: 'Район', icon: '🏛️' },
+    { id: 'city', label: 'Город', icon: '🏛️' },
     { id: 'profile', label: 'Персонаж', icon: '🧍' },
   ]);
 
   onTabSelected(tab: string): void {
-    if (tab === 'locations' || tab === 'district' || tab === 'profile') {
+    if (tab === 'locations' || tab === 'city' || tab === 'profile') {
       this.tabSelected.emit(tab);
     }
   }

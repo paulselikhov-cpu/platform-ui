@@ -1,9 +1,9 @@
 <div class="mobile" appSwipeBack appIosSafariViewport (swipeBack)="onBack()">
   <header
     class="mobile__header"
-    [class.mobile__header--hidden]="state.panel() === 'district-settings'"
+    [class.mobile__header--hidden]="state.panel() === 'city-settings'"
     [class.mobile__header--locations]="state.panel() === 'empty' && !state.inventoryOpen()"
-    [class.mobile__header--district]="state.panel() === 'district' && !state.inventoryOpen()"
+    [class.mobile__header--city]="state.panel() === 'city' && !state.inventoryOpen()"
     [class.mobile__header--chat-screen]="isChatScreen()"
     [attr.data-mode]="isChatScreen() || isRoomListScreen() ? 'ghost' : null"
     [attr.data-size]="headerSize()"
@@ -30,14 +30,14 @@
           />
         } @else if (state.panel() === 'create' || state.panel() === 'find') {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onLocationFlowBack()" />
-        } @else if (isDistrictInfoSubpage) {
-          <default-ghost-button ariaLabel="Назад" (buttonClick)="onDistrictBack()" />
+        } @else if (isCityInfoSubpage) {
+          <default-ghost-button ariaLabel="Назад" (buttonClick)="onCityBack()" />
         } @else if (state.panel() === 'settings') {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onSettingsBack()" />
         } @else if (state.panel() === 'work') {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
-        } @else if (state.panel() === 'profile' && showDistrictSettingsButton()) {
-          <app-district-settings-button (buttonClick)="onOpenDistrictSettings()" />
+        } @else if (state.panel() === 'profile' && showCitySettingsButton()) {
+          <app-city-settings-button (buttonClick)="onOpenCitySettings()" />
         } @else if (showBack() && state.selectedLocation()?.id != null) {
           <default-ghost-button ariaLabel="Назад" (buttonClick)="onBack()" />
         }
@@ -69,7 +69,7 @@
             }
           } @else if (state.panel() === 'create' || state.panel() === 'find' || state.panel() === 'work') {
             <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
-          } @else if (districtHeaderTitle; as title) {
+          } @else if (cityHeaderTitle; as title) {
             <h1 class="mobile__header-title">{{ title }}</h1>
           } @else {
             <h1 class="mobile__header-title">{{ headerTitle() }}</h1>
@@ -226,11 +226,11 @@
             }
         }
       }
-      @case ("district") {
-        <app-district-tab-view />
+      @case ("city") {
+        <app-city-tab-view />
       }
-      @case ("district-settings") {
-        <app-district-settings-menu />
+      @case ("city-settings") {
+        <app-city-settings-menu />
       }
       @case ("profile") {
         <div
@@ -244,11 +244,11 @@
           (pullingChange)="onProfilePullingChange($event)"
           (pullDistanceChange)="onProfilePullDistanceChange($event)"
         >
-          <!-- Карточка персонажа без новостей: лента новостей — вкладка «Район». -->
+          <!-- Карточка персонажа без новостей: лента новостей — вкладка «Город». -->
           <app-character-panel
             [showNews]="false"
             [showInventoryButton]="false"
-            [showDistrictMenu]="false"
+            [showCityMenu]="false"
           />
           <app-default-list class="mobile__profile-actions">
             <default-button

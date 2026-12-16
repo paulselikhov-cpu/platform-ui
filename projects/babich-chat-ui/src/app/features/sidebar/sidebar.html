@@ -97,7 +97,7 @@
                     [refreshing]="refreshing()"
                     label="Обновление системных локаций"
                     (refresh)="onRefreshRequested()">
-                    @if (districtsLoading()) {
+                    @if (citiesLoading()) {
                         <div class="sidebar-loading">Загрузка системных локаций...</div>
                     } @else if (filteredSystemLocations().length > 0) {
                         @for (sysLoc of filteredSystemLocations(); track sysLoc.id) {
@@ -176,7 +176,7 @@
                     [refreshing]="refreshing()"
                     label="Обновление публичных локаций"
                     (refresh)="onRefreshRequested()">
-                    @if (districtsLoading() || loading()) {
+                    @if (citiesLoading() || loading()) {
                         <div class="sidebar-loading">Загрузка локаций...</div>
                     } @else if (filteredPublicLocations().length > 0) {
                         @for (location of filteredPublicLocations(); track location.id) {

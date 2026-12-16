@@ -3,17 +3,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, interval, switchMap } from 'rxjs';
-import { MayorEngineOverview } from '../../../../../../models/district/mayor-engine.interface';
+import { MayorEngineOverview } from '../../../../../../models/city/mayor-engine.interface';
 import { CivicRole } from '../../../../../../models/chatUser/chatUser.interface';
 import { CurrentChatUserService } from '../../../../../../services/current-chat-user.service';
 import { MayorEngineService } from '../../../../../../services/backend-services/http/mayor-engine.service';
-import { DistrictNewsService } from '../../../../../../services/backend-services/http/district-news.service';
-import { DistrictSystemLocationService } from '../../../../../../services/backend-services/http/district-system-location.service';
-import { DistrictService } from '../../../../../../services/backend-services/http/district.service';
+import { CityNewsService } from '../../../../../../services/backend-services/http/city-news.service';
+import { CitySystemLocationService } from '../../../../../../services/backend-services/http/city-system-location.service';
+import { CityService } from '../../../../../../services/backend-services/http/city.service';
 import {
-  DistrictSystemLocationOverview,
-  DistrictSystemLocationStatus,
-} from '../../../../../../models/district/district-system-location.interface';
+  CitySystemLocationOverview,
+  CitySystemLocationStatus,
+} from '../../../../../../models/city/city-system-location.interface';
 import { SystemLocationCode } from '../../../../../../models/location/location-type.enum';
 import { MessageService } from '../../../../../../services/message.service';
 import { DefaultButtonComponent } from '../../../../../../shared/default-components/default-button/default-button';
@@ -34,23 +34,23 @@ type ManagementPage = 'main' | 'taxes' | 'expansion';
   styleUrl: './mayor-admin-menu.scss',
 })
 export class MayorAdminMenu implements ManagementPanel {
-  readonly title = 'Управление районом';
+  readonly title = 'Управление городом';
   readonly totalSteps = 2;
   readonly page = signal<ManagementPage>('main');
   readonly overview = signal<MayorEngineOverview | null>(null);
   readonly loading = signal(true);
   readonly pendingAction = signal<'taxes' | 'news' | 'bread' | 'systemLocation' | null>(null);
   readonly showNewsForm = signal(false);
-  readonly expansion = signal<DistrictSystemLocationOverview | null>(null);
+  readonly expansion = signal<CitySystemLocationOverview | null>(null);
   readonly expansionLoading = signal(false);
   readonly openingConfirmation = signal<SystemLocationCode | null>(null);
   readonly now = signal(Date.now());
 
   private readonly currentUser = inject(CurrentChatUserService);
   private readonly mayorEngine = inject(MayorEngineService);
-  private readonly districtNews = inject(DistrictNewsService);
-  private readonly districtSystemLocations = inject(DistrictSystemLocationService);
-  private readonly districtService = inject(DistrictService);
+  private readonly cityNews = inject(CityNewsService);
+  private readonly citySystemLocations = inject(CitySystemLocationService);
+  private readonly cityService = inject(CityService);
   private readonly toast = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly overviewRequests = new Subject<number>();
@@ -91,9 +91,9 @@ export class MayorAdminMenu implements ManagementPanel {
 
   constructor() {
     this.overviewRequests.pipe(
-      switchMap((districtId) => {
+      switchMap((cityId) => {
         this.loading.set(true);
-        return this.mayorEngine.getOverview(districtId).pipe(
+        return this.mayorEngine.getOverview(cityId).pipe(
           catchError((error: HttpErrorResponse) => {
             this.loading.set(false);
             this.pendingAction.set(null);
@@ -113,7 +113,7 @@ export class MayorAdminMenu implements ManagementPanel {
       const actor = this.currentUser.currentChatUser();
       this.overview.set(null);
       if (actor?.civicRole === CivicRole.MAYOR) {
-        this.overviewRequests.next(actor.districtId);
+        this.overviewRequests.next(actor.cityId);
       } else {
         this.loading.set(false);
       }
@@ -125,18 +125,18 @@ export class MayorAdminMenu implements ManagementPanel {
   }
 
   collectTaxes(): void {
-    const districtId = this.overview()?.districtId;
-    if (!districtId || !this.canCollectTaxes() || this.pendingAction()) return;
+    const cityId = this.overview()?.cityId;
+    if (!cityId || !this.canCollectTaxes() || this.pendingAction()) return;
 
     this.pendingAction.set('taxes');
-    this.mayorEngine.collectTaxes(districtId).pipe(
+    this.mayorEngine.collectTaxes(cityId).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (overview) => {
         this.overview.set(overview);
         this.pendingAction.set(null);
         this.toast.success(
-          `Собрано ${overview.shopTaxPercent}% кассы магазина. Район получил +3 XP и до +2% активности`,
+          `Собрано ${overview.shopTaxPercent}% кассы магазина. Город получил +3 XP и до +2% активности`,
         );
       },
       error: (error: unknown) => {
@@ -156,14 +156,14 @@ export class MayorAdminMenu implements ManagementPanel {
     if (!data || !this.canDistributeBread() || this.pendingAction()) return;
 
     this.pendingAction.set('bread');
-    this.mayorEngine.distributeBread(data.districtId).pipe(
+    this.mayorEngine.distributeBread(data.cityId).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (overview) => {
         this.overview.set(overview);
         this.pendingAction.set(null);
         this.toast.success(
-          `Жители получили по ${overview.breadRewardQuantity} буханок. Район получил +${overview.breadRewardXp} XP и до +${overview.breadRewardActivityPercent}% активности`,
+          `Жители получили по ${overview.breadRewardQuantity} буханок. Город получил +${overview.breadRewardXp} XP и до +${overview.breadRewardActivityPercent}% активности`,
         );
       },
       error: (error: unknown) => {
@@ -177,11 +177,11 @@ export class MayorAdminMenu implements ManagementPanel {
   openExpansion(): void {
     this.page.set('expansion');
     if (this.expansion()) return;
-    const districtId = this.overview()?.districtId;
-    if (!districtId) return;
+    const cityId = this.overview()?.cityId;
+    if (!cityId) return;
 
     this.expansionLoading.set(true);
-    this.districtSystemLocations.getOverview(districtId).pipe(
+    this.citySystemLocations.getOverview(cityId).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (overview) => {
@@ -190,7 +190,7 @@ export class MayorAdminMenu implements ManagementPanel {
       },
       error: (error: unknown) => {
         this.expansionLoading.set(false);
-        this.toast.error(this.getErrorMessage(error, 'Не удалось загрузить расширение района'));
+        this.toast.error(this.getErrorMessage(error, 'Не удалось загрузить расширение города'));
       },
     });
   }
@@ -199,7 +199,7 @@ export class MayorAdminMenu implements ManagementPanel {
     this.page.set('main');
   }
 
-  locationStatus(code: SystemLocationCode): DistrictSystemLocationStatus | null {
+  locationStatus(code: SystemLocationCode): CitySystemLocationStatus | null {
     return this.expansion()?.locations.find((location) => location.code === code) ?? null;
   }
 
@@ -212,11 +212,11 @@ export class MayorAdminMenu implements ManagementPanel {
 
   confirmLocationOpening(): void {
     const locationCode = this.openingConfirmation();
-    const districtId = this.expansion()?.districtId;
-    if (!locationCode || !districtId || this.pendingAction()) return;
+    const cityId = this.expansion()?.cityId;
+    if (!locationCode || !cityId || this.pendingAction()) return;
 
     this.pendingAction.set('systemLocation');
-    this.districtSystemLocations.open(districtId, locationCode).pipe(
+    this.citySystemLocations.open(cityId, locationCode).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (overview) => {
@@ -226,7 +226,7 @@ export class MayorAdminMenu implements ManagementPanel {
         const openedLocation = overview.locations.find((location) => location.code === locationCode);
         this.toast.success(`${openedLocation?.name ?? 'Системная локация'} открыта`);
         this.refreshOverview();
-        this.districtService.getAllDistricts().subscribe({
+        this.cityService.getAllCities().subscribe({
           error: () => this.toast.error('Локация открыта, но список системных локаций не обновился'),
         });
       },
@@ -234,7 +234,7 @@ export class MayorAdminMenu implements ManagementPanel {
         this.pendingAction.set(null);
         this.openingConfirmation.set(null);
         this.toast.error(this.getErrorMessage(error, 'Не удалось открыть системную локацию'));
-        this.districtSystemLocations.getOverview(districtId).subscribe({
+        this.citySystemLocations.getOverview(cityId).subscribe({
           next: (overview) => this.expansion.set(overview),
           error: () => this.toast.error('Не удалось обновить доступность системных локаций'),
         });
@@ -259,11 +259,11 @@ export class MayorAdminMenu implements ManagementPanel {
   }
 
   publishNews(content: string): void {
-    const districtId = this.overview()?.districtId;
-    if (!districtId || !this.canPublishNews() || this.pendingAction()) return;
+    const cityId = this.overview()?.cityId;
+    if (!cityId || !this.canPublishNews() || this.pendingAction()) return;
 
     this.pendingAction.set('news');
-    this.districtNews.publish(districtId, content).pipe(
+    this.cityNews.publish(cityId, content).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: () => {
@@ -280,9 +280,9 @@ export class MayorAdminMenu implements ManagementPanel {
   }
 
   refreshOverview(): void {
-    const districtId = this.overview()?.districtId
-      ?? this.currentUser.currentChatUser()?.districtId;
-    if (districtId && this.isMayor()) this.overviewRequests.next(districtId);
+    const cityId = this.overview()?.cityId
+      ?? this.currentUser.currentChatUser()?.cityId;
+    if (cityId && this.isMayor()) this.overviewRequests.next(cityId);
   }
 
   private isActionAvailable(availableAt: string | null | undefined): boolean {

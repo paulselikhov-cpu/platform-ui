@@ -43,7 +43,7 @@ export class RoomView {
   private readonly chatArea = viewChild(ChatArea);
   readonly messageSelection = inject(MessageSelectionService);
 
-  /** ID текущего персонажа (из профиля пользователя в районе). */
+  /** ID текущего персонажа (из профиля пользователя в городе). */
   readonly characterId = computed(() => this.currentChatUserService.currentChatUser()?.id ?? 0);
 
   /** Активная вкладка: 'chat' или id вкладки фичи комнаты. */

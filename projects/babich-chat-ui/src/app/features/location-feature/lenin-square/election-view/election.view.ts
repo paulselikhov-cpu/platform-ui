@@ -4,7 +4,7 @@ import { LocationFeature } from '../../location-feature.interface';
 import { LeninSquareFeature } from '../lenin-square.feature';
 
 /**
- * Режим «Выборы» (Площадь Ленина): мини-таблица выборов района.
+ * Режим «Выборы» (Площадь Ленина): мини-таблица выборов города.
  * Компонент режима получает свою фичу через input `feature`.
  */
 @Component({

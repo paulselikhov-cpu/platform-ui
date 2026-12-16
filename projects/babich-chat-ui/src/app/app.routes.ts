@@ -14,20 +14,20 @@ const guestGuard = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   if (!auth.isAuthenticated()) return true;
-  return router.createUrlTree(['/district-select']);
+  return router.createUrlTree(['/city-select']);
 };
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'district-select', pathMatch: 'full' },
+  { path: '', redirectTo: 'city-select', pathMatch: 'full' },
   {
     path: 'character-create',
     canActivate: [authGuard],
     loadComponent: () => import('./features/character-create/character-create').then(m => m.CharacterCreate)
   },
   {
-    path: 'district-select',
+    path: 'city-select',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/district-select/district-select').then(m => m.DistrictSelect)
+    loadComponent: () => import('./features/city-select/city-select').then(m => m.CitySelect)
   },
   {
     path: 'login',
@@ -54,19 +54,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/chat-wrapper').then(m => m.ChatWrapper),
     children: [
-      { path: 'district', data: { page: 'district', tab: 'district', districtSegment: 'news' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/notifications', data: { page: 'district', tab: 'district', districtSegment: 'notifications' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info', data: { page: 'district', tab: 'district', districtSegment: 'info', districtInfoPage: 'menu' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/rules', data: { page: 'district', tab: 'district', districtSegment: 'info', districtInfoPage: 'rules' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/city-hall', data: { page: 'district', tab: 'district', districtSegment: 'info', districtInfoPage: 'city-hall' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/police', data: { page: 'district', tab: 'district', districtSegment: 'info', districtInfoPage: 'police' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'menu' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings/election', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'election' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings/recall', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'recall' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings/economy', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'economy' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings/roles', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'roles' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings/locations', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      { path: 'district/info/settings/transactions', data: { page: 'district-settings', tab: 'profile', districtSettingsPage: 'transactions' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city', data: { page: 'city', tab: 'city', citySegment: 'news' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/notifications', data: { page: 'city', tab: 'city', citySegment: 'notifications' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info', data: { page: 'city', tab: 'city', citySegment: 'info', cityInfoPage: 'menu' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/rules', data: { page: 'city', tab: 'city', citySegment: 'info', cityInfoPage: 'rules' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/city-hall', data: { page: 'city', tab: 'city', citySegment: 'info', cityInfoPage: 'city-hall' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/police', data: { page: 'city', tab: 'city', citySegment: 'info', cityInfoPage: 'police' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'menu' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings/election', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'election' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings/recall', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'recall' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings/economy', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'economy' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings/roles', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'roles' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings/locations', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
+      { path: 'city/info/settings/transactions', data: { page: 'city-settings', tab: 'profile', citySettingsPage: 'transactions' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'me', data: { page: 'profile', tab: 'profile' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'settings/theme', data: { page: 'settings', tab: 'profile', settingsPage: 'theme' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'settings/language', data: { page: 'settings', tab: 'profile', settingsPage: 'language' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
@@ -75,8 +75,8 @@ export const routes: Routes = [
       { path: 'location/create', data: { page: 'create', tab: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'location/find', data: { page: 'find', tab: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
       { path: 'work', data: { page: 'work', tab: 'profile' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },
-      // Локация адресуется code, а не id: code уникален в пределах района,
-      // район резолвится на бэке из персонажа. Список комнат отдельного
+      // Локация адресуется code, а не id: code уникален в пределах города,
+      // город резолвится на бэке из персонажа. Список комнат отдельного
       // маршрута не имеет: на мобиле он рисуется на том же экране, что и
       // главное меню локации.
       { path: 'location/:code/main', data: { page: 'location', tab: 'locations' }, loadComponent: () => import('./layout/chat-shell/chat-shell').then(m => m.ChatShell) },

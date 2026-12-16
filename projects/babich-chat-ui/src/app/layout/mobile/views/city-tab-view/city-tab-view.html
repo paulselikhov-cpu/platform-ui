@@ -1,0 +1,32 @@
+<default-tabs-set
+  class="segments"
+  [tabs]="tabs"
+  [activeTab]="segment()"
+  size="m"
+  [nowrap]="true"
+  ariaLabel="Разделы города"
+  (activeTabChange)="onSegmentChange($event)"
+/>
+
+<div
+  class="city-tab__body"
+  appPullToRefresh
+  appSwipeTabs
+  [disabled]="segment() === 'info'"
+  [refreshing]="refreshing()"
+  label="Обновление содержимого города"
+  (refresh)="onRefreshRequested()"
+  (swipeTabs)="onTabsSwipe($event)"
+>
+  @switch (segment()) {
+    @case ('news') {
+      <app-city-news-feed />
+    }
+    @case ('notifications') {
+      <app-my-notifications-menu [scrollInParent]="true" />
+    }
+    @case ('info') {
+      <app-city-info-menu buttonSize="s" />
+    }
+  }
+</div>

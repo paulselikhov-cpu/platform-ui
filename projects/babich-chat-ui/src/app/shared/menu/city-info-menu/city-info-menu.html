@@ -1,0 +1,36 @@
+@if (currentPage() === 'menu') {
+  <app-default-list>
+    <default-button [size]="buttonSize()" label="Правила" icon="📋" [routerLink]="['/chat/city/info/rules']"/>
+    <default-button [size]="buttonSize()" label="Мэрия" icon="⚖️" [routerLink]="['/chat/city/info/city-hall']"/>
+    <default-button [size]="buttonSize()" label="Полиция" icon="👮" [routerLink]="['/chat/city/info/police']"/>
+  </app-default-list>
+}
+
+@if (currentPage() === 'rules') {
+  <div class="sub-page">
+    <div class="sub-page__header">
+      <default-ghost-button class="city-subpage-back city-subpage-back--rules" ariaLabel="Назад" (buttonClick)="goBack()" />
+      <h3 class="sub-page__title">Правила города</h3>
+    </div>
+    <div>Здесь будут правила города</div>
+  </div>
+}
+@if (currentPage() === 'city-hall') {
+  <div class="sub-page">
+    <div class="sub-page__header">
+      <default-ghost-button class="city-subpage-back city-subpage-back--city-hall" ariaLabel="Назад" (buttonClick)="goBack()" />
+      <h3 class="sub-page__title">Руководство города</h3>
+    </div>
+    <div>Мэр: {{ mayorName() }}</div>
+  </div>
+}
+@if (currentPage() === 'police') {
+  <div class="sub-page">
+    <div class="sub-page__header">
+      <default-ghost-button class="city-subpage-back city-subpage-back--police" ariaLabel="Назад" (buttonClick)="goBack()" />
+      <h3 class="sub-page__title">Сотрудники полиции</h3>
+    </div>
+    <div>Начальник полиции: Павел Селихов</div>
+    <div>Прокурор: Бабич Елена</div>
+  </div>
+}

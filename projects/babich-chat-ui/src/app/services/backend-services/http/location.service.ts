@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ILocation, ILocationTemplate, ICreateLocationRequest, IRoom } from '../../../models/location/location.interface';
-import type { IDistrictLocationAdmin } from '../../../models/location/district-location-admin.interface';
+import type { ICityLocationAdmin } from '../../../models/location/city-location-admin.interface';
 
 @Injectable({ providedIn: 'root' })
 export class LocationService {
@@ -41,10 +41,10 @@ export class LocationService {
    * Локация по CODE с проверкой доступа (переход /chat/location/:code/...).
    *
    * Это основной способ входа в локацию: URL адресует её code'ом, потому что
-   * code читаемый («LENIN_SQUARE», а не «2») и уникален в пределах района.
-   * Район определяет бэк — из персонажа, поэтому в запросе его нет.
+   * code читаемый («LENIN_SQUARE», а не «2») и уникален в пределах города.
+   * Город определяет бэк — из персонажа, поэтому в запросе его нет.
    *
-   * 403 (приватная, не member) и 404 (нет локации с таким кодом в районе)
+   * 403 (приватная, не member) и 404 (нет локации с таким кодом в городе)
    * обрабатываются вызывающей стороной.
    */
   getLocationByCode(code: string, characterId: number): Observable<ILocation> {
@@ -63,28 +63,28 @@ export class LocationService {
     });
   }
 
-  getDistrictLocations(districtId: number): Observable<IDistrictLocationAdmin[]> {
-    return this.http.get<IDistrictLocationAdmin[]>(`${this.baseUrl()}/district/${districtId}`);
+  getCityLocations(cityId: number): Observable<ICityLocationAdmin[]> {
+    return this.http.get<ICityLocationAdmin[]>(`${this.baseUrl()}/city/${cityId}`);
   }
 
-  updateDistrictLocationXp(
-    districtId: number,
+  updateCityLocationXp(
+    cityId: number,
     locationId: number,
     xpLocation: number,
-  ): Observable<IDistrictLocationAdmin> {
-    return this.http.put<IDistrictLocationAdmin>(
-      `${this.baseUrl()}/district/${districtId}/${locationId}/xp`,
+  ): Observable<ICityLocationAdmin> {
+    return this.http.put<ICityLocationAdmin>(
+      `${this.baseUrl()}/city/${cityId}/${locationId}/xp`,
       { xpLocation },
     );
   }
 
-  updateDistrictLocationWalletBalance(
-    districtId: number,
+  updateCityLocationWalletBalance(
+    cityId: number,
     locationId: number,
     walletBalance: number,
-  ): Observable<IDistrictLocationAdmin> {
-    return this.http.put<IDistrictLocationAdmin>(
-      `${this.baseUrl()}/district/${districtId}/${locationId}/wallet-balance`,
+  ): Observable<ICityLocationAdmin> {
+    return this.http.put<ICityLocationAdmin>(
+      `${this.baseUrl()}/city/${cityId}/${locationId}/wallet-balance`,
       { walletBalance },
     );
   }

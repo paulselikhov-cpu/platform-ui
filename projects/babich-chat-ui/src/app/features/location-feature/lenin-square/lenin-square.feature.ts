@@ -12,7 +12,7 @@ const ELECTION_POLL_MS = 8000;
 
 /**
  * Фича системной локации «Площадь Ленина» (code LENIN_SQUARE,
- * сценарий №2 — выборы мэра). Держит состояние выборов района
+ * сценарий №2 — выборы мэра). Держит состояние выборов города
  * (раздел «Выборы») и действия шапки: выдвижение кандидатуры + досрочное завершение.
  */
 export class LeninSquareFeature extends BaseLocationFeature {
@@ -29,7 +29,7 @@ export class LeninSquareFeature extends BaseLocationFeature {
   private currentUserService!: CurrentChatUserService;
   private toast!: MessageService;
 
-  /** Проекция состояния выборов района — рисует ElectionView/ElectionTable. */
+  /** Проекция состояния выборов города — рисует ElectionView/ElectionTable. */
   readonly electionOverview = signal<IElectionOverview | null>(null);
   readonly electionLoading = signal(false);
   private readonly initiateLoading = signal(false);
@@ -43,7 +43,7 @@ export class LeninSquareFeature extends BaseLocationFeature {
     }
   };
 
-  /** Идут ли прямо сейчас выборы в районе. */
+  /** Идут ли прямо сейчас выборы в городе. */
   readonly hasActiveElection = computed(() => {
     const o = this.electionOverview();
     return (
@@ -67,7 +67,7 @@ export class LeninSquareFeature extends BaseLocationFeature {
         icon: '🗳️',
         title: 'Выдвинуть кандидатуру в мэры?',
         message:
-          'Вы уверены что хотите выдвинуть свою кандидатуру в мэры?<br/>После этого в районе начнутся выборы (24 часа).',
+          'Вы уверены что хотите выдвинуть свою кандидатуру в мэры?<br/>После этого в городе начнутся выборы (24 часа).',
         confirmText: 'Да!',
         cancelText: 'Нет!',
         confirmDanger: false,
@@ -123,13 +123,13 @@ export class LeninSquareFeature extends BaseLocationFeature {
     };
   }
 
-  /** Перезагрузить состояние выборов района. */
+  /** Перезагрузить состояние выборов города. */
   refreshElection(): void {
-    const districtId = this.currentUserService.selectedDistrictId();
-    if (districtId == null || this.electionRequestInFlight) return;
+    const cityId = this.currentUserService.selectedCityId();
+    if (cityId == null || this.electionRequestInFlight) return;
     this.electionRequestInFlight = true;
     this.electionLoading.set(true);
-    this.electionService.getOverview(districtId).subscribe({
+    this.electionService.getOverview(cityId).subscribe({
       next: (overview) => {
         this.electionOverview.set(overview);
         this.electionLoading.set(false);
@@ -150,14 +150,14 @@ export class LeninSquareFeature extends BaseLocationFeature {
   }
 
   private initiateElection(): Observable<unknown> | void {
-    const districtId = this.currentUserService.selectedDistrictId();
-    if (districtId == null) return;
+    const cityId = this.currentUserService.selectedCityId();
+    if (cityId == null) return;
     this.initiateLoading.set(true);
-    return this.electionService.initiate(districtId).pipe(
+    return this.electionService.initiate(cityId).pipe(
       tap({
         next: () => {
           this.initiateLoading.set(false);
-          this.toast.success('Выборы мэра начались! Жителям района отправлены уведомления.');
+          this.toast.success('Выборы мэра начались! Жителям города отправлены уведомления.');
           this.refreshElection();
         },
         error: (err) => {
@@ -179,7 +179,7 @@ export class LeninSquareFeature extends BaseLocationFeature {
       tap({
         next: () => {
           this.closingLoading.set(false);
-          this.toast.success('Выборы завершены, результаты оглашены жителям района.');
+          this.toast.success('Выборы завершены, результаты оглашены жителям города.');
           this.refreshElection();
         },
         error: (err) => {

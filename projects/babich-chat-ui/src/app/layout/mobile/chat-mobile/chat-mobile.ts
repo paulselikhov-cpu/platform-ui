@@ -28,29 +28,29 @@ import { WorkPage } from '../../../features/economy/work-page/work-page';
 import { CharacterPanel } from '../../../shared/components/character-panel/character-panel';
 import { LocationInfoPanel } from '../../../shared/components/location-info-panel/location-info-panel';
 import { getInventoryTypeLabel, InventoryPage } from '../../../features/inventory/inventory-page';
-import { DistrictTabView } from '../views/district-tab-view/district-tab-view';
+import { CityTabView } from '../views/city-tab-view/city-tab-view';
 import { SettingsScreen } from '../views/settings-screen/settings-screen';
-import { DistrictSettingsMenu } from '../../../shared/menu/district-settings-menu/district-settings-menu';
+import { CitySettingsMenu } from '../../../shared/menu/city-settings-menu/city-settings-menu';
 import { MessageService } from '../../../services/message.service';
 import { DefaultButtonComponent } from '../../../shared/default-components/default-button/default-button';
 import { DefaultList } from '../../../shared/default-components/default-list/default-list';
 import { DefaultGhostButton } from '../../../shared/default-components/default-ghost-button/default-ghost-button';
 import { DefaultSteps } from '../../../shared/default-components/default-steps/default-steps';
 import { DefaultGhostInput } from '../../../shared/default-components/default-ghost-input/default-ghost-input';
-import { DistrictSettingsButton } from '../../../shared/components/buttons/district-settings-button/district-settings-button';
+import { CitySettingsButton } from '../../../shared/components/buttons/city-settings-button/city-settings-button';
 import { CurrentChatUserService } from '../../../services/current-chat-user.service';
 import { MessageSelectionService } from '../../../features/chat/chat-area/services/message-selection.service';
 import { MessageSelectionActions } from '../../../shared/components/message-selection-actions/message-selection-actions';
 import { LocationType } from '../../../models/location/location-type.enum';
 import { ChatRole } from '../../../models/chatUser/chatUser.interface';
-import { DistrictService } from '../../../services/backend-services/http/district.service';
+import { CityService } from '../../../services/backend-services/http/city.service';
 import { OnlineTrackingService } from '../../../features/location/room-view/services/online-tracking.service';
 import { SETTINGS_PAGE_TITLES } from '../../../shared/menu/settings-menu/settings-menu';
 import type { DefaultSize } from '../../../shared/default-components/default-base';
 
 /**
  * Мобильная раскладка чата (окно ≤ 900px): полноэкранные экраны, верхняя
- * шапка и нижний таб-бар «Локации / Район / Персонаж».
+ * шапка и нижний таб-бар «Локации / Город / Персонаж».
  *
  * Навигация полностью построена на маршрутах: активная вкладка берётся из
  * данных маршрута, поэтому любой экран открывается прямой ссылкой и переживает F5.
@@ -64,9 +64,9 @@ import type { DefaultSize } from '../../../shared/default-components/default-bas
   imports: [
     MobileTabBar, SwipeBackDirective, PullToRefresh, IosSafariViewportDirective, Sidebar, RoomList, LocationEmpty, RoomView,
     LocationMain, LocationUsersMenu, LocationFeatureView, CreateLocation, FindLocation, WorkPage,
-    CharacterPanel, LocationInfoPanel, InventoryPage, DistrictTabView, SettingsScreen, ContextMenu,
+    CharacterPanel, LocationInfoPanel, InventoryPage, CityTabView, SettingsScreen, ContextMenu,
     DefaultButtonComponent, DefaultList, DefaultGhostButton,
-    MessageSelectionActions, DistrictSettingsButton, DistrictSettingsMenu,
+    MessageSelectionActions, CitySettingsButton, CitySettingsMenu,
     DefaultSteps, DefaultGhostInput,
   ],
   templateUrl: './chat-mobile.html',
@@ -85,12 +85,12 @@ export class ChatMobile {
   private readonly messageService = inject(MessageService);
   readonly mobileTabBarAction = inject(MobileTabBarActionService);
   private readonly currentChatUserService = inject(CurrentChatUserService);
-  private readonly districtService = inject(DistrictService);
+  private readonly cityService = inject(CityService);
   private readonly onlineTrackingService = inject(OnlineTrackingService);
   readonly roomView = viewChild(RoomView);
   readonly messageSelection = inject(MessageSelectionService);
-  readonly districtSettingsMenu = viewChild(DistrictSettingsMenu);
-  readonly showDistrictSettingsButton = computed(() => {
+  readonly citySettingsMenu = viewChild(CitySettingsMenu);
+  readonly showCitySettingsButton = computed(() => {
     const role = this.currentChatUserService.currentChatUser()?.role;
     return role === ChatRole.ADMIN || role === ChatRole.MODERATOR;
   });
@@ -126,8 +126,8 @@ export class ChatMobile {
     initialValue: this.route.snapshot.data,
   });
 
-  readonly districtName = signal<string | null>(
-    this.districtService.getCachedDistrictName(this.currentChatUserService.selectedDistrictId()),
+  readonly cityName = signal<string | null>(
+    this.cityService.getCachedCityName(this.currentChatUserService.selectedCityId()),
   );
   readonly settingsHeaderTitle = computed(() => {
     const page = this.state.settingsPage();
@@ -181,15 +181,15 @@ export class ChatMobile {
     });
 
     effect((onCleanup) => {
-      const districtId = this.currentChatUserService.selectedDistrictId();
-      this.districtName.set(this.districtService.getCachedDistrictName(districtId));
-      if (districtId == null) return;
+      const cityId = this.currentChatUserService.selectedCityId();
+      this.cityName.set(this.cityService.getCachedCityName(cityId));
+      if (cityId == null) return;
 
-      const subscription = this.districtService.getDistrictById(districtId).subscribe({
-        next: (district) => this.districtName.set(district.name),
+      const subscription = this.cityService.getCityById(cityId).subscribe({
+        next: (city) => this.cityName.set(city.name),
         error: () => {
-          if (this.districtService.getCachedDistrictName(districtId) == null) {
-            this.districtName.set(null);
+          if (this.cityService.getCachedCityName(cityId) == null) {
+            this.cityName.set(null);
           }
         },
       });
@@ -204,7 +204,7 @@ export class ChatMobile {
   ];
 
   private readonly profileItems: RoomMenuItem[] = [
-    { id: 'change-district', icon: '🗺️', label: 'Сменить район', run: () => this.onChangeDistrict() },
+    { id: 'change-city', icon: '🗺️', label: 'Сменить город', run: () => this.onChangeCity() },
   ];
 
   /**
@@ -224,7 +224,7 @@ export class ChatMobile {
   readonly activeTab = computed<MobileTab | null>(() => {
     if (this.state.panel() === 'settings') return null;
     const tab = this.routeData()['tab'];
-    return tab === 'locations' || tab === 'district' || tab === 'profile'
+    return tab === 'locations' || tab === 'city' || tab === 'profile'
       ? tab
       : 'locations';
   });
@@ -240,8 +240,8 @@ export class ChatMobile {
     }
     switch (this.state.panel()) {
       case 'empty': return 'Локации';
-      case 'district': return 'Район';
-      case 'district-settings': return 'Настройки района';
+      case 'city': return 'Город';
+      case 'city-settings': return 'Настройки города';
       case 'profile': return 'Персонаж';
       case 'settings': return 'Аккаунт';
       case 'create': return this.createLocationStep() === 1 ? 'Выберите шаблон' : 'Настройте локацию';
@@ -259,7 +259,7 @@ export class ChatMobile {
 
   /**
    * Пункты «⋮» — действия того, что открыто. На списке локаций — создать/найти
-   * локацию; на вкладке персонажа — смена района; в комнате — действия комнаты;
+   * локацию; на вкладке персонажа — смена города; в комнате — действия комнаты;
    * в локации — действия фичи.
    */
   readonly overflowItems = computed<RoomMenuItem[]>(() => {
@@ -310,22 +310,22 @@ export class ChatMobile {
   showBack(): boolean {
     if (this.state.inventoryOpen()) return true;
     const panel = this.state.panel();
-    return panel !== 'empty' && panel !== 'district' && panel !== 'profile';
+    return panel !== 'empty' && panel !== 'city' && panel !== 'profile';
   }
 
-  get isDistrictInfoSubpage(): boolean {
-    return this.state.panel() === 'district' &&
-      this.router.url.startsWith('/chat/district/info/');
+  get isCityInfoSubpage(): boolean {
+    return this.state.panel() === 'city' &&
+      this.router.url.startsWith('/chat/city/info/');
   }
 
-  get districtHeaderTitle(): string | null {
+  get cityHeaderTitle(): string | null {
     const path = this.router.url.split(/[?#]/, 1)[0];
     if (
-      path === '/chat/district' ||
-      path === '/chat/district/notifications' ||
-      path === '/chat/district/info'
+      path === '/chat/city' ||
+      path === '/chat/city/notifications' ||
+      path === '/chat/city/info'
     ) {
-      return this.districtName() ?? 'Район';
+      return this.cityName() ?? 'Город';
     }
     return null;
   }
@@ -379,21 +379,21 @@ export class ChatMobile {
     this.state.onSettingsBack();
   }
 
-  onDistrictBack(): void {
-    this.router.navigateByUrl('/chat/district/info');
+  onCityBack(): void {
+    this.router.navigateByUrl('/chat/city/info');
   }
 
-  onOpenDistrictSettings(): void {
-    this.tabRouteStore.rememberDistrictSettingsReturnRoute('/chat/me');
-    void this.router.navigateByUrl('/chat/district/info/settings');
+  onOpenCitySettings(): void {
+    this.tabRouteStore.rememberCitySettingsReturnRoute('/chat/me');
+    void this.router.navigateByUrl('/chat/city/info/settings');
   }
 
   onTabSelected(tab: MobileTab): void {
-    this.tabRouteStore.clearDistrictSettingsReturnRoute();
+    this.tabRouteStore.clearCitySettingsReturnRoute();
     const target = tab === 'locations'
       ? '/chat'
-      : tab === 'district'
-        ? '/chat/district'
+      : tab === 'city'
+        ? '/chat/city'
         : '/chat/me';
 
     this.router.navigateByUrl(target);
@@ -420,8 +420,8 @@ export class ChatMobile {
       this.onSettingsBack();
       return;
     }
-    if (this.state.panel() === 'district-settings') {
-      this.districtSettingsMenu()?.backToMenu();
+    if (this.state.panel() === 'city-settings') {
+      this.citySettingsMenu()?.backToMenu();
       return;
     }
     if (this.state.panel() === 'create' || this.state.panel() === 'find') {
@@ -489,7 +489,7 @@ export class ChatMobile {
     this.router.navigate(['/chat/settings']);
   }
 
-  private onChangeDistrict(): void {
-    this.router.navigate(['/district-select'], { queryParams: { changeDistrict: true } });
+  private onChangeCity(): void {
+    this.router.navigate(['/city-select'], { queryParams: { changeCity: true } });
   }
 }

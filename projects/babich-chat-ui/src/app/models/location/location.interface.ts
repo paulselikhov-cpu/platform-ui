@@ -24,7 +24,7 @@ export interface ILocation {
   id: number;
   /**
    * Код локации — её адрес в URL: /chat/location/{code}/...
-   * Уникален в пределах района (у системных — одна из констант SystemLocationCode).
+   * Уникален в пределах города (у системных — одна из констант SystemLocationCode).
    */
   code: string;
   name: string;

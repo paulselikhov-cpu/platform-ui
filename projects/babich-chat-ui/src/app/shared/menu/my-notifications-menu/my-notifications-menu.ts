@@ -137,7 +137,7 @@ export class NotificationSettingsMenu implements OnDestroy {
   /**
    * Ссылка перехода для уведомления о выборах: `location/:code/feature/:screenId`.
    * Код площади Ленина и id экрана приходят из `data` (бэк не хардкодит их на
-   * фронте, а резолвит площадь по району). null — переходить некуда.
+   * фронте, а резолвит площадь по городу). null — переходить некуда.
    */
   electionLink(n: INotification): string[] | null { // TODO проверить работоспособность
     if (n.notificationType !== 'ELECTION_STARTED') return null;

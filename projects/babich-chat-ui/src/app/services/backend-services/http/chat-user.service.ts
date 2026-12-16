@@ -5,7 +5,7 @@ import { IChatUser } from '../../../models/chatUser/chatUser.interface';
 
 export interface CreateChatUserRequest {
   characterName: string;
-  districtId: number;
+  cityId: number;
   gender?: string;
   weight?: number;
   height?: number;
@@ -13,7 +13,7 @@ export interface CreateChatUserRequest {
   avatarUrl?: string;
 }
 
-export interface DistrictMayor {
+export interface CityMayor {
   characterId: number;
   characterName: string;
 }
@@ -24,16 +24,16 @@ export class ChatUserService {
   private baseUrl = signal('/api/chat/users')
 
   /**
-   * Получить персонажа пользователя в конкретном районе.
-   * GET /api/chat/users/{userId}/characters?districtId={districtId}
+   * Получить персонажа пользователя в конкретном городе.
+   * GET /api/chat/users/{userId}/characters?cityId={cityId}
    * Бэкенд отвечает 204 No Content, если персонаж ещё не создан — Angular
    * отдаёт такой ответ как null, а не ошибку (404 здесь не используется).
    * catchError — страховка на случай реальных ошибок (сеть/403/5xx):
-   * вызывающие (sidebar, district-select) рассчитывают на null, а не на исключение.
+   * вызывающие (sidebar, city-select) рассчитывают на null, а не на исключение.
    */
-  getChatUserByUserIdAndDistrict(userId: number, districtId: number): Observable<IChatUser | null> {
+  getChatUserByUserIdAndCity(userId: number, cityId: number): Observable<IChatUser | null> {
     return this.http.get<IChatUser>(`${this.baseUrl()}/${userId}/characters`, {
-      params: { districtId: districtId.toString() }
+      params: { cityId: cityId.toString() }
     }).pipe(
       catchError(() => of(null))
     );
@@ -51,7 +51,7 @@ export class ChatUserService {
   }
 
   /**
-   * Создать персонажа для пользователя в указанном районе
+   * Создать персонажа для пользователя в указанном городе
    * POST /api/chat/users/{userId}/characters
    */
   createChatUser(userId: number, request: CreateChatUserRequest): Observable<IChatUser> {
@@ -75,15 +75,15 @@ export class ChatUserService {
   }
 
   /**
-   * Список персонажей района — админская таблица. Только ADMIN.
-   * GET /api/chat/users/district/{districtId}
+   * Список персонажей города — админская таблица. Только ADMIN.
+   * GET /api/chat/users/city/{cityId}
    */
-  getDistrictCharacters(districtId: number): Observable<IChatUser[]> {
-    return this.http.get<IChatUser[]>(`${this.baseUrl()}/district/${districtId}`);
+  getCityCharacters(cityId: number): Observable<IChatUser[]> {
+    return this.http.get<IChatUser[]>(`${this.baseUrl()}/city/${cityId}`);
   }
 
-  getDistrictMayor(districtId: number, characterId: number): Observable<DistrictMayor | null> {
-    return this.http.get<DistrictMayor>(`${this.baseUrl()}/district/${districtId}/mayor`, {
+  getCityMayor(cityId: number, characterId: number): Observable<CityMayor | null> {
+    return this.http.get<CityMayor>(`${this.baseUrl()}/city/${cityId}/mayor`, {
       params: { characterId: characterId.toString() }
     });
   }

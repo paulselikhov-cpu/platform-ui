@@ -16,9 +16,9 @@ import { CharacterPanel } from '../../../shared/components/character-panel/chara
 import { InventoryPage } from '../../../features/inventory/inventory-page';
 import { RoomList } from '../../../features/location/room-list/room-list';
 import { WorkPage } from '../../../features/economy/work-page/work-page';
-import { DistrictInfoMenu } from '../../../shared/menu/district-info-menu/district-info-menu';
+import { CityInfoMenu } from '../../../shared/menu/city-info-menu/city-info-menu';
 import { NotificationSettingsMenu } from '../../../shared/menu/my-notifications-menu/my-notifications-menu';
-import { DistrictSettingsMenu } from '../../../shared/menu/district-settings-menu/district-settings-menu';
+import { CitySettingsMenu } from '../../../shared/menu/city-settings-menu/city-settings-menu';
 import { MessageService } from '../../../services/message.service';
 import { ChatShellState } from '../../chat-shell/chat-shell-state';
 import { NavItem, NavModalTab, pickCommand } from '../../../shared/nav/nav-item.interface';
@@ -36,7 +36,7 @@ import { NavItem, NavModalTab, pickCommand } from '../../../shared/nav/nav-item.
   selector: 'app-chat-desktop',
   imports: [
     Sidebar, LocationEmpty, RoomView, LocationMain, LocationFeatureView, CreateLocation, FindLocation,
-    NavRail, CharacterPanel, InventoryPage, RoomList, SettingsMenu, WorkPage, DistrictInfoMenu, NotificationSettingsMenu, DistrictSettingsMenu,
+    NavRail, CharacterPanel, InventoryPage, RoomList, SettingsMenu, WorkPage, CityInfoMenu, NotificationSettingsMenu, CitySettingsMenu,
     WindowModal
   ],
   templateUrl: './chat-desktop.html',
@@ -56,8 +56,8 @@ export class ChatDesktop {
   constructor() {
     const initialPath = this.router.url.split(/[?#]/, 1)[0];
     if (
-      initialPath.startsWith('/chat/district/info')
-      && !initialPath.startsWith('/chat/district/info/settings')
+      initialPath.startsWith('/chat/city/info')
+      && !initialPath.startsWith('/chat/city/info/settings')
     ) {
       this.activeModal.set('info');
     }
@@ -69,7 +69,7 @@ export class ChatDesktop {
       )
       .subscribe((event) => {
         const path = event.urlAfterRedirects.split(/[?#]/, 1)[0];
-        if (path.startsWith('/chat/district/info/settings')) {
+        if (path.startsWith('/chat/city/info/settings')) {
           this.activeModal.set(null);
         }
       });

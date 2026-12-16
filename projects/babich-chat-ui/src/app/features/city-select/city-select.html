@@ -1,0 +1,80 @@
+<div class="city-select">
+  <div class="city-select-card">
+    <div class="city-select-header">
+      <h1 class="city-select-title">Выберите город.</h1>
+      <div class="city-select-actions">
+        <app-context-menu
+          [size]="'m'"
+          [menuItems]="settingsMenuItems"
+          triggerIcon="⚙️"
+          triggerLabel="Настройки"
+          [plainTrigger]="true"
+        />
+        <app-context-menu [menuItems]="menuItems" />
+      </div>
+    </div>
+    <p class="city-select-subtitle">Определите, в каком городе хотите начать игру</p>
+
+    @if (loading()) {
+      <div class="city-select-loading">Загрузка городов...</div>
+    } @else {
+      <div class="city-list">
+        @for (city of cities(); track city.id) {
+          @let character = charactersByCity()[city.id];
+          @let isCheckingCharacter = checkingCityIds().has(city.id);
+
+          <div class="city-card">
+            <!-- Заголовок и описание города -->
+            <h3 class="city-card-name">{{ city.name }}</h3>
+            @if (city.description) {
+              <p class="city-card-desc">{{ city.description }}</p>
+            }
+
+            <!-- Системные локации города -->
+            @if (city.systemLocations?.length) {
+              <div class="city-card-locations">
+                <span class="city-card-locations-label">Системные локации:</span>
+                <div class="city-card-locations-list">
+                  @for (loc of city.systemLocations; track loc.id) {
+                    <span class="city-card-location-tag">{{ loc.name }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="city-card-character">
+              @if (isCheckingCharacter) {
+                <div class="city-card-character-loading">Проверка персонажа...</div>
+              } @else if (character) {
+                <div class="character-profile">
+                  <div class="character-profile-avatar">
+                    @if (character.avatarUrl) {
+                      <img [src]="character.avatarUrl" [alt]="character.characterName" class="character-profile-avatar-img" />
+                    } @else {
+                      <div class="character-profile-avatar-placeholder">
+                        {{ character.characterName.charAt(0) || '?' }}
+                      </div>
+                    }
+                  </div>
+                  <div class="character-profile-info">
+                    <span class="character-profile-name">{{ character.characterName }}</span>
+                    <div class="character-profile-stats">
+                      <span class="character-profile-stat" title="Рейтинг">⭐ {{ character.rating || 0 }}</span>
+                      <span class="character-profile-stat" title="Монеты">🪙 {{ character.coinBalance || 0 }}</span>
+                    </div>
+                  </div>
+                  <default-button class="entry-button" label="Войти в город" type="secondary" (buttonClick)="enterCity(city)"></default-button>
+                </div>
+              } @else {
+                <div class="city-card-character-empty">
+                  <p class="city-card-character-empty-text">У вас ещё нет персонажа в этом городе</p>
+                  <default-button label="Создать персонажа" (buttonClick)="createCharacter(city)"></default-button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

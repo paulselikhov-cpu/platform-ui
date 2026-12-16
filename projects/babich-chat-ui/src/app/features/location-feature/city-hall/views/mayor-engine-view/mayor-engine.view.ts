@@ -6,7 +6,7 @@ import { EMPTY, Subject, catchError, finalize, interval, merge, switchMap } from
 import { LocationFeature } from '../../../location-feature.interface';
 import { CurrentChatUserService } from '../../../../../services/current-chat-user.service';
 import { MayorEngineService } from '../../../../../services/backend-services/http/mayor-engine.service';
-import { MayorEngineOverview } from '../../../../../models/district/mayor-engine.interface';
+import { MayorEngineOverview } from '../../../../../models/city/mayor-engine.interface';
 import { CivicRole } from '../../../../../models/chatUser/chatUser.interface';
 import { CityHallFeature } from '../../city-hall.feature';
 import { ConfirmModal, type ConfirmModalConfig } from '../../../../../shared/components/modals/confirm-modal/confirm-modal';
@@ -50,23 +50,23 @@ export class MayorEngineView {
 
   readonly currentLevel = computed(() => {
     const overview = this.overview();
-    return overview?.levels.find((level) => level.levelNumber === overview.districtLevel) ?? null;
+    return overview?.levels.find((level) => level.levelNumber === overview.cityLevel) ?? null;
   });
 
   readonly levelUpConfirmConfig = computed<ConfirmModalConfig>(() => {
     const data = this.overview();
     if (!data || data.nextLevelNumber === null || data.nextLevelUpgradeCost === null) {
       return {
-        title: 'Повышение уровня района',
-        message: 'Следующий уровень района недоступен.',
+        title: 'Повышение уровня города',
+        message: 'Следующий уровень города недоступен.',
         confirmText: 'Перейти',
         confirmDanger: false,
       };
     }
 
     return {
-      title: 'Повышение уровня района',
-      message: `Подтвердите переход района на уровень ${data.nextLevelNumber}. Из казны мэрии будет списано <b>${data.nextLevelUpgradeCost} монет</b>.`,
+      title: 'Повышение уровня города',
+      message: `Подтвердите переход города на уровень ${data.nextLevelNumber}. Из казны мэрии будет списано <b>${data.nextLevelUpgradeCost} монет</b>.`,
       confirmText: 'Перейти',
       cancelText: 'Отмена',
       confirmDanger: false,
@@ -81,8 +81,8 @@ export class MayorEngineView {
     merge(interval(30_000), this.refreshRequests)
       .pipe(
         switchMap(() => {
-          const districtId = this.currentUser.currentChatUser()?.districtId;
-          if (!districtId || this.currentUser.currentChatUser()?.civicRole !== CivicRole.MAYOR) {
+          const cityId = this.currentUser.currentChatUser()?.cityId;
+          if (!cityId || this.currentUser.currentChatUser()?.civicRole !== CivicRole.MAYOR) {
             this.loading.set(false);
             this.pullRefreshing.set(false);
             return EMPTY;
@@ -90,12 +90,12 @@ export class MayorEngineView {
 
           this.loading.set(true);
           this.error.set(null);
-          return this.mayorEngineService.getOverview(districtId).pipe(
+          return this.mayorEngineService.getOverview(cityId).pipe(
             catchError((error: HttpErrorResponse) => {
               this.loading.set(false);
               this.pullRefreshing.set(false);
               this.error.set(
-                error.error?.message ?? 'Не удалось получить данные районной системы',
+                error.error?.message ?? 'Не удалось получить данные развития города',
               );
               return EMPTY;
             }),
@@ -138,7 +138,7 @@ export class MayorEngineView {
 
     this.levelUpLoading.set(true);
     this.mayorEngineService
-      .levelUp(data.districtId, data.nextLevelNumber)
+      .levelUp(data.cityId, data.nextLevelNumber)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.levelUpLoading.set(false)),
@@ -147,7 +147,7 @@ export class MayorEngineView {
         next: (overview) => {
           this.isLevelUpConfirmOpen.set(false);
           this.overview.set(overview);
-          this.toast.success(`Район перешёл на уровень ${overview.districtLevel}`);
+          this.toast.success(`Город перешёл на уровень ${overview.cityLevel}`);
         },
         error: (error: unknown) => {
           this.isLevelUpConfirmOpen.set(false);
@@ -168,6 +168,6 @@ export class MayorEngineView {
       const message = error.error?.message;
       if (typeof message === 'string') return message;
     }
-    return 'Не удалось повысить уровень района';
+    return 'Не удалось повысить уровень города';
   }
 }

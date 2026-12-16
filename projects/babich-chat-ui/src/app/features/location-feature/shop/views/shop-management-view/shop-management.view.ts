@@ -2,14 +2,14 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { LocationFeature } from '../../../location-feature.interface';
 import { ShopLocationFeature } from '../../shop.feature';
 import { CurrentChatUserService } from '../../../../../services/current-chat-user.service';
-import { DistrictSystemLocationService } from '../../../../../services/backend-services/http/district-system-location.service';
+import { CitySystemLocationService } from '../../../../../services/backend-services/http/city-system-location.service';
 import { ShopApiService, getShopErrorMessage } from '../../../../../services/backend-services/http/shop-api.service';
 import { MessageService } from '../../../../../services/message.service';
 import {
-  DistrictSystemLocationOverview,
+  CitySystemLocationOverview,
   SystemLocationDirectorCandidate,
-  DistrictSystemLocationStatus,
-} from '../../../../../models/district/district-system-location.interface';
+  CitySystemLocationStatus,
+} from '../../../../../models/city/city-system-location.interface';
 import { SystemLocationCode } from '../../../../../models/location/location-type.enum';
 import { WarehouseRestockQuote } from '../../../../../models/shop/warehouse.interface';
 import { DefaultButtonComponent } from '../../../../../shared/default-components/default-button/default-button';
@@ -35,7 +35,7 @@ export class ShopManagementView implements ManagementPanel {
   readonly title = 'Управление магазином';
   readonly totalSteps = 2;
   readonly page = signal<ShopManagementPage>('main');
-  readonly overview = signal<DistrictSystemLocationOverview | null>(null);
+  readonly overview = signal<CitySystemLocationOverview | null>(null);
   readonly quote = signal<WarehouseRestockQuote | null>(null);
   readonly directorCandidates = signal<SystemLocationDirectorCandidate[]>([]);
   readonly directorSearch = signal('');
@@ -46,7 +46,7 @@ export class ShopManagementView implements ManagementPanel {
   readonly searchingCandidates = signal(false);
 
   private readonly currentUser = inject(CurrentChatUserService);
-  private readonly districtSystemLocations = inject(DistrictSystemLocationService);
+  private readonly citySystemLocations = inject(CitySystemLocationService);
   private readonly shopApi = inject(ShopApiService);
   private readonly toast = inject(MessageService);
 
@@ -96,7 +96,7 @@ export class ShopManagementView implements ManagementPanel {
       const actor = this.currentUser.currentChatUser();
       const locationId = this.shopFeature().locationId;
       if (!actor) return;
-      this.load(actor.districtId, locationId, actor.id);
+      this.load(actor.cityId, locationId, actor.id);
     });
   }
 
@@ -125,8 +125,8 @@ export class ShopManagementView implements ManagementPanel {
     if (!actor || !this.canManage() || this.searchingCandidates()) return;
 
     this.searchingCandidates.set(true);
-    this.districtSystemLocations.getDirectorCandidates(
-      actor.districtId, SystemLocationCode.GENERAL_MARKET, this.directorSearch()).subscribe({
+    this.citySystemLocations.getDirectorCandidates(
+      actor.cityId, SystemLocationCode.GENERAL_MARKET, this.directorSearch()).subscribe({
       next: (candidates) => {
         this.directorCandidates.set(candidates);
         this.searchingCandidates.set(false);
@@ -144,8 +144,8 @@ export class ShopManagementView implements ManagementPanel {
     if (!actor || !selectedId || !this.canManage() || this.assigning()) return;
 
     this.assigning.set(true);
-    this.districtSystemLocations.assignDirector(
-      actor.districtId, SystemLocationCode.GENERAL_MARKET, selectedId).subscribe({
+    this.citySystemLocations.assignDirector(
+      actor.cityId, SystemLocationCode.GENERAL_MARKET, selectedId).subscribe({
       next: (overview) => {
         this.overview.set(overview);
         this.selectedDirectorId.set(this.locationStatus(SystemLocationCode.GENERAL_MARKET)?.ownerId ?? null);
@@ -177,9 +177,9 @@ export class ShopManagementView implements ManagementPanel {
     });
   }
 
-  private load(districtId: number, locationId: number, characterId: number): void {
+  private load(cityId: number, locationId: number, characterId: number): void {
     this.loading.set(true);
-    this.districtSystemLocations.getOverview(districtId).subscribe({
+    this.citySystemLocations.getOverview(cityId).subscribe({
       next: (overview) => {
         this.overview.set(overview);
         this.selectedDirectorId.set(this.locationStatus(SystemLocationCode.GENERAL_MARKET)?.ownerId ?? null);
@@ -205,7 +205,7 @@ export class ShopManagementView implements ManagementPanel {
     });
   }
 
-  private locationStatus(code: SystemLocationCode): DistrictSystemLocationStatus | null {
+  private locationStatus(code: SystemLocationCode): CitySystemLocationStatus | null {
     return this.overview()?.locations.find((location) => location.code === code) ?? null;
   }
 }

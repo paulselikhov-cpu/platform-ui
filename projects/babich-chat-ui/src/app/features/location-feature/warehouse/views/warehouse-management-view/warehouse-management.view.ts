@@ -2,14 +2,14 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { LocationFeature } from '../../../location-feature.interface';
 import { WarehouseLocationFeature } from '../../warehouse.feature';
 import { CurrentChatUserService } from '../../../../../services/current-chat-user.service';
-import { DistrictSystemLocationService } from '../../../../../services/backend-services/http/district-system-location.service';
+import { CitySystemLocationService } from '../../../../../services/backend-services/http/city-system-location.service';
 import { ShopApiService, getShopErrorMessage } from '../../../../../services/backend-services/http/shop-api.service';
 import { MessageService } from '../../../../../services/message.service';
 import {
-  DistrictSystemLocationOverview,
+  CitySystemLocationOverview,
   SystemLocationDirectorCandidate,
-  DistrictSystemLocationStatus,
-} from '../../../../../models/district/district-system-location.interface';
+  CitySystemLocationStatus,
+} from '../../../../../models/city/city-system-location.interface';
 import { SystemLocationCode } from '../../../../../models/location/location-type.enum';
 import { WarehouseProduct } from '../../../../../models/shop/warehouse.interface';
 import { DefaultButtonComponent } from '../../../../../shared/default-components/default-button/default-button';
@@ -35,7 +35,7 @@ export class WarehouseManagementView implements ManagementPanel {
   readonly title = 'Управление складом';
   readonly totalSteps = 2;
   readonly page = signal<WarehouseManagementPage>('main');
-  readonly overview = signal<DistrictSystemLocationOverview | null>(null);
+  readonly overview = signal<CitySystemLocationOverview | null>(null);
   readonly products = signal<WarehouseProduct[]>([]);
   readonly directorCandidates = signal<SystemLocationDirectorCandidate[]>([]);
   readonly directorSearch = signal('');
@@ -45,7 +45,7 @@ export class WarehouseManagementView implements ManagementPanel {
   readonly searchingCandidates = signal(false);
 
   private readonly currentUser = inject(CurrentChatUserService);
-  private readonly districtSystemLocations = inject(DistrictSystemLocationService);
+  private readonly citySystemLocations = inject(CitySystemLocationService);
   private readonly shopApi = inject(ShopApiService);
   private readonly toast = inject(MessageService);
 
@@ -87,7 +87,7 @@ export class WarehouseManagementView implements ManagementPanel {
       if (!actor) return;
 
       this.loading.set(true);
-      this.districtSystemLocations.getOverview(actor.districtId).subscribe({
+      this.citySystemLocations.getOverview(actor.cityId).subscribe({
         next: (overview) => {
           this.overview.set(overview);
           this.selectedDirectorId.set(this.locationStatus(SystemLocationCode.WAREHOUSE)?.ownerId ?? null);
@@ -136,8 +136,8 @@ export class WarehouseManagementView implements ManagementPanel {
     if (!actor || !this.canManage() || this.searchingCandidates()) return;
 
     this.searchingCandidates.set(true);
-    this.districtSystemLocations.getDirectorCandidates(
-      actor.districtId, SystemLocationCode.WAREHOUSE, this.directorSearch()).subscribe({
+    this.citySystemLocations.getDirectorCandidates(
+      actor.cityId, SystemLocationCode.WAREHOUSE, this.directorSearch()).subscribe({
       next: (candidates) => {
         this.directorCandidates.set(candidates);
         this.searchingCandidates.set(false);
@@ -155,8 +155,8 @@ export class WarehouseManagementView implements ManagementPanel {
     if (!actor || !selectedId || !this.canManage() || this.assigning()) return;
 
     this.assigning.set(true);
-    this.districtSystemLocations.assignDirector(
-      actor.districtId, SystemLocationCode.WAREHOUSE, selectedId).subscribe({
+    this.citySystemLocations.assignDirector(
+      actor.cityId, SystemLocationCode.WAREHOUSE, selectedId).subscribe({
       next: (overview) => {
         this.overview.set(overview);
         this.selectedDirectorId.set(this.locationStatus(SystemLocationCode.WAREHOUSE)?.ownerId ?? null);
@@ -170,7 +170,7 @@ export class WarehouseManagementView implements ManagementPanel {
     });
   }
 
-  private locationStatus(code: SystemLocationCode): DistrictSystemLocationStatus | null {
+  private locationStatus(code: SystemLocationCode): CitySystemLocationStatus | null {
     return this.overview()?.locations.find((location) => location.code === code) ?? null;
   }
 }

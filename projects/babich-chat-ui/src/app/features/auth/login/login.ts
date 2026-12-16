@@ -50,7 +50,7 @@ export class Login {
       username,
       password
     }).subscribe({
-      next: () => this.router.navigate(['/district-select']),
+      next: () => this.router.navigate(['/city-select']),
       error: () => {
         this.error.set('Неверный логин или пароль');
         this.loading.set(false);

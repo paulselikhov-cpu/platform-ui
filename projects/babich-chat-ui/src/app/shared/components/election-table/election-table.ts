@@ -41,7 +41,7 @@ export class ElectionTable {
     () => this.electionOverview() != null && this.electionOverview()!.status === PollStatus.CLOSED,
   );
 
-  /** Нет выборов в районе (нет poll вообще) — подсказка. */
+  /** Нет выборов в городе (нет poll вообще) — подсказка. */
   readonly isEmpty = computed(
     () => this.electionOverview() != null && !this.electionOverview()!.active && this.electionOverview()!.pollId == null,
   );

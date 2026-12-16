@@ -6,7 +6,7 @@ import { StompConnectionService } from '../base/stomp-connection.service';
 
 /**
  * REST-доступ к уведомлениям текущего персонажа + live-подписка на его WS-очередь
- * (/user/{username}/queue/notifications.{characterId}), которую бэкенд шлёт на события
+ * (/user/{username}/exchange/amq.direct/notifications.{characterId}), которую бэкенд шлёт на события
  * выборов/заявок (NotificationEventListener).
  */
 @Injectable({ providedIn: 'root' })
@@ -17,7 +17,7 @@ export class NotificationService {
 
   /** Живой поток уведомлений выбранного персонажа. */
   liveFor(characterId: number): Observable<INotification> {
-    return this.stomp.topic<INotification>(`/user/queue/notifications.${characterId}`);
+    return this.stomp.topic<INotification>(`/user/exchange/amq.direct/notifications.${characterId}`);
   }
 
   /** Список уведомлений (свежие сверху). */

@@ -6,13 +6,13 @@ import { IChatUser } from '../models/chatUser/chatUser.interface';
 import { tap } from 'rxjs/operators';
 import { Observable, Subscription } from 'rxjs';
 
-const STORAGE_KEY_DISTRICT = 'babich_current_district_id';
+const STORAGE_KEY_CITY = 'babich_current_city_id';
 
 /**
- * Управляет состоянием текущего авторизованного ChatUser в рамках района.
- * Автоматически загружает полный профиль после логина по userId + districtId.
+ * Управляет состоянием текущего авторизованного ChatUser в рамках города.
+ * Автоматически загружает полный профиль после логина по userId + cityId.
  *
- * Подписан на WS /user/queue/character-updated: когда какое-либо действие
+ * Подписан на WS /user/exchange/amq.direct/character-updated: когда какое-либо действие
  * на сервере меняет ChatUser (одобрение паспорта/лицензии, админская правка),
  * профиль перезагружается без F5. Это дублирующий к реакции-на-уведомления
  * канал: сервер сам сообщает факт изменения, а не заставляет фронт угадывать
@@ -26,13 +26,13 @@ export class CurrentChatUserService implements OnDestroy {
 
   currentChatUser = signal<IChatUser | null>(null);
   /**
-   * Есть ли у текущего аккаунта персонаж в выбранном районе.
+   * Есть ли у текущего аккаунта персонаж в выбранном городе.
    * null — состояние ещё не проверено (запрос в полёте / пользователь не авторизован),
-   * false — района нет или персонаж в нём не создан, true — персонаж есть.
+   * false — города нет или персонаж в нём не создан, true — персонаж есть.
    * Только `false` — повод не держать пользователя в /chat (см. ChatWrapper).
    */
   hasCharacter = signal<boolean | null>(null);
-  selectedDistrictId = signal<number | null>(this.loadDistrictId());
+  selectedCityId = signal<number | null>(this.loadCityId());
   userLevel = signal<number>(0);
   /** Порог XP следующего уровня — с бэкенда (PersonLevel.xpThreshold). null = ещё не загружен. */
   xpThreshold = signal<number | null>(null);
@@ -41,39 +41,39 @@ export class CurrentChatUserService implements OnDestroy {
   private loadRequestId = 0;
 
   constructor() {
-    // Автозагрузка при изменении авторизации или выбранного района
+    // Автозагрузка при изменении авторизации или выбранного города
     effect(() => {
       const authUser = this.authService.currentUser();
-      const districtId = this.selectedDistrictId();
-      if (authUser?.userId && districtId) {
-        this.loadChatUser(authUser.userId, districtId);
+      const cityId = this.selectedCityId();
+      if (authUser?.userId && cityId) {
+        this.loadChatUser(authUser.userId, cityId);
       } else {
         this.loadRequestId += 1;
         this.currentChatUser.set(null);
         this.userLevel.set(0);
         this.xpThreshold.set(null);
-        // Авторизован, но район не выбран — персонажа нет по определению, состояние известно.
+        // Авторизован, но город не выбран — персонажа нет по определению, состояние известно.
         // Не авторизован — проверять нечего, состояние остаётся неизвестным.
         this.hasCharacter.set(authUser?.userId ? false : null);
       }
     });
 
     this.characterUpdatedSub = this.stomp
-      .topic<{ characterId: number }>('/user/queue/character-updated')
+      .topic<{ characterId: number }>('/user/exchange/amq.direct/character-updated')
       .subscribe(() => this.refresh());
   }
 
   /**
-   * Установить выбранный район (например, при выборе на экране DistrictSelect).
+   * Установить выбранный город (например, при выборе на экране CitySelect).
    * Сохраняет в localStorage для сохранения между сессиями.
    */
-  setDistrictId(districtId: number): void {
-    this.selectedDistrictId.set(districtId);
-    localStorage.setItem(STORAGE_KEY_DISTRICT, districtId.toString());
+  setCityId(cityId: number): void {
+    this.selectedCityId.set(cityId);
+    localStorage.setItem(STORAGE_KEY_CITY, cityId.toString());
   }
 
-  private loadDistrictId(): number | null {
-    const stored = localStorage.getItem(STORAGE_KEY_DISTRICT);
+  private loadCityId(): number | null {
+    const stored = localStorage.getItem(STORAGE_KEY_CITY);
     return stored ? Number(stored) : null;
   }
 
@@ -88,7 +88,7 @@ export class CurrentChatUserService implements OnDestroy {
     });
   }
 
-  private loadChatUser(userId: number, districtId: number): void {
+  private loadChatUser(userId: number, cityId: number): void {
     const requestId = ++this.loadRequestId;
     // Пока идёт запрос — состояние неизвестно, иначе ChatWrapper успел бы
     // увести пользователя с /chat до получения ответа.
@@ -96,10 +96,10 @@ export class CurrentChatUserService implements OnDestroy {
     this.userLevel.set(0);
     this.xpThreshold.set(null);
     this.hasCharacter.set(null);
-    this.chatUserService.getChatUserByUserIdAndDistrict(userId, districtId).subscribe({
+    this.chatUserService.getChatUserByUserIdAndCity(userId, cityId).subscribe({
       next: (chatUser) => {
         if (requestId !== this.loadRequestId
-            || this.selectedDistrictId() !== districtId
+            || this.selectedCityId() !== cityId
             || this.authService.currentUser()?.userId !== userId) {
           return;
         }
@@ -108,7 +108,7 @@ export class CurrentChatUserService implements OnDestroy {
           this.loadUserLevel(chatUser.id);
           this.hasCharacter.set(true);
         } else {
-          // 204 No Content с бэкенда — персонажа в этом районе ещё нет.
+          // 204 No Content с бэкенда — персонажа в этом городе ещё нет.
           this.currentChatUser.set(null);
           this.hasCharacter.set(false);
         }
@@ -124,13 +124,13 @@ export class CurrentChatUserService implements OnDestroy {
   }
 
   /**
-   * Создать персонажа в выбранном районе и установить как текущего
+   * Создать персонажа в выбранном городе и установить как текущего
    */
   createAndSetChatUser(userId: number, request: CreateChatUserRequest): Observable<IChatUser> {
     return this.chatUserService.createChatUser(userId, request).pipe(
       tap((chatUser) => {
         if (chatUser.userId !== userId
-            || chatUser.districtId !== this.selectedDistrictId()
+            || chatUser.cityId !== this.selectedCityId()
             || this.authService.currentUser()?.userId !== userId) {
           return;
         }
@@ -153,13 +153,13 @@ export class CurrentChatUserService implements OnDestroy {
   }
 
   /**
-   * Перезагружает профиль с сервера (для текущего userId + districtId).
+   * Перезагружает профиль с сервера (для текущего userId + cityId).
    */
   refresh(): void {
     const userId = this.authService.currentUser()?.userId;
-    const districtId = this.selectedDistrictId();
-    if (userId && districtId) {
-      this.loadChatUser(userId, districtId);
+    const cityId = this.selectedCityId();
+    if (userId && cityId) {
+      this.loadChatUser(userId, cityId);
     }
   }
 

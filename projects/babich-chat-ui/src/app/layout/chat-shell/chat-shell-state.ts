@@ -21,8 +21,8 @@ export type ChatPanel =
   | 'create'
   | 'find'
   | 'work'
-  | 'district'
-  | 'district-settings'
+  | 'city'
+  | 'city-settings'
   | 'profile'
   | 'settings';
 
@@ -329,8 +329,8 @@ export class ChatShellState implements OnDestroy {
   /** Перевод текущего URL в состояние панели (URL — источник истины). */
   private applyRoute(params: Params, character: IChatUser | null): void {
     const page = (this.route.snapshot.data?.['page'] as ChatPanel) ?? 'empty';
-    // Локация адресуется code, а не числовым id: code уникален в пределах района,
-    // район резолвится на беке из персонажа.
+    // Локация адресуется code, а не числовым id: code уникален в пределах города,
+    // город резолвится на беке из персонажа.
     const locationCode = params['code'] != null ? String(params['code']) : null;
     const roomId = params['roomId'] != null ? Number(params['roomId']) : null;
     const featureId = params['featureId'] != null ? String(params['featureId']) : null;
@@ -364,13 +364,13 @@ export class ChatShellState implements OnDestroy {
         this.openLocation(locationCode, roomId, featureId, character);
         break;
       // Разделы вне локации не сбрасывают состояние выбранной локации.
-      case 'district':
-      case 'district-settings':
+      case 'city':
+      case 'city-settings':
       case 'profile':
       case 'settings':
         this.cancelLocationLoad();
         this.panel.set(page);
-        if (page === 'district-settings') {
+        if (page === 'city-settings') {
           this.sidebarMode.set('locations');
         }
         this.settingsPage.set(
